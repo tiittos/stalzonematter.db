@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"g40wn","name":"Legend","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/g40wn.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

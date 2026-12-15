@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"vn53p","name":"QBZ-191 Thunderbird Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/vn53p.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"z3nzm","name":"ACOG 2x40 Part #2","cat":"misc","color":"RANK_VETERAN","state":"NON_DROP","icon":"icons/misc/z3nzm.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Veteran","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"j1z0","name":"TV","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/j1z0.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"p60o6","name":"Premium for 5 days","cat":"other","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/other/p60o6.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

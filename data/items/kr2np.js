@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"kr2np","name":"AM-17 Part #1","cat":"misc","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/misc/kr2np.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

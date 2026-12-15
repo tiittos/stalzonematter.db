@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"dm195","name":"Premium for 14 days","cat":"other","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/other/dm195.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

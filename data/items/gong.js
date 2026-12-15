@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"gong","name":"Chem-light","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/gong.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"19yo2","name":"Rigel Jumpsuit Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/19yo2.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"ol64m","name":"HK XM8S Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/ol64m.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

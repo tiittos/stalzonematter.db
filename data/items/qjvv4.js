@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"qjvv4","name":"Big Boy Gun","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/qjvv4.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]},{"type":"text","text":"Unique paint for weapons"}]});

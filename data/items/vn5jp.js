@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"vn5jp","name":"Sig Sauer P320 Part #3","cat":"misc","color":"RANK_VETERAN","state":"NON_DROP","icon":"icons/misc/vn5jp.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Veteran","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

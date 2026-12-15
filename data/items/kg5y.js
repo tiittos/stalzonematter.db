@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"kg5y","name":"Carpet","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/kg5y.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

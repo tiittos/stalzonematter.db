@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"w3y0z","name":"Antares Exoarmor Part #2","cat":"misc","color":"DEFAULT","state":"NON_DROP","icon":"icons/misc/w3y0z.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

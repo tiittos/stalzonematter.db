@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"gn4q6","name":"Killer Token Compensation","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/gn4q6.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

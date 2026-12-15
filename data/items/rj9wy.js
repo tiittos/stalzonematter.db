@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"rj9wy","name":"Scorpion EVO III Part #1","cat":"misc","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/misc/rj9wy.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

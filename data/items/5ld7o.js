@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"5ld7o","name":"Collector","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/5ld7o.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

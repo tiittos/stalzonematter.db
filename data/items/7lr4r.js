@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"7lr4r","name":"Fractional Coloring","cat":"other/armor_motif","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/armor_motif/7lr4r.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Armor motif","k":"core.tooltip.info.category"}]}]});

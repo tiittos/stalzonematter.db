@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"21wo5","name":"VIKING Tactics Part #1","cat":"misc","color":"RANK_MASTER","state":"NON_DROP","icon":"icons/misc/21wo5.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

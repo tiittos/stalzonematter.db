@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"q0pj3","name":"AM-17 Part #2","cat":"misc","color":"RANK_MASTER","state":"NON_DROP","icon":"icons/misc/q0pj3.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

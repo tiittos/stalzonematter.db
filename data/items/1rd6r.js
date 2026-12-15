@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"1rd6r","name":"Hellish Inferno","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/1rd6r.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]},{"type":"text","text":"Unique paint for weapons"}]});

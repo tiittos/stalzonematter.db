@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"21wgv","name":"PzB 38 Part","cat":"misc","color":"RANK_MASTER","state":"NON_DROP","icon":"icons/misc/21wgv.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

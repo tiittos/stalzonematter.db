@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"vjd5n","name":"Premium for 7 days","cat":"other","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/other/vjd5n.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

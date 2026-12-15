@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e110f">
+<meta name="szdb-version" content="e1de87edcb62">
+<meta name="robots" content="noindex">
+<meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Matter DB">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Stalzone Matter DB (EU)</title>
+<style>
+:root {
+  --bg: #0e110f; --panel: #161a17; --panel2: #1d221e; --line: #2a302b;
+  --text: #e4e6e1; --muted: #8e958f; --accent: #d4b14a;
+  --head: 59px;      /* height of the bar at the top, kept right by the script */
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+a { color: inherit; }
+button { font: inherit; }
+
+header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 10px 18px;
+  background: rgba(14,17,15,.95); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 800; letter-spacing: .08em; font-size: 17px; white-space: nowrap; text-decoration: none; }
+.brand span { color: var(--accent); }
+.brand small { font-weight: 500; letter-spacing: 0; color: var(--muted); font-size: 12px; margin-left: 6px; }
+nav { display: flex; gap: 2px; }
+nav a { color: var(--muted); text-decoration: none; padding: 6px 11px; border-radius: 6px; font-weight: 600; }
+nav a:hover { color: var(--text); }
+nav a.on { color: var(--text); background: var(--panel2); }
+.search { margin-left: auto; flex: 0 1 380px; }
+.search input { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 8px 12px;
+  border-radius: 8px; font: inherit; outline: none; }
+.search input:focus { border-color: var(--accent); }
+
+main { padding: 16px 18px 40px; }
+footer { padding: 14px 18px 24px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+.empty, .loading { color: var(--muted); padding: 40px 0; text-align: center; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; }
+.side { position: sticky; top: calc(var(--head) + 11px); max-height: calc(100vh - var(--head) - 27px); overflow: auto; padding-right: 4px; }
+.side button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; background: none; border: 0;
+  color: var(--muted); padding: 6px 10px; border-radius: 6px; cursor: pointer; text-align: left; }
+.side button:hover { background: var(--panel); color: var(--text); }
+.side button.on { background: var(--panel2); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+.side button.top { font-weight: 600; }
+.side button.sub { padding-left: 24px; font-size: 13px; }
+.side .cnt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+.side h4 { margin: 4px 10px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.pill { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 11px;
+  font-size: 12px; font-weight: 600; cursor: pointer; }
+.pill:hover { color: var(--text); }
+.pill .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rc); margin-right: 6px; }
+.pill.on { color: #111; background: var(--rc, var(--accent)); border-color: transparent; }
+.pill.on .dot { background: #111; }
+.count { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 13px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; background: var(--panel);
+  border: 1px solid var(--line); border-bottom: 2px solid var(--rc); border-radius: 8px; text-decoration: none; color: var(--text);
+  transition: transform .08s, border-color .08s; }
+.card:hover { border-color: var(--rc); transform: translateY(-1px); }
+.card .ic { width: 100%; height: 96px; display: grid; place-items: center; border-radius: 6px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 20%, transparent), transparent); }
+.card img { max-width: 100%; max-height: 96px; }
+.card .nm { font-size: 12.5px; line-height: 1.25; text-align: center; color: var(--rc); overflow-wrap: anywhere; }
+.noimg { display: inline-grid; place-items: center; width: 48px; height: 48px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; }
+
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; color: var(--muted); background: none; border: 0;
+  cursor: pointer; padding: 4px 0; }
+.back:hover { color: var(--text); }
+.detail { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+.hero { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--rc); border-radius: 10px; padding: 16px; position: sticky; top: calc(var(--head) + 11px); max-height: calc(100vh - var(--head) - 27px); overflow: auto; }
+.hero .ic { height: 220px; display: grid; place-items: center; border-radius: 8px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 24%, transparent), transparent); }
+.hero .ic img { width: 192px; height: 192px; object-fit: contain; }
+.hero h1 { font-size: 22px; line-height: 1.2; margin: 12px 0 8px; color: var(--rc); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); text-decoration: none; }
+a.badge:hover { color: var(--text); }
+.badge.rank { color: #111; background: var(--rc); border-color: transparent; font-weight: 700; }
+.badge.chk { color: #8fd18f; border-color: #3d6b3d; background: #1c2a1c; white-space: nowrap; }
+.lbl { margin: 16px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.lvls { display: flex; flex-wrap: wrap; gap: 4px; }
+.lvls button { min-width: 38px; padding: 4px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  cursor: pointer; font-size: 12px; font-variant-numeric: tabular-nums; }
+.lvls button:hover { border-color: var(--accent); }
+.lvls button.on { background: var(--accent); color: #111; border-color: transparent; font-weight: 700; }
+.ext { display: inline-block; margin-top: 16px; font-size: 12px; color: var(--muted); }
+.ext:hover { color: var(--text); }
+.idtxt { margin-top: 10px; font-size: 12px; color: var(--muted); font-family: Consolas, monospace; }
+
+.stats { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; }
+.blk { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.blk:last-child { border-bottom: 0; }
+.blk-t { font-weight: 700; color: var(--accent); text-transform: uppercase; font-size: 12px; letter-spacing: .06em; margin-bottom: 6px; }
+.row { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; }
+.row .k { color: var(--muted); }
+.row .v { font-variant-numeric: tabular-nums; text-align: right; }
+.r-text { color: var(--muted); white-space: pre-line; padding: 2px 0; }
+.r-usage { color: var(--muted); font-style: italic; padding: 2px 0; }
+.r-item { padding: 2px 0; }
+.desc { white-space: pre-line; color: #b9bfb7; font-style: italic; }
+.dmg { width: 100%; max-width: 620px; height: auto; display: block; }
+.dmg-sum { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+.sec { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.sec h2 { font-size: 15px; margin: 0 0 8px; }
+.sec h3 { font-size: 13px; margin: 14px 0 8px; color: var(--muted); font-weight: 600; }
+.where { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.where a { color: var(--text); }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 0; }
+.offer + .offer { border-top: 1px dashed var(--line); }
+.olabel { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
+.cost { font-weight: 700; color: var(--accent); margin-right: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; background: var(--panel2); border: 1px solid var(--line);
+  border-left: 2px solid var(--rc); border-radius: 6px; color: var(--text); text-decoration: none; font-size: 12.5px; max-width: 100%; }
+.chip:hover { border-color: var(--rc); }
+.chip img, .chip .noimg { width: 28px; height: 28px; object-fit: contain; font-size: 11px; }
+.chip b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.arrow { color: var(--muted); padding: 0 4px; }
+
+.list-row { display: grid; grid-template-columns: minmax(200px, 280px) 80px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.list-row .lv { color: var(--muted); font-size: 13px; padding-top: 6px; }
+.recipe { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.recipe:last-child { border-bottom: 0; }
+.rc-head { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.rc-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rc-req { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.rc-req span + span::before { content: " · "; }
+.group-h { font-size: 13px; font-weight: 700; color: var(--accent); margin: 16px 0 2px; text-transform: uppercase; letter-spacing: .05em; }
+.ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.ach div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.ach b { display: block; }
+.ach p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.ach .pts { float: right; color: var(--accent); font-weight: 700; font-size: 12px; }
+.panel-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; }
+.panel-h h2 { margin: 0; font-size: 18px; }
+
+/* workshop */
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+  border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; text-decoration: none; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #111; border-color: transparent; font-weight: 700; }
+.hero .btn.primary { margin-top: 14px; width: 100%; justify-content: center; }
+.ws-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.ws-head h1 { margin: 0; font-size: 22px; color: var(--rc); }
+.ws-head .spacer { flex: 1; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; font-size: 13px; -webkit-user-select: none; user-select: none; }
+.toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+.ws-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ws-stats { position: sticky; top: calc(var(--head) + 11px); max-height: calc(100vh - var(--head) - 27px); overflow: auto; }
+.preview-note { min-height: 18px; font-size: 12px; color: var(--accent); margin-bottom: 6px; }
+.ws-stage { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+/* Workshop stage: the item picture on a simple floor, tilting in 3D with the mouse */
+.ws-weapon { position: relative; height: 300px; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
+  background: radial-gradient(55% 45% at 50% 40%, color-mix(in srgb, var(--rc) 16%, transparent), transparent 70%),
+    linear-gradient(#1c221d, #0d100e 64%, #121613);
+  perspective: 900px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.ws-floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 46%; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 46px);
+  transform: perspective(380px) rotateX(64deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); }
+.ws-shadow { position: absolute; left: 50%; bottom: 30px; width: 220px; height: 30px; margin-left: -110px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.7), transparent); pointer-events: none;
+  transform: translateX(calc(var(--ry, 0) * -0.8px)); }
+.ws-model { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; pointer-events: none; }
+.ws-tilt { position: relative; width: 240px; height: 240px; transform-style: preserve-3d;
+  transform: translateY(-16px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); }
+.ws-weapon.has-att { height: 340px; }
+.ws-tilt > img, .ws-tilt > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ws-tilt > .ws-depth { transform: translateZ(var(--z)); filter: brightness(.3); }
+.ws-tilt > .ws-face { filter: drop-shadow(0 12px 14px rgba(0,0,0,.5)) brightness(calc(1 + var(--ry, 0) * .005)); }
+.ws-tilt > .noimg { position: absolute; inset: 0; width: auto; height: auto; }
+.ws-hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: var(--muted); pointer-events: none; }
+.ws-badges { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.ws-badges img, .ws-badges .noimg { width: 40px; height: 40px; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); }
+/* attachments around the weapon, like the game's modding screen */
+.ws-att { position: absolute; inset: 0; pointer-events: none; }
+.ws-att-card { position: absolute; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ws-att-card.l { left: 14px; } .ws-att-card.r { right: 14px; }
+.ws-att-card.l.row0 { top: 6%; } .ws-att-card.l.row1 { top: 29%; } .ws-att-card.l.row2 { top: 52%; } .ws-att-card.l.row3 { top: 75%; }
+.ws-att-card.r.row0 { top: 17%; } .ws-att-card.r.row1 { top: 38%; } .ws-att-card.r.row2 { top: 59%; } .ws-att-card.r.row3 { top: 80%; }
+.ws-att-card img, .ws-att-card .noimg { width: 52px; height: 52px; object-fit: contain; padding: 2px; box-sizing: border-box;
+  background: rgba(22, 26, 23, .88); border: 1px solid var(--rc); border-radius: 6px; }
+.ws-att-card.prev img { border-style: dashed; opacity: .85; }
+.ws-att-card span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.ws-att-card::after { content: ''; position: absolute; top: 26px; width: 46px; height: 1px; background: rgba(228, 230, 225, .3); }
+.ws-att-card::before { content: ''; position: absolute; top: 23px; width: 5px; height: 5px; border: 1px solid rgba(228, 230, 225, .55); border-radius: 50%; }
+.ws-att-card.l::after { left: 58px; } .ws-att-card.l::before { left: 103px; }
+.ws-att-card.r::after { right: 58px; } .ws-att-card.r::before { right: 103px; }
+.ws-grp { margin: 16px 0 8px; }
+.ws-lvl + div .ws-grp:first-child, .ws-weapon + div .ws-grp:first-child { margin-top: 4px; }
+.ws-lvl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 14px; }
+.ws-lvl .lbl { margin: 0; }
+.ws-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 8px; color: var(--text); cursor: pointer; }
+.slot:hover, .slot.open { border-color: var(--accent); }
+.slot.open { box-shadow: 0 0 0 1px var(--accent) inset; }
+.slot-l { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.slot-box { width: 76px; height: 76px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 6px;
+  background: repeating-linear-gradient(0deg, #1b201c 0 3px, #161a17 3px 6px); }
+.slot.filled .slot-box { border-color: var(--rc); background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 24%, transparent), #161a17); }
+.slot-box img { max-width: 70px; max-height: 70px; }
+.slot-n { font-size: 12px; line-height: 1.25; text-align: center; color: var(--muted); min-height: 2.5em; overflow-wrap: anywhere; }
+.slot.filled .slot-n { color: var(--rc); }
+.picker { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.picker-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.picker-h b { flex: 1; min-width: 180px; }
+.picker-h input { background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 5px 10px; border-radius: 6px; font: inherit; font-size: 13px; outline: none; }
+.picker-list { max-height: 440px; overflow: auto; }
+.opt { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; text-align: left; padding: 7px 12px;
+  background: none; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid var(--rc); color: var(--text); cursor: pointer; }
+.opt:hover { background: var(--panel); }
+.opt.cur { background: var(--panel2); }
+.opt img, .opt .noimg { width: 48px; height: 48px; object-fit: contain; }
+.opt-n { color: var(--rc); font-weight: 600; font-size: 13px; }
+.opt-n small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.effs { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; margin-top: 2px; }
+.eff.good { color: #53c353; } .eff.bad { color: #e0524d; } .eff.neu { color: var(--muted); }
+.was { color: var(--muted); text-decoration: line-through; margin-right: 6px; font-size: 12px; }
+.ws-sum { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+.ws-note { margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+/* skins & motifs */
+.looks { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.look-main { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; color: inherit; text-decoration: none; }
+.look-t { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.look-f { display: flex; flex-direction: column; gap: 3px; width: 100%; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line);
+  font-size: 11.5px; line-height: 1.3; text-align: center; color: var(--muted); }
+.look-f a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.look-f a:hover { text-decoration: underline; }
+.look-f .ok, .look-note .ok { color: #8fd18f; }
+.look-note { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+.look-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; grid-auto-flow: dense; }
+.look-item.wide { grid-column: 1 / -1; }
+.look-item { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--rc); border-radius: 10px; }
+.look-item .card { background: var(--panel2); }
+.look-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.look-h img { width: 40px; height: 40px; object-fit: contain; }
+.look-h a { color: var(--rc); font-weight: 700; font-size: 15px; text-decoration: none; }
+.look-h a:hover { text-decoration: underline; }
+.look-item .lbl { margin: 12px 0 6px; }
+
+.look-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 22px 0 10px; }
+.look-sec:first-child { margin-top: 0; }
+.look-sec h3 { margin: 0; font-size: 15px; }
+.look-sec .count { margin: 0; }
+.look-sec select { max-width: 210px; }
+
+/* artefact grades and prices */
+.card .pr { font-size: 12px; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; margin-top: auto; }
+.card .pr.on { color: var(--accent); font-weight: 700; }
+.gdots { display: flex; gap: 3px; width: 100%; }
+.gdots a { flex: 1; height: 14px; border-radius: 3px; background: var(--rc); opacity: .55; }
+.gdots a:hover, .gdots a:focus-visible { opacity: 1; outline: 1px solid var(--text); }
+.hero.art .ic { height: 150px; }
+.hero.art .ic img { width: 140px; height: 140px; }
+.grades { display: grid; gap: 4px; }
+.grades button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel2); color: var(--rc); cursor: pointer; font-size: 13px; font-weight: 600; text-align: left; }
+.grades button::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--rc); }
+.grades button:hover { border-color: var(--rc); }
+.grades button.on { border-color: var(--rc); background: color-mix(in srgb, var(--rc) 20%, var(--panel2)); }
+.grades .gp { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grades .gp.none { color: var(--muted); font-weight: 400; }
+.gnote { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.gnote a { color: inherit; }
+
+/* cases and crates */
+/* the button that stands for the folded side menu on a phone, and the notice in the online copy */
+.side-open { display: none; width: 100%; align-items: center; gap: 10px; min-height: 42px; padding: 8px 12px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--panel2); color: var(--text); font-weight: 600; text-align: left; cursor: pointer; }
+.side-open::after { content: ''; width: 8px; height: 8px; margin: -4px 4px 0 auto; flex: none; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.side-open[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+.newer { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; display: flex; align-items: center; gap: 12px; max-width: 460px; margin: 0 auto;
+  padding: 10px 10px 10px 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--panel2); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.newer span { flex: 1; }
+/* prices of chosen items */
+.pl-box { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px 16px; margin: 0 0 14px; }
+.pl-box h2 { font-size: 15px; margin: 0 0 8px; }
+.pl-box p { margin: 0; color: var(--muted); }
+.pl-box ol { margin: 0; padding-left: 20px; }
+.pl-box li { margin: 6px 0; }
+.pl-find { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); padding: 8px 12px; border-radius: 8px; font: inherit; outline: none; }
+.pl-find:focus { border-color: var(--accent); }
+.pl-found { max-height: 340px; overflow: auto; }
+.pl-found:not(:empty) { margin-top: 10px; }
+.pl-row { display: flex; align-items: center; gap: 12px; padding: 7px 4px; border-top: 1px solid var(--line); }
+.pl-row:first-child { border-top: 0; }
+.pl-row img, .pl-row .noimg { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.pl-row .nm { flex: 1; min-width: 0; }
+.pl-row .nm a, .pl-row .nm b { color: var(--rc); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.pl-row .nm a:hover { text-decoration: underline; }
+.pl-full { padding: 4px 4px 10px; color: #e0524d; font-weight: 600; }
+.pl-row small { display: block; color: var(--muted); font-size: 12px; }
+.pl-row .cost { white-space: nowrap; }
+.pl-row .btn { flex: none; }
+.hero .btn.watch { margin-top: 8px; width: 100%; justify-content: center; }
+.hero .own-price { font-size: 18px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.subtabs { display: flex; gap: 4px; margin: 0 0 12px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.subtabs a { flex: 1; padding: 6px 8px; border-radius: 6px; text-align: center; text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap; color: var(--muted); }
+.subtabs a:hover { color: var(--text); }
+.subtabs a.on { background: var(--accent); color: #111; }
+.side .when { font-size: 11px; color: var(--muted); font-weight: 400; display: block; }
+.case-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 8px 0 22px; }
+.case-tile { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--rc);
+  border-radius: 8px; text-decoration: none; }
+.case-tile:hover { border-color: var(--rc); }
+.case-tile b { font-size: 14px; line-height: 1.25; }
+.case-tile small { color: var(--muted); font-size: 12px; }
+.case-tile .pics { display: flex; gap: 4px; height: 44px; margin-top: auto; align-items: center; color: var(--muted); font-size: 12px; }
+.case-tile .pics img, .case-tile .pics .noimg { width: 44px; height: 44px; object-fit: contain; }
+.season-h { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 16px; }
+.season-h a { text-decoration: none; }
+.season-h a:hover { color: var(--accent); }
+.season-h small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.case { margin: 0 0 16px; scroll-margin-top: calc(var(--head) + 13px); }
+.case.at { border-color: var(--accent); }
+.case-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.case-h h2 { margin: 0 6px 0 0; font-size: 17px; }
+.case-h h2 a { text-decoration: none; }
+.case-h .ext { margin: 0 0 0 auto; }
+.badge.part { color: #e3bd5c; border-color: #6b5727; background: #2a2415; white-space: nowrap; }
+.badge.gone { white-space: nowrap; }
+.case p { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+.case details { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+.case summary { cursor: pointer; color: var(--text); font-weight: 600; width: max-content; }
+.tier-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 8px; font-weight: 700; color: var(--rc); font-size: 13.5px; }
+.tier-h::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: var(--rc); }
+.odds { font-size: 12px; font-weight: 700; color: #111; background: var(--rc); border-radius: 4px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
+.odds.none { color: var(--muted); background: none; border: 1px solid var(--line); font-weight: 400; }
+.case-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.case-grid .card { background: var(--panel2); padding: 8px 6px; position: relative; }
+.case-grid .card .ic { height: 64px; }
+.case-grid .card img { max-height: 64px; }
+.case-grid .card .nm { font-size: 11.5px; }
+.case-grid .card .pr { color: var(--accent); font-weight: 700; }
+.case-grid .card.plain { --rc: var(--line); justify-content: center; border: 1px dashed var(--line); }
+.case-grid .card.plain:hover { transform: none; border-color: var(--line); }
+.case-grid .card.plain .nm { color: var(--muted); }
+.case-grid .unsure { position: absolute; top: 4px; right: 6px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: help; }
+.case-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 0; text-decoration: none; }
+.case-row + .case-row { border-top: 1px dashed var(--line); }
+.case-row:hover b { text-decoration: underline; }
+.case-row small { color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+.case-row .t { color: var(--rc); font-weight: 600; font-size: 13px; }
+
+/* builds */
+.bd-head h1 { color: var(--text); margin-right: 4px; }
+.bd-name { width: 240px; max-width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 6px 10px; border-radius: 6px; font: inherit; outline: none; }
+.bd-name:focus, .bd-edit input:focus, .bd-edit select:focus { border-color: var(--accent); }
+.bd-saved { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
+.bd-saved[hidden] { display: none; }
+.bd-chip { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; }
+.bd-chip.on { border-color: var(--accent); }
+.bd-chip button { background: none; border: 0; color: var(--text); padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.bd-chip button:hover { background: var(--panel2); }
+.bd-chip .x { color: var(--muted); padding: 4px 8px; border-left: 1px solid var(--line); }
+.bd-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 6px 8px 6px 14px; border: 1px solid var(--line);
+  border-left: 3px solid var(--accent); border-radius: 6px; background: var(--panel); font-size: 13px; }
+.bd-gear { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px 22px; }
+.bd-g { display: flex; gap: 14px; align-items: flex-start; }
+.bd-g .slot { flex: 0 0 124px; }
+.bd-info { flex: 1; min-width: 0; font-size: 13px; }
+.bd-info .lbl { margin-top: 0; }
+.bd-info .lvls button { min-width: 32px; padding: 2px 4px; }
+.bd-facts { color: var(--muted); line-height: 1.7; }
+.bd-facts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bd-links { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.bd-links button, .bd-why button { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; text-decoration: underline; cursor: pointer; }
+.bd-links a:hover, .bd-links button:hover { color: var(--text); }
+.bd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 20px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.bd-h h3 { margin: 0; font-size: 15px; }
+.bd-h .count { margin: 0; }
+.bd-all { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.bd-q, .bd-p { font-size: 11.5px; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+.bd-p { color: var(--muted); }
+.slot:not(.filled) .slot-box { color: var(--muted); font-size: 24px; }
+.bd-extra { margin-top: 14px; }
+.bd-extra .slot { opacity: .6; border-style: dashed; }
+.bd-panel { scroll-margin-top: calc(var(--head) + 13px); }
+.bd-body { padding: 12px; }
+.bd-own { font-size: 13px; }
+.bd-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.bd-grades button { display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border: 1px solid var(--line); border-bottom: 2px solid var(--rc); border-radius: 6px;
+  background: var(--panel2); color: var(--rc); font-weight: 600; font-size: 12.5px; text-align: left; cursor: pointer; }
+.bd-grades button small { color: var(--muted); font-weight: 400; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.bd-grades button:hover { border-color: var(--rc); }
+.bd-grades button.on { border-color: var(--rc); background: color-mix(in srgb, var(--rc) 20%, var(--panel2)); }
+.bd-quality, .bd-x { display: flex; align-items: center; gap: 8px; }
+.bd-quality input[type=range] { flex: 1; max-width: 420px; min-width: 60px; accent-color: var(--rc); }
+.bd-x { margin-bottom: 6px; }
+.bd-x select { flex: 0 1 240px; min-width: 0; }
+.bd-edit input[type=number] { width: 84px; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 4px 8px; border-radius: 6px; font: inherit; font-size: 13px; outline: none; }
+.bd-edit .cnt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 24px; }
+.bd-verdict { margin-bottom: 8px; font-weight: 700; color: var(--muted); }
+.bd-verdict.ok { color: #53c353; } .bd-verdict.over { color: #e0524d; } .bd-verdict.maybe { color: #e3bd5c; }
+.bd-inf { padding: 3px 0 5px; }
+.bd-inf.over .v { color: #e0524d; } .bd-inf.maybe .v { color: #e3bd5c; }
+.bd-bar { position: relative; height: 4px; border-radius: 2px; background: var(--panel2); overflow: hidden; }
+.bd-bar i, .bd-bar b { position: absolute; left: 0; top: 0; bottom: 0; background: #53c353; }
+.bd-bar i { opacity: .45; }
+.bd-inf.over .bd-bar i, .bd-inf.over .bd-bar b { background: #e0524d; }
+.bd-inf.maybe .bd-bar i, .bd-inf.maybe .bd-bar b { background: #e3bd5c; }
+.bd-why, .bd-src { font-size: 12px; color: var(--muted); padding-top: 3px; }
+.bd-src { padding: 0 0 4px; }
+.bd-why button { color: var(--text); }
+.row .v.up { color: #53c353; } .row .v.down, .row .v.bad { color: #e0524d; }
+.bd-cost { color: var(--accent); font-weight: 700; }
+
+.hero .btn.build { margin-top: 8px; width: 100%; justify-content: center; }
+
+@media (min-width: 861px) and (max-width: 1180px) {   /* keep room for the search box next to the tabs */
+  header { gap: 12px; }
+  .brand small { display: none; }
+  nav a { padding: 6px 7px; }
+}
+@media (min-width: 861px) and (max-width: 1000px) {
+  header { gap: 10px; padding: 10px 12px; }
+  .brand { font-size: 15px; letter-spacing: .04em; }
+  nav a { padding: 6px 5px; font-size: 13px; }
+}
+@media (max-width: 860px) {
+  .ws-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-stats { position: static; max-height: none; order: 2; }
+  .ws-weapon, .ws-weapon.has-att { height: 240px; }
+  .ws-tilt { width: 170px; height: 170px; }
+  .ws-att-card { width: 42px; }
+  .ws-att-card.l { left: 6px; } .ws-att-card.r { right: 6px; }
+  .ws-att-card img, .ws-att-card .noimg { width: 40px; height: 40px; }
+  .ws-att-card span, .ws-att-card::after, .ws-att-card::before { display: none; }
+  .ws-badges { top: 6px; right: 6px; gap: 4px; }
+  .ws-badges img, .ws-badges .noimg { width: 28px; height: 28px; }
+  .ws-att-card.r.row0 { top: 20%; } .ws-att-card.r.row1 { top: 40%; } .ws-att-card.r.row2 { top: 60%; } .ws-att-card.r.row3 { top: 80%; }
+  .ws-shadow { width: 160px; margin-left: -80px; bottom: 22px; }
+  /* name and search on one line, the tabs under them on a strip that slides sideways */
+  header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 8px 18px 0; }
+  .brand small { display: none; }
+  .search { grid-column: 2; grid-row: 1; margin: 0; }
+  nav { grid-column: 1 / -1; grid-row: 2; margin: 0 -18px; padding: 0 12px 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: none; white-space: nowrap; }
+  .layout { grid-template-columns: 190px minmax(0, 1fr); }
+  .detail { grid-template-columns: 250px minmax(0, 1fr); }
+  .list-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  main { padding: 12px 12px 32px; }
+  header { padding: 8px 12px 0; gap: 6px 10px; }
+  nav { margin: 0 -12px; padding: 0 6px 6px; }
+  .brand { font-size: 14px; letter-spacing: .03em; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .panel-h { flex-wrap: wrap; gap: 2px 12px; }
+  .bd-x select { flex: 1 1 0; }
+  .ws-stage { padding: 12px; }
+  .hero { position: static; max-height: none; }
+  .gdots { display: none; }
+  .layout { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .side { display: contents; }
+  .side > * { order: 3; flex: none; }
+  .side > .subtabs { order: 1; margin-bottom: 10px; }
+  .side-open { order: 2; display: flex; }
+  .side:not(.open) > :not(.subtabs) { display: none; }
+  .side.open > h4 { margin-top: 12px; }
+  .layout > section { order: 4; margin-top: 14px; }
+}
+@media (max-width: 400px) { .grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; } }
+@media (max-height: 480px) { header { position: static; } }
+/* fingers need bigger targets, and Safari zooms into fields with smaller text */
+@media (pointer: coarse) {
+  input[type="search"], input[type="text"], input[type="number"], input:not([type]), select, textarea { font-size: 16px !important; }
+  input[type="search"]:placeholder-shown { text-overflow: ellipsis; }
+  nav a { padding-top: 10px; padding-bottom: 10px; }
+  .btn, .pill, select, .back, .side button, .side a, .grades button, .bd-grades button, .picker-h input, .bd-quality input, .bd-x input { min-height: 40px; }
+  .subtabs a { display: grid; place-items: center; min-height: 40px; }
+  .back, .toggle { min-height: 40px; align-items: center; }
+  .toggle input { width: 22px; height: 22px; }
+  .lvls { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); width: 100%; }
+  .lvls button, .bd-info .lvls button { min-width: 0; min-height: 40px; }
+  .gdots a { height: 30px; }
+  .chip { min-height: 38px; }
+  a.badge { padding: 8px 10px; }
+  .badges { align-items: center; }
+  .look-f a { padding: 9px 0; }
+  .ext, .season-h a, .gnote a, .look-note a { display: inline-block; padding: 9px 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#items">STALZONE <span>MATTER</span> DB<small>offline · EU</small></a>
+  <nav id="tabs">
+    <a href="#items" data-tab="items">Items</a>
+    <a href="#mod" data-tab="mod">Workshop</a>
+    <a href="#build" data-tab="build">Builds</a>
+    <a href="#looks" data-tab="looks">Skins/Motifs/Paints</a>
+    <a href="#barter" data-tab="barter">Barter</a>
+    <a href="#craft" data-tab="craft">Crafting</a>
+    <a href="#ach" data-tab="ach">Achievements</a>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Search items…  (press /)" autocomplete="off" spellcheck="false"></div>
+</header>
+<main id="app"><div class="loading">Loading database…</div></main>
+<footer id="meta"></footer>
+
+<script src="data/core.js?v=e1de87edcb62" charset="utf-8"></script>
+<script src="data/mods.js?v=e1de87edcb62" charset="utf-8"></script>
+<script src="data/prices.js?v=e1de87edcb62" charset="utf-8"></script>
+<script src="data/cases.js?v=e1de87edcb62" charset="utf-8"></script>
+<script>
+(function () {
+'use strict';
+
+const app = document.getElementById('app');
+const qInput = document.getElementById('q');
+const CORE = window.SZ_CORE;
+// The copy made by publish.cmd carries its version in a tag. It has no update.cmd or prices.cmd next to it.
+const VERSION = (document.querySelector('meta[name="szdb-version"]') || {}).content || '';
+const ONLINE = !!VERSION;
+const TOUCH = matchMedia('(hover: none)').matches;
+if (!CORE) {
+  app.innerHTML = ONLINE ? '<div class="empty">The data did not load. Check the internet connection, then reload the page.</div>'
+    : /^(file|https?):$/.test(location.protocol)
+    ? '<div class="empty">Data not found (data/core.js). Run <b>update.cmd</b> in this folder.</div>'
+    : '<div class="empty">This is only a preview, so the buttons do not work here.<br>Open <b>index.html</b> from the StalzoneDB folder in your browser (double-click it).</div>';
+  return;
+}
+
+/* ---------- helpers ---------- */
+function el(tag, attrs) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) append(e, arguments[i]);
+  return e;
+}
+function append(e, k) {
+  if (k == null || k === false) return;
+  if (Array.isArray(k)) { k.forEach(x => append(e, x)); return; }
+  e.append(k.nodeType ? k : document.createTextNode(String(k)));
+}
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[«»"'’“”]/g, '');
+const hum = s => { s = String(s || '').replace(/_/g, ' ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const txt = v => v == null ? '' : typeof v === 'object' ? (v.name || v.text || JSON.stringify(v)) : String(v).replace(/\\n/g, '\n');
+const col = (h, fb) => /^[0-9a-f]{6}$/i.test(h || '') ? '#' + h : fb;
+const fmtNum = n => typeof n === 'number' ? String(Math.round(n * 100) / 100) : String(n ?? '');
+const group3 = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function push(map, k, v) { let a = map.get(k); if (!a) map.set(k, a = []); a.push(v); }
+function pushUnique(map, k, v) { let a = map.get(k); if (!a) map.set(k, a = []); if (!a.includes(v)) a.push(v); }
+
+/* ---------- reference data ---------- */
+const RANKS = {
+  RANK_NEWBIE:  { n: 'Newbie',  c: '#5fbf5a', o: 1 },
+  RANK_STALKER: { n: 'Stalker', c: '#4d8fe0', o: 2 },
+  RANK_VETERAN: { n: 'Veteran', c: '#b264e6', o: 3 },
+  RANK_MASTER:  { n: 'Master',  c: '#e0524d', o: 4 },
+  RANK_LEGEND:  { n: 'Legend',  c: '#e8b43a', o: 5 },
+  QUEST_ITEM:   { n: 'Quest',   c: '#e08a3a', o: 0 },
+  DEFAULT:      { n: 'Standard', c: '#a3a9a4', o: 0 },
+};
+const rank = c => RANKS[c] || RANKS.DEFAULT;
+const RANK_FILTERS = [
+  ['RANK_NEWBIE', 'Newbie'], ['RANK_STALKER', 'Stalker'], ['RANK_VETERAN', 'Veteran'],
+  ['RANK_MASTER', 'Master'], ['RANK_LEGEND', 'Legend'], ['OTHER', 'Other'],
+];
+const rankGroup = c => /^RANK_/.test(c) ? c : 'OTHER';
+
+/* ---------- artefact grades ----------
+   The game data only has every artefact as Common. The other grades multiply the useful stats by the artefact's quality:
+   Common is 85-100%, and each grade above it is 15 points higher. Harmful stats keep the same range in every grade. */
+const GRADES = [
+  { n: 'Common',    rk: 'OTHER',        min: 85,  max: 100 },
+  { n: 'Uncommon',  rk: 'RANK_NEWBIE',  min: 100, max: 115 },
+  { n: 'Special',   rk: 'RANK_STALKER', min: 115, max: 130 },
+  { n: 'Rare',      rk: 'RANK_VETERAN', min: 130, max: 145 },
+  { n: 'Exclusive', rk: 'RANK_MASTER',  min: 145, max: 160 },
+  { n: 'Legendary', rk: 'RANK_LEGEND',  min: 160, max: 175 },
+];
+for (const g of GRADES) { g.c = rank(g.rk).c; g.o = rank(g.rk).o; }
+const isArt = i => !!i && /^artefact\//.test(i.cat || '');
+const GOOD = '53C353';   // the color the game gives to useful stats
+function boundText(v, unit) {
+  const x = Math.abs(v) * 100, low = Math.floor(x);
+  // like the game: two decimals, an exact half goes to the even digit (0.425 is shown as 0.42, 1.275 as 1.28)
+  const c = Math.abs(x - low - .5) < 1e-3 ? low + low % 2 : Math.round(x);
+  return (v < 0 ? '-' : '+') + c / 100 + unit;
+}
+function gradeBlocks(blocks, g) {
+  const G = GRADES[g];
+  const out = clone(blocks);
+  for (const b of out || []) for (const e of (b && b.elements) || []) {
+    const f = e.formatted || {};
+    if (e.k === 'core.quality.common') {
+      e.type = 'numeric'; e.name = G.n;
+      e.formatted = { value: G.min + '–' + G.max + '% quality', nameColor: G.c.slice(1), valueColor: G.c.slice(1) };
+    } else if (g > 0 && e.type === 'range' && String(f.nameColor).toUpperCase() === GOOD) {
+      const full = Math.abs(e.min) > Math.abs(e.max) ? e.min : e.max;   // the value at 100% quality
+      const ends = [full * G.min / 100, full * G.max / 100].sort((x, y) => x - y);
+      const unit = /%/.test(f.value || '') ? '%' : '';
+      e.min = ends[0]; e.max = ends[1];
+      f.value = '[' + boundText(ends[0], unit) + '; ' + boundText(ends[1], unit) + ']';
+    }
+  }
+  return out;
+}
+
+/* ---------- EU artefact prices ----------
+   data/prices.js is the copy saved by update.cmd. When there is internet the app also looks for a newer public archive, at
+   most twice a day, and keeps it in the browser. Prices are for artefacts at +0.
+   Shape: { at, items: { id: [[price, sales, confidence] for Common..Legendary] } }, confidence: high, medium, low, estimated.
+   prices.cmd can add the newest sales from EXBO's own API: then { fresh, days } say when and how far back it looked, and
+   confidence is n (median of at least 5 such sales) or s (only a few). Those prices win over any archive for OWN_DAYS after
+   the refresh, and after that until a newer archive exists. The newest archive fills in the other grades. */
+const OWN_DAYS = 7;
+const PRICE_URL = 'https://raw.githubusercontent.com/mzmrk/stalzone-market-history/main/data/pricing-index.json';
+const PRICE_PAGE = 'https://github.com/mzmrk/stalzone-market-history';
+const pricesOk = p => !!p && !!p.items && !isNaN(Date.parse(p.at));
+const stampOf = p => p ? Math.max(Date.parse(p.at), Date.parse(p.fresh) || 0) : 0;
+const filePrices = pricesOk(window.SZ_PRICES) ? window.SZ_PRICES : null;
+let prices = filePrices;
+function choosePrices(archive) {
+  const own = filePrices;
+  if (!pricesOk(archive)) return own;
+  if (!own) return archive;
+  const at = Date.parse(archive.at), fresh = Date.parse(own.fresh) || 0;
+  if (at <= Date.parse(own.at)) return own;
+  if (!fresh || (at > fresh && Date.now() - fresh >= OWN_DAYS * 864e5)) return archive;
+  const list = Object.assign({}, archive.items);
+  for (const [id, line] of Object.entries(own.items)) {
+    const other = list[id];
+    if (!other) { list[id] = line; continue; }
+    list[id] = other.map((a, g) => {
+      const o = line[g];
+      return o && (o[2] === 'n' || (o[2] === 's' && (!a || a[2] === 'e'))) ? o : a;   // a few own sales only beat an estimate
+    });
+  }
+  return { at: archive.at, fresh: own.fresh, days: own.days, items: list };
+}
+let onPrices = null;      // redraws what the current page shows when newer prices arrive
+function compactPrices(j) {
+  const eu = j && j.regions && j.regions.eu;
+  if (!eu || !eu.artifacts || isNaN(Date.parse(eu.generatedAt))) return null;
+  const list = {};
+  let n = 0;
+  for (const [id, byGrade] of Object.entries(eu.artifacts)) {
+    const line = GRADES.map((_, g) => {
+      const q = byGrade && byGrade[g];
+      const price = q ? Math.round(Number(q.median)) : 0;
+      return price > 0 ? [price, Number(q.samples) || 0, String(q.confidence || '').charAt(0)] : null;
+    });
+    if (line.some(Boolean)) { list[id] = line; n++; }
+  }
+  return n ? { at: eu.generatedAt, items: list } : null;
+}
+function syncPrices() {
+  let kept = {};
+  try { kept = JSON.parse(localStorage.getItem('szdb-prices') || '{}') || {}; } catch (e) {}
+  let archive = pricesOk(kept.p) && !kept.p.fresh ? kept.p : null;      // with fresh it is an old copy of data/prices.js
+  prices = choosePrices(archive);
+  if (!/^(file|https?):$/.test(location.protocol) || navigator.onLine === false) return;
+  const age = Date.now() - (Number(kept.checked) || 0);
+  if (prices && age >= 0 && age < 12 * 3600e3) return;
+  fetch(PRICE_URL, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const p = compactPrices(j);           // null if the file is gone or unreadable: keep the prices we have
+      const newer = !!p && (!archive || Date.parse(p.at) > Date.parse(archive.at));
+      if (newer) { archive = p; prices = choosePrices(archive); }
+      try { localStorage.setItem('szdb-prices', JSON.stringify({ checked: Date.now(), p: archive })); } catch (e) {}
+      if (newer) { showMeta(); if (onPrices) onPrices(); }
+    })
+    .catch(() => {});                       // no internet: keep the prices we have
+}
+const priceOf = (id, g) => { const l = prices && prices.items[id]; return (l && l[g]) || null; };
+const priceDate = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const priceText = p => (p[2] === 'e' ? '≈ ' : '') + group3(p[0]) + ' ₽';
+const priceShort = n => n >= 1e6 ? String(+(n / 1e6).toFixed(n < 1e7 ? 1 : 0)) + 'M' : n >= 1e3 ? String(+(n / 1e3).toFixed(n < 1e4 ? 1 : 0)) + 'k' : String(n);
+function priceNote(id, g) {
+  if (!prices) return 'No prices saved yet. They load by themselves when there is internet.';
+  const p = priceOf(id, g), n = p ? p[1] : 0;
+  if (p && (p[2] === 'n' || p[2] === 's')) {
+    return (p[2] === 'n' ? 'Typical EU auction price at +0, from ' + group3(n) + ' sales' : 'Only ' + n + (n === 1 ? ' EU sale' : ' EU sales') + ' at +0') +
+      ' in the ' + prices.days + ' days before ' + priceDate(prices.fresh) + (p[2] === 's' ? ', so this is a rough guide.' : '.');
+  }
+  const what = !p ? 'No EU sales of this grade in the last year.'
+    : p[2] === 'e' ? 'No EU sales of this grade in the last year: estimated from the ' + GRADES[g - 1].n + ' price.'
+    : p[2] === 'l' ? 'Only ' + n + (n === 1 ? ' EU sale' : ' EU sales') + ' at +0 in the last year, so this is a rough guide.'
+    : 'Typical EU auction price at +0, from ' + group3(n) + ' sales in the last year.';
+  return what + ' Prices from ' + priceDate(prices.at) + '.';
+}
+
+/* Other items: prices.cmd also reads the EU sales of the items on the user's own list (Items > Prices). A page opened from
+   a file can't write to the folder, so "Copy my list" puts the list on the clipboard and prices.cmd picks it up there.
+   SZ_PRICES.others: { id: { p: price of one, n: sales, a / z: first and last of them, t: when it was read,
+   few: not enough recent sales, used: only upgraded or worn ones sold } }; watch / watchAt: the list it used. */
+const others = (window.SZ_PRICES && window.SZ_PRICES.others) || {};
+const othersAt = Date.parse((window.SZ_PRICES || {}).othersAt) || 0;
+const MAX_WATCH = 300;                                                       // the same limit as in update.ps1
+const canPrice = i => !!i && !isArt(i) && !/_ON_GET$/.test(i.state || '');   // personal as soon as you get it: never on the auction
+const readWatch = { ids: (window.SZ_PRICES && window.SZ_PRICES.watch) || [], at: Date.parse((window.SZ_PRICES || {}).watchAt) || 0 };
+const watch = { ids: [], at: 0 };
+function loadWatch() {
+  let j = {};
+  try { j = JSON.parse(localStorage.getItem('szdb-watch') || '{}') || {}; } catch (e) {}
+  const mine = !ONLINE && Number(j.at) > readWatch.at && Array.isArray(j.ids);          // otherwise price-items.txt is newer
+  watch.ids = [...new Set(mine ? j.ids : readWatch.ids)].filter(id => canPrice(byId.get(id))).slice(0, MAX_WATCH);
+  watch.at = mine ? Number(j.at) : readWatch.at;
+}
+function saveWatch() {
+  watch.at = Math.max(Date.now(), watch.at + 1);
+  try { localStorage.setItem('szdb-watch', JSON.stringify({ ids: watch.ids, at: watch.at })); } catch (e) {}
+}
+function toggleWatch(id) {                                                   // false: the list is full
+  const k = watch.ids.indexOf(id);
+  if (k < 0 && watch.ids.length >= MAX_WATCH) return false;
+  if (k < 0) watch.ids.push(id); else watch.ids.splice(k, 1);
+  saveWatch();
+  return true;
+}
+const watchChanged = () => watch.ids.some(id => !readWatch.ids.includes(id)) || readWatch.ids.some(id => !watch.ids.includes(id));
+const watchText = () => 'STALZONE MATTER DB PRICE LIST ' + new Date(watch.at).toISOString() + '\r\n' +
+  watch.ids.map(id => id + ' = ' + byId.get(id).name).join('\r\n') + '\r\n';
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const box = el('textarea', { style: 'position:fixed;top:0;opacity:0' });
+  box.value = t;
+  document.body.append(box);
+  box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  box.remove();
+  return ok;
+}
+const otherPrice = o => (o.p < 100 ? String(o.p) : group3(Math.round(o.p))) + ' ₽';
+function otherNote(o) {
+  if (!o) return 'No price yet.';
+  if (!o.p) return 'No EU auction sales found on ' + priceDate(o.t) + '.';
+  const a = priceDate(o.a), z = priceDate(o.z), days = a === z ? z : a + ' to ' + z;
+  return (o.few ? 'A rough guide: only ' + (o.n === 1 ? '1 sale' : 'the last ' + o.n + ' sales') : 'Typical price of one, from ' + group3(o.n) + ' EU sales') +
+    ', ' + days + '.' + (o.used ? ' Only upgraded or worn ones were sold.' : '');
+}
+
+const CAT = {
+  weapon: 'Weapons', 'weapon/assault_rifle': 'Assault rifles', 'weapon/heavy': 'Heavy weapons', 'weapon/machine_gun': 'Machine guns',
+  'weapon/melee': 'Melee', 'weapon/pistol': 'Pistols', 'weapon/shotgun_rifle': 'Shotguns', 'weapon/sniper_rifle': 'Sniper rifles',
+  'weapon/submachine_gun': 'Submachine guns',
+  armor: 'Armor', 'armor/clothes': 'Clothes', 'armor/combat': 'Combat', 'armor/combined': 'Combined', 'armor/device': 'Devices',
+  'armor/scientist': 'Scientist',
+  artefact: 'Artefacts', 'artefact/biochemical': 'Biochemical', 'artefact/electrophysical': 'Electrophysical',
+  'artefact/gravity': 'Gravitational', 'artefact/other_arts': 'Other', 'artefact/thermal': 'Thermal',
+  attachment: 'Attachments', 'attachment/accessory': 'Accessories', 'attachment/barrel': 'Barrel', 'attachment/collimator_sights': 'Sights',
+  'attachment/forend': 'Forends', 'attachment/handgrips': 'Grips', 'attachment/mag': 'Magazines', 'attachment/other': 'Other',
+  'attachment/pistol_handle': 'Pistol grips',
+  backpacks: 'Backpacks', bullet: 'Ammo', containers: 'Containers', device: 'Devices', grenade: 'Grenades', medicine: 'Medicine',
+  misc: 'Misc', other: 'Other', 'other/armor_motif': 'Armor motifs', 'other/skins': 'Skins',
+  supply: 'Supplies', 'supply/drink': 'Drinks', 'supply/food': 'Food', 'supply/medicine': 'Medicine',
+  weapon_modules: 'Weapon modules', 'weapon_modules/weapon_module': 'Modules', 'weapon_modules/weapon_module_core': 'Module cores',
+  'weapon_modules/weapon_module_remover': 'Module removers',
+};
+const catLabel = c => CAT[c] || hum(String(c).split('/').pop());
+const TOP_ORDER = ['weapon', 'armor', 'artefact', 'attachment', 'bullet', 'grenade', 'supply', 'medicine', 'backpacks', 'containers',
+  'device', 'weapon_modules', 'misc', 'other'];
+const STATE_LABEL = {
+  PERSONAL_ON_USE: 'Personal on use', PERSONAL_ON_GET: 'Personal on receive', PERSONAL_DROP_ON_GET: 'Personal (drop) on receive',
+  NON_DROP: 'Non-drop',
+};
+const BENCH = { workbench: 'Workbench', laboratory_table: 'Laboratory table', kitchen_table: 'Kitchen table' };
+const CURRENCY = { money: '₽', sleeves: 'sleeves' };
+
+/* ---------- indexes ---------- */
+const everyItem = CORE.listing.map(r => ({ id: r[0], name: r[1], cat: r[2] || '', color: r[3], state: r[4], icon: r[5] }));
+// The game replaced most weapon and armor parts numbered "#1", "#2" with a single part, but its data still has the old
+// ones. A numbered part is listed only while a barter offer or a crafting recipe uses it (AM-17, KS-23, Sledgehammer...).
+const inRecipes = new Set();
+for (const s of CORE.barter || []) for (const r of s.recipes || []) for (const o of r.offers || []) for (const q of o.requiredItems || []) inRecipes.add(q.item);
+for (const offers of Object.values(CORE.handOffers || {})) for (const o of offers) for (const q of o.requiredItems || []) inRecipes.add(q.item);
+for (const r of (CORE.hideout || {}).recipes || []) for (const x of [...(r.result || []), ...(r.ingredients || [])]) inRecipes.add(x.item);
+const items = everyItem.filter(i => !(i.cat === 'misc' && /#\s*\d+$/.test(i.name) && !inRecipes.has(i.id)));
+const byId = new Map();
+const nameToId = new Map();
+for (const i of everyItem) {
+  i.key = norm(i.name) + ' ' + i.id;
+  byId.set(i.id, i);
+  const nk = norm(i.name);
+  if (!nameToId.has(nk)) nameToId.set(nk, i.id);
+}
+
+const tops = [];
+{
+  const m = new Map();
+  for (const i of items) {
+    const parts = i.cat.split('/');
+    const top = parts[0];
+    if (!m.has(top)) m.set(top, { id: top, count: 0, subs: new Map() });
+    const t = m.get(top);
+    t.count++;
+    if (parts.length > 1) t.subs.set(i.cat, (t.subs.get(i.cat) || 0) + 1);
+  }
+  const order = t => { const k = TOP_ORDER.indexOf(t); return k < 0 ? 99 : k; };
+  [...m.values()].sort((a, b) => order(a.id) - order(b.id) || a.id.localeCompare(b.id)).forEach(t => {
+    t.subs = [...t.subs.entries()].map(([id, count]) => ({ id, count })).sort((a, b) => catLabel(a.id).localeCompare(catLabel(b.id)));
+    tops.push(t);
+  });
+}
+
+const settlements = (CORE.barter || []).map((s, si) => ({ si, name: s.settlementTitle || ('Settlement ' + (si + 1)), recipes: s.recipes || [] }));
+{
+  const seen = {};
+  settlements.forEach(s => { seen[s.name] = (seen[s.name] || 0) + 1; if (seen[s.name] > 1) s.name += ' (' + seen[s.name] + ')'; });
+}
+const barterBy = new Map(), barterUses = new Map();
+for (const s of settlements) for (const r of s.recipes) {
+  push(barterBy, r.item, { s: s.name, si: s.si, lvl: r.settlementRequiredLevel, offers: r.offers || [] });
+  for (const o of r.offers || []) for (const q of o.requiredItems || []) pushUnique(barterUses, q.item, r.item);
+}
+
+// offers written down from the game itself (barter-offers.txt), for items the game data has no offer for
+const handOffers = new Map(Object.entries(CORE.handOffers || {}).filter(([id]) => !barterBy.has(id)));
+for (const [id, offers] of handOffers) for (const o of offers) for (const q of o.requiredItems || []) pushUnique(barterUses, q.item, id);
+
+const hideout = CORE.hideout || {};
+const recipes = hideout.recipes || [];
+const perkName = {};
+for (const p of hideout.perks || []) perkName[p.id] = p.name;
+const craftBy = new Map(), craftUses = new Map();
+for (const r of recipes) {
+  for (const x of r.result || []) push(craftBy, x.item, r);
+  for (const x of r.ingredients || []) pushUnique(craftUses, x.item, r);
+}
+
+/* ---------- state ---------- */
+const saved = (() => { try { return JSON.parse(localStorage.getItem('szdb') || '{}'); } catch (e) { return {}; } })();
+const state = {
+  q: '',
+  cat: typeof saved.cat === 'string' ? saved.cat : '',
+  ranks: new Set(Array.isArray(saved.ranks) ? saved.ranks : []),
+  sort: saved.sort || 'rank',
+  bench: saved.bench || 'workbench',
+  modCat: typeof saved.modCat === 'string' ? saved.modCat : '',
+  wsAll: !!saved.wsAll,
+  lookCat: typeof saved.lookCat === 'string' ? saved.lookCat : '',
+  lookByItem: !!saved.lookByItem,
+  caseKind: typeof saved.caseKind === 'string' ? saved.caseKind : '',
+  paintOn: Object.assign({}, saved.paintOn),      // the weapon (wpn) and armor (arm) to see paints on
+};
+function save() {
+  try { localStorage.setItem('szdb', JSON.stringify({ cat: state.cat, ranks: [...state.ranks], sort: state.sort, bench: state.bench, modCat: state.modCat, wsAll: state.wsAll,
+    lookCat: state.lookCat, lookByItem: state.lookByItem, caseKind: state.caseKind, paintOn: state.paintOn })); } catch (e) {}
+}
+let refresh = null;       // re-renders the current list when the search text changes
+let currentRoute = '';
+let gridScroll = 0;
+
+/* ---------- shared components ---------- */
+function iconEl(m, cls) {
+  if (m && m.icon) {
+    const img = el('img', { src: m.icon, alt: '', loading: 'lazy', decoding: 'async', class: cls });
+    img.onerror = () => img.replaceWith(el('span', { class: 'noimg ' + (cls || '') }, '?'));
+    return img;
+  }
+  return el('span', { class: 'noimg ' + (cls || '') }, '?');
+}
+function chip(id, amount) {
+  const m = byId.get(id);
+  return el('a', { class: 'chip', href: '#item/' + id, style: '--rc:' + rank(m && m.color).c, title: m ? m.name : id },
+    iconEl(m), el('span', null, m ? m.name : id), amount != null ? el('b', null, '×' + amount) : null);
+}
+function card(i, href) {
+  return el('a', { class: 'card', href, style: '--rc:' + rank(i.color).c, title: i.name },
+    el('div', { class: 'ic' }, iconEl(i)), el('div', { class: 'nm' }, i.name));
+}
+// In the item list: with the EU price, if it was read.
+function itemCard(i) {
+  const c = card(i, '#item/' + i.id), o = others[i.id];
+  if (o && o.p) c.append(el('div', { class: 'pr', title: otherNote(o) }, (o.few ? '≈ ' : '') + otherPrice(o)));
+  return c;
+}
+// An artefact in one grade, or (no grade picked) the artefact with a link to each grade under it.
+function artCard(i, g) {
+  const href = '#item/' + i.id;
+  if (g != null) {
+    const p = priceOf(i.id, g);
+    return el('a', { class: 'card', href: href + '/' + g, style: '--rc:' + GRADES[g].c, title: i.name + ' · ' + GRADES[g].n },
+      el('div', { class: 'ic' }, iconEl(i)), el('div', { class: 'nm' }, i.name),
+      prices ? el('div', { class: 'pr' + (p ? ' on' : '') }, p ? priceText(p) : 'no sales') : null);
+  }
+  const ps = GRADES.map((_, k) => priceOf(i.id, k)).filter(Boolean).map(p => p[0]);
+  const lo = Math.min(...ps), hi = Math.max(...ps);
+  return el('div', { class: 'card', style: '--rc:' + GRADES[0].c },
+    el('a', { class: 'look-main', href, title: i.name }, el('div', { class: 'ic' }, iconEl(i)), el('div', { class: 'nm' }, i.name)),
+    ps.length ? el('div', { class: 'pr' }, (lo === hi ? '' : priceShort(lo) + ' – ') + priceShort(hi) + ' ₽') : null,
+    el('div', { class: 'gdots' }, GRADES.map((G, k) => {
+      const p = priceOf(i.id, k), label = G.n + (p ? ' · ' + priceText(p) : '');
+      return el('a', { href: href + '/' + k, style: '--rc:' + G.c, title: label, 'aria-label': i.name + ', ' + label });
+    })));
+}
+// Workshop: a stat changed by attachments shows its old value struck through, in green (better) or red (worse).
+function markChange(r, e) {
+  if (e && e._dir) {
+    const v = r.querySelector('.v');
+    v.style.color = e._dir > 0 ? '#53c353' : '#e0524d';
+    r.querySelector('.k').style.color = '';
+    // a change too small to show at 2 decimals keeps its color but gets no struck-through old value
+    if (e._was && txt(e._was) !== v.textContent) v.prepend(el('span', { class: 'was' }, txt(e._was)));
+  }
+  return r;
+}
+function money(cost, cur) {
+  if (!cost) return null;
+  return el('span', { class: 'cost' }, group3(cost) + ' ' + (CURRENCY[cur] || cur || ''));
+}
+
+/* ---------- items grid ---------- */
+function filteredItems() {
+  const words = norm(state.q).split(/\s+/).filter(Boolean);
+  const list = [];   // { i: item, g: artefact grade or null, o: rank order }
+  for (const i of items) {
+    if (state.cat && i.cat !== state.cat && !i.cat.startsWith(state.cat + '/')) continue;
+    if (!words.every(w => i.key.includes(w))) continue;
+    // an artefact exists in every grade: one card for each grade picked in the filter
+    if (isArt(i) && state.ranks.size) GRADES.forEach((G, g) => { if (state.ranks.has(G.rk)) list.push({ i, g, o: G.o }); });
+    else if (!state.ranks.size || state.ranks.has(rankGroup(i.color))) list.push({ i, g: null, o: rank(i.color).o });
+  }
+  const byName = (a, b) => a.i.name.localeCompare(b.i.name);
+  if (state.sort === 'name') list.sort((a, b) => byName(a, b) || a.o - b.o);
+  else if (state.sort === 'rank-desc') list.sort((a, b) => b.o - a.o || byName(a, b));
+  else list.sort((a, b) => a.o - b.o || byName(a, b));
+  return list;
+}
+
+function viewItems() {
+  const side = el('aside', { class: 'side' });
+  const grid = el('div', { class: 'grid' });
+  const count = el('span', { class: 'count' });
+  const pills = el('div', { class: 'toolbar' });
+  const note = el('p', { class: 'look-note' });
+  const inArts = () => /^artefact(\/|$)/.test(state.cat);
+
+  function drawSide() {
+    const btn = (id, label, n, cls) => el('button', {
+      class: (cls || '') + (state.cat === id ? ' on' : ''),
+      onclick: () => { state.cat = id; save(); drawSide(); drawPills(); drawGrid(); window.scrollTo(0, 0); },
+    }, el('span', null, label), el('span', { class: 'cnt' }, n));
+    side.replaceChildren(itemTabs('items') || '', el('h4', null, 'Categories'), btn('', 'All items', items.length, 'top'));
+    for (const t of tops) {
+      side.append(btn(t.id, catLabel(t.id), t.count, 'top'));
+      if (t.subs.length && (state.cat === t.id || state.cat.startsWith(t.id + '/')))
+        for (const s of t.subs) side.append(btn(s.id, catLabel(s.id), s.count, 'sub'));
+    }
+  }
+  function drawPills() {
+    pills.replaceChildren();
+    // artefact grades share the rank colors but have their own names in the game
+    for (const [k, label] of inArts() ? GRADES.map(G => [G.rk, G.n]) : RANK_FILTERS) {
+      const c = k === 'OTHER' ? RANKS.DEFAULT.c : RANKS[k].c;
+      pills.append(el('button', {
+        class: 'pill' + (state.ranks.has(k) ? ' on' : ''), style: '--rc:' + c,
+        onclick: () => { state.ranks.has(k) ? state.ranks.delete(k) : state.ranks.add(k); save(); drawPills(); drawGrid(); },
+      }, el('span', { class: 'dot' }), label));
+    }
+    const sel = el('select', { onchange: e => { state.sort = e.target.value; save(); drawGrid(); } },
+      el('option', { value: 'rank' }, 'Rank: low to high'), el('option', { value: 'rank-desc' }, 'Rank: high to low'),
+      el('option', { value: 'name' }, 'Name A–Z'));
+    sel.value = state.sort;
+    pills.append(count, sel);
+  }
+  function drawGrid() {
+    const list = filteredItems();
+    count.textContent = list.length + (list.length === 1 ? ' item' : ' items');
+    const frag = document.createDocumentFragment();
+    for (const { i, g } of list) {
+      frag.append(isArt(i) ? artCard(i, g) : itemCard(i));
+    }
+    grid.replaceChildren(frag);
+    if (!list.length) grid.append(el('div', { class: 'empty', style: 'grid-column:1/-1' }, 'No items match the filter.'));
+    note.hidden = !inArts();
+    note.replaceChildren(...(prices
+      ? [prices.fresh ? 'Typical EU auction prices at +0: sales read from EXBO on ' + priceDate(prices.fresh) +
+          '; grades that sold less than 5 times in ' + prices.days + ' days use the '
+          : 'Typical EU auction prices at +0, from the ',
+        el('a', { href: PRICE_PAGE, target: '_blank', rel: 'noopener' }, 'public archive of ' + priceDate(prices.at)), '. ',
+        '≈ means estimated, because that grade had no sales in the last year.']
+      : ['Prices load by themselves when there is internet.']));
+  }
+
+  drawSide(); drawPills(); drawGrid();
+  app.replaceChildren(el('div', { class: 'layout' }, side, el('section', null, pills, note, grid)));
+  refresh = onPrices = drawGrid;
+}
+
+/* ---------- item detail ---------- */
+const itemCache = new Map();
+const pending = new Map();
+window.SZ_ITEM = function (obj) {
+  itemCache.set(obj.id, obj);
+  const p = pending.get(obj.id);
+  if (p) { pending.delete(obj.id); p.forEach(h => h.res(obj)); }
+};
+function loadItem(id) {
+  if (itemCache.has(id)) return Promise.resolve(itemCache.get(id));
+  return new Promise((res, rej) => {
+    let list = pending.get(id);
+    if (!list) {
+      pending.set(id, list = []);
+      const s = document.createElement('script');
+      s.src = 'data/items/' + encodeURIComponent(id) + '.js' + (VERSION ? '?v=' + VERSION : '');
+      s.charset = 'utf-8';
+      s.onerror = () => { const l = pending.get(id) || []; pending.delete(id); l.forEach(h => h.rej(new Error('missing'))); s.remove(); };
+      s.onload = () => s.remove();
+      document.head.appendChild(s);
+    }
+    list.push({ res, rej });
+  });
+}
+
+function clone(o) { return typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)); }
+function setPath(root, path, val) {
+  const parts = String(path).split('.');
+  let cur = root;
+  for (let i = 0; i < parts.length - 1; i++) { cur = cur[parts[i]]; if (cur == null) return; }
+  cur[parts[parts.length - 1]] = val;
+}
+// Upgrade levels are stored as changes from the previous level.
+function blocksAt(it, lvl) {
+  let cur = it.blocks;
+  for (const v of it.variants || []) {
+    if (v.n > lvl) break;
+    if (v.full) cur = v.full;
+    else if (v.d && v.d.length) { cur = clone(cur); for (const [p, val] of v.d) setPath(cur, p, val); }
+  }
+  return cur;
+}
+
+function row(k, v, kc, vc) {
+  return el('div', { class: 'row' }, el('span', { class: 'k', style: kc ? 'color:' + kc : null }, txt(k)),
+    el('span', { class: 'v', style: vc ? 'color:' + vc : null }, txt(v)));
+}
+function renderEl(e) {
+  if (!e || typeof e !== 'object') return el('div', { class: 'r-text' }, txt(e));
+  const f = e.formatted || {};
+  switch (e.type) {
+    case 'key-value': return row(e.key, e.value);
+    case 'numeric': return markChange(row(e.name, f.value != null ? f.value : fmtNum(e.value), col(f.nameColor), col(f.valueColor)), e);
+    case 'range': return markChange(row(e.name, f.value != null ? f.value : fmtNum(e.min) + ' – ' + fmtNum(e.max), col(f.nameColor), col(f.valueColor)), e);
+    case 'text': return el('div', { class: 'r-text' }, txt(e.text));
+    case 'usage': return el('div', { class: 'r-usage' }, txt(e.name));
+    case 'item': {
+      const id = nameToId.get(norm(e.name));
+      return el('div', { class: 'r-item' }, id ? chip(id) : '• ' + txt(e.name));
+    }
+    case 'threshold': {
+      const ok = e.withinLimit !== false;
+      return row(e.name, fmtNum(e.value) + ' / ' + fmtNum(e.limit), null, ok ? '#53c353' : '#e0524d');
+    }
+    default: {
+      const label = e.name || e.key || e.text;
+      return el('div', { class: 'r-text' }, label ? txt(label) : JSON.stringify(e));
+    }
+  }
+}
+function renderDamage(b) {
+  const n = v => Number(v) || 0;
+  const s = n(b.startDamage), e = n(b.endDamage), ds = n(b.damageDecreaseStart), de = n(b.damageDecreaseEnd);
+  const maxD = n(b.maxDistance) || Math.max(de, 1);
+  const W = 600, H = 170, pl = 44, pr = 16, pt = 14, pb = 28;
+  const maxY = Math.max(s, e, 1) * 1.15;
+  const x = d => pl + (Math.min(d, maxD) / maxD) * (W - pl - pr);
+  const y = v => pt + (1 - v / maxY) * (H - pt - pb);
+  const pts = [[0, s], [ds, s], [de, e], [maxD, e]];
+  const line = pts.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ');
+  const area = 'M' + x(0) + ',' + y(0) + ' L' + line.split(' ').join(' L') + ' L' + x(maxD) + ',' + y(0) + ' Z';
+  const ticks = [...new Set([0, ds, de, maxD])].map(d =>
+    `<line x1="${x(d)}" x2="${x(d)}" y1="${y(0)}" y2="${y(0) + 4}" stroke="#555"/>` +
+    `<text x="${x(d)}" y="${H - 8}" fill="#8e958f" font-size="11" text-anchor="middle">${fmtNum(d)} m</text>`).join('');
+  const svg = `<svg class="dmg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Damage falloff">
+    <line x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}" stroke="#3a413b"/>
+    <line x1="${pl}" x2="${W - pr}" y1="${y(s)}" y2="${y(s)}" stroke="#2a302b" stroke-dasharray="3 4"/>
+    <path d="${area}" fill="rgba(212,177,74,.12)"/>
+    <polyline points="${line}" fill="none" stroke="#d4b14a" stroke-width="2"/>
+    ${pts.slice(1, 3).map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="#d4b14a"/>`).join('')}
+    <text x="${pl - 6}" y="${y(s) + 4}" fill="#e4e6e1" font-size="12" text-anchor="end">${fmtNum(s)}</text>
+    <text x="${x(de) + 6}" y="${y(e) - 6}" fill="#e4e6e1" font-size="12">${fmtNum(e)}</text>
+    ${ticks}
+  </svg>`;
+  const wrap = el('div', { class: 'blk' }, el('div', { class: 'blk-t' }, 'Damage over distance'));
+  wrap.insertAdjacentHTML('beforeend', svg);
+  wrap.append(el('div', { class: 'dmg-sum' },
+    `Damage ${fmtNum(s)} → ${fmtNum(e)} · drops off between ${fmtNum(ds)} m and ${fmtNum(de)} m · max range ${fmtNum(maxD)} m`));
+  return wrap;
+}
+function renderBlocks(blocks) {
+  const box = el('div', { class: 'stats' });
+  for (const b of blocks || []) {
+    if (!b || typeof b !== 'object') continue;
+    if (b.type === 'damage') { box.append(renderDamage(b)); continue; }
+    if (b.type === 'text') { box.append(el('div', { class: 'blk desc' }, txt(b.text))); continue; }
+    if (Array.isArray(b.elements)) {
+      const blk = el('div', { class: 'blk' }, b.title ? el('div', { class: 'blk-t' }, txt(b.title)) : null);
+      let chips = null;   // consecutive item references (e.g. compatible weapons) share one wrapped row
+      for (const e of b.elements) {
+        if (e && e.type === 'item') {
+          if (!chips) blk.append(chips = el('div', { class: 'chips', style: 'padding:2px 0' }));
+          const id = nameToId.get(norm(e.name));
+          chips.append(id ? chip(id) : el('span', { class: 'chip', style: '--rc:#555;padding:4px 8px' }, txt(e.name)));
+        } else { chips = null; blk.append(renderEl(e)); }
+      }
+      box.append(blk);
+      continue;
+    }
+    box.append(el('div', { class: 'blk' }, renderEl(b)));
+  }
+  if (!box.children.length) box.append(el('div', { class: 'blk r-text' }, 'No stats.'));
+  return box;
+}
+
+function barterSection(id) {
+  const list = barterBy.get(id) || [];
+  const uses = barterUses.get(id) || [];
+  const hand = handOffers.get(id) || [];
+  if (!list.length && !uses.length && !hand.length) return null;
+  const sec = el('section', { class: 'sec' }, el('h2', null, 'Barter'));
+  if (hand.length) {
+    sec.append(el('div', { class: 'where' }, el('span', { class: 'badge chk', title: 'Written down from the game (barter-offers.txt)' }, '✓ Seen in the game')));
+    hand.forEach((o, i) => sec.append(offerRow(o, hand.length > 1 ? 'Option ' + (i + 1) : null)));
+    sec.append(el('div', { class: 'where' }, 'This offer is not in the public game data, so where to get it' +
+      (hand.some(o => o.cost == null) ? ' and whether it also costs money are' : ' is') + ' not listed here.'));
+  }
+  if (list.length) {
+    const groups = new Map();
+    for (const e of list) {
+      const k = JSON.stringify(e.offers);
+      if (!groups.has(k)) groups.set(k, { offers: e.offers, where: [] });
+      groups.get(k).where.push(e);
+    }
+    for (const g of groups.values()) {
+      sec.append(el('div', { class: 'where' }, 'Available at: ',
+        g.where.map((w, i) => [i ? ', ' : '', el('a', { href: '#barter/' + w.si }, w.s), ' (level ' + w.lvl + ')'])));
+      g.offers.forEach((o, i) => sec.append(offerRow(o, g.offers.length > 1 ? 'Option ' + (i + 1) : null)));
+    }
+  }
+  if (uses.length) {
+    sec.append(el('h3', null, 'Required in barter for (' + uses.length + ')'));
+    sec.append(el('div', { class: 'chips' }, uses.map(u => chip(u))));
+  }
+  return sec;
+}
+function offerRow(o, label) {
+  return el('div', { class: 'offer' }, label ? el('span', { class: 'olabel' }, label) : null, money(o.cost, o.currency),
+    (o.requiredItems || []).map(q => chip(q.item, q.amount)));
+}
+function recipeCard(r) {
+  const req = r.requirements || {};
+  const perks = Object.entries(req.perks || {}).map(([p, l]) => (perkName[p] || hum(p)) + ' ' + l);
+  return el('div', { class: 'recipe' },
+    el('div', { class: 'rc-head' }, (BENCH[r.bench] || hum(r.bench)) + ' · ' + txt(r.category) + (r.subcategory ? ' / ' + txt(r.subcategory) : '')),
+    el('div', { class: 'rc-body' }, (r.ingredients || []).map(x => chip(x.item, x.amount)), el('span', { class: 'arrow' }, '→'),
+      (r.result || []).map(x => chip(x.item, x.amount))),
+    el('div', { class: 'rc-req' },
+      r.energy ? el('span', null, 'Energy: ' + fmtNum(r.energy)) : null,
+      perks.length ? el('span', null, 'Skill: ' + perks.join(', ')) : null,
+      (req.features || []).length ? el('span', null, 'Requires: ' + req.features.map(hum).join(', ')) : null));
+}
+function craftSection(id) {
+  const made = craftBy.get(id) || [];
+  const uses = craftUses.get(id) || [];
+  if (!made.length && !uses.length) return null;
+  const sec = el('section', { class: 'sec' }, el('h2', null, 'Crafting (Hideout)'));
+  if (made.length) { sec.append(el('h3', null, 'Recipes')); made.forEach(r => sec.append(recipeCard(r))); }
+  if (uses.length) {
+    const outs = [];
+    uses.forEach(r => (r.result || []).forEach(x => { if (!outs.includes(x.item)) outs.push(x.item); }));
+    sec.append(el('h3', null, 'Used in crafting for (' + outs.length + ')'));
+    sec.append(el('div', { class: 'chips' }, outs.map(u => chip(u))));
+  }
+  return sec;
+}
+
+function priceBox(id) {
+  const box = el('div'), o = others[id];
+  if (ONLINE && !o) return null;
+  const draw = full => {
+    const on = watch.ids.includes(id);
+    box.replaceChildren(
+      ...(o ? [el('div', { class: 'lbl' }, 'EU auction price'), o.p ? el('div', { class: 'own-price' }, (o.few ? '≈ ' : '') + otherPrice(o)) : '',
+        el('div', { class: 'gnote', style: 'margin-top:2px' }, otherNote(o))] : []),
+      ONLINE ? '' : el('button', { class: 'btn watch', 'aria-pressed': String(on), onclick: () => { const ok = toggleWatch(id); draw(!ok); box.querySelector('.watch').focus({ preventScroll: true }); } },
+        on ? '✓ On my price list' : '＋ Get its EU price'),
+      full ? el('div', { class: 'gnote' }, 'Your price list is full (' + MAX_WATCH + ' items). Remove one first. ', el('a', { href: '#prices' }, 'Open my price list'))
+        : on ? el('div', { class: 'gnote' }, o ? '' : 'It gets a price the next time you copy your list and run prices.cmd. ', el('a', { href: '#prices' }, 'Open my price list')) : '');
+  };
+  draw();
+  return box;
+}
+
+async function viewItem(id, gradeArg) {
+  refresh = null;
+  app.replaceChildren(el('div', { class: 'loading' }, 'Loading…'));
+  window.scrollTo(0, 0);
+  let it;
+  try { it = await loadItem(id); }
+  catch (e) {
+    app.replaceChildren(el('div', { class: 'empty' }, 'Item "' + id + '" is not in the local database.'));
+    return;
+  }
+  if (currentRoute.split('/')[1] !== id) return;
+  const r = rank(it.color);
+  const statsHost = el('div');
+  let lvl = 0;
+  const lvlBox = el('div', { class: 'lvls' });
+  const art = isArt(it);
+  let grade = art && GRADES[gradeArg] ? Number(gradeArg) : 0;
+  const gradeBox = el('div', { class: 'grades' });
+  const gradeNote = el('div', { class: 'gnote' });
+  const gradeBadge = el('span', { class: 'badge rank' });
+  const drawGrades = () => {
+    const G = GRADES[grade];
+    hero.style.setProperty('--rc', G.c);
+    gradeBadge.textContent = G.n;
+    gradeBox.replaceChildren(...GRADES.map((x, g) => {
+      const p = priceOf(id, g);
+      return el('button', { class: g === grade ? 'on' : '', 'aria-pressed': String(g === grade), style: '--rc:' + x.c, onclick: () => pickGrade(g) }, x.n,
+        prices ? el('span', { class: 'gp' + (p ? '' : ' none') }, p ? priceText(p) : 'no sales') : null);
+    }));
+    gradeNote.textContent = priceNote(id, grade);
+  };
+  const pickGrade = g => {
+    grade = g;
+    history.replaceState(null, '', '#item/' + id + (g ? '/' + g : ''));   // the address opens the same grade again
+    currentRoute = 'item/' + id + (g ? '/' + g : '');
+    drawGrades(); draw();
+    gradeBox.children[g].focus({ preventScroll: true });
+  };
+  const draw = () => {
+    const blocks = blocksAt(it, lvl);
+    statsHost.replaceChildren(renderBlocks(art ? gradeBlocks(blocks, grade) : blocks));
+    if (art) {
+      const grey = blocks.some(b => (b.elements || []).some(e => e.type === 'range' && !/^(53C353|C15252)$/i.test((e.formatted || {}).nameColor)));
+      statsHost.append(el('div', { class: 'gnote' }, 'Useful stats grow with the grade; harmful ones (red) have the same range in every grade. ' +
+        'The game data only has Common, so the higher grades are calculated' + (grey ? ', and grey ranges are shown as for Common.' : '.') +
+        ' Extra stats unlocked at +5, +10 and +15 are not in the game data.'));
+    }
+    [...lvlBox.children].forEach((b, i) => b.classList.toggle('on', i === lvl));
+  };
+  const variants = it.variants || [];
+  if (variants.length) {
+    const max = variants[variants.length - 1].n;
+    for (let i = 0; i <= max; i++) lvlBox.append(el('button', { onclick: () => { lvl = i; draw(); } }, '+' + i));
+  }
+  const m = byId.get(id) || it;
+  const back = el('button', { class: 'back', onclick: () => { if (hadNav) history.back(); else location.hash = '#items'; } }, '← Back');
+  const hero = el('div', { class: 'hero' + (art ? ' art' : ''), style: '--rc:' + r.c },
+    el('div', { class: 'ic' }, iconEl(m)),
+    el('h1', null, it.name),
+    el('div', { class: 'badges' },
+      art ? gradeBadge : /^RANK_/.test(it.color) ? el('span', { class: 'badge rank' }, r.n) : null,
+      it.cat ? el('a', { class: 'badge', href: '#items', onclick: () => { state.cat = it.cat; gridScroll = 0; save(); } }, catLabel(it.cat)) : null,
+      STATE_LABEL[it.state] ? el('span', { class: 'badge' }, STATE_LABEL[it.state]) : null),
+    art ? [el('div', { class: 'lbl' }, 'Grade and EU price'), gradeBox, gradeNote] : null,
+    variants.length ? [el('div', { class: 'lbl' }, 'Upgrade level'), lvlBox] : null,
+    inWorkshop(id) && kindOfItem(byId.get(id)) ? el('a', { class: 'btn primary', href: '#mod/' + id }, '⚙ Customize in Workshop') : null,
+    art || isBag(m) || isSuit(m) ? el('button', { class: 'btn build', onclick: () => addToBuild(id, grade, lvl) }, art ? '＋ Add to build' : '＋ Use in build') : null,
+    canPrice(byId.get(id)) ? priceBox(id) : null,
+    el('div', { class: 'idtxt' }, 'ID: ' + it.id),
+    el('a', { class: 'ext', href: 'https://stalcraftdb.net/eu/' + encodeURIComponent(it.id), target: '_blank', rel: 'noopener' },
+      'View on stalcraftdb.net (auction prices) ↗'));
+  if (art) { drawGrades(); onPrices = drawGrades; }
+  draw();
+  app.replaceChildren(back, el('div', { class: 'detail' }, hero,
+    el('div', null, statsHost, barterSection(id), craftSection(id), casesSection(id))));
+}
+
+/* ---------- cases and crates ----------
+   data/cases.js is made from cases.txt, which is typed from EXBO's own announcements: the public game data has neither
+   the contents nor the drop chances. Odds look like "1:1000", "~1:100" (likely, not confirmed) or "0.65%". */
+const SEASONS = (window.SZ_CASES && window.SZ_CASES.seasons) || [];
+const CASE_RULES = (window.SZ_CASES && window.SZ_CASES.rules) || {};
+const CASE_KIND = {
+  special: ['Special', '#e8b43a'], advanced: ['Advanced', '#e0524d'], aesthete: ['Aesthete', '#d767d3'], crate: ['Season crate', '#5fbf5a'],
+  event: ['Event', '#4d8fe0'], basic: ['Older season case', '#a3a9a4'], style: ['Styles', '#b264e6'],
+};
+const TIER_COLOR = { Unique: '#e8b43a', 'Extremely rare': '#e0524d', 'Very rare': '#d767d3', Rare: '#4d8fe0' };
+for (const r of Object.values(RANKS)) TIER_COLOR[r.n] = r.c;
+const tierColor = n => TIER_COLOR[n.replace(/^(Main|Bonus), /, '')] || '#b9bfb7';
+const bonusCase = c => /^(special|advanced|aesthete)$/.test(c.kind);      // one Standard item plus bonus tiers
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const caseHref = c => '#cases/' + c.season.slug + '/' + c.slug;
+const allCases = [];
+const caseUses = new Map();       // item id -> where it drops
+for (const s of SEASONS) {
+  s.slug = slug(s.n);
+  for (const c of s.cases) {
+    c.season = s; c.slug = slug(c.n); c.key = norm(c.n + ' ' + s.n);
+    allCases.push(c);
+    for (const t of c.tiers) for (const x of t.items) {
+      const m = byId.get(x.id);
+      x.key = m ? m.key : norm(x.text || x.id);
+      if (m) push(caseUses, x.id, { c, t, x });
+    }
+  }
+}
+const oddsText = o => {
+  const m = /^(~?)1:(\d+)$/.exec(o);
+  return m ? (m[1] ? '≈ ' : '') + '1 in ' + group3(m[2]) + ' (' + +(100 / m[2]).toFixed(2) + '%)' : o;
+};
+// What is known about the chance of a tier: the published odds, "one every opening", or that there is none.
+function tierOdds(c, t) {
+  if (t.odds) return el('span', { class: 'odds', title: t.odds[0] === '~' ? 'Likely, but not confirmed by EXBO'
+    : bonusCase(c) ? 'Chance per opening at the start. It goes up until the tier drops.' : null }, oddsText(t.odds));
+  if (!bonusCase(c) || /^(Shown|Named)$/.test(t.n)) return null;
+  return el('span', { class: 'odds none' }, t.n === 'Standard' ? 'one every opening' : 'chance not published');
+}
+function itemTabs(on) {
+  const tab = (id, label) => el('a', { href: '#' + id, class: on === id ? 'on' : null, 'aria-current': on === id ? 'page' : null }, label);
+  return el('div', { class: 'subtabs' }, tab('items', 'Items'), allCases.length ? tab('cases', 'Cases') : null, tab('prices', 'Prices'));
+}
+
+/* ---------- the user's price list (#prices) ---------- */
+function viewPrices() {
+  refresh = null;
+  const steps = el('div', { class: 'pl-box' }), found = el('div', { class: 'pl-found' }), list = el('div', { class: 'pl-box' });
+  let msg = '', full = false;
+  const row = (i, note, ...right) => el('div', { class: 'pl-row', style: '--rc:' + rank(i.color).c }, iconEl(i),
+    el('div', { class: 'nm' }, el('a', { href: '#item/' + i.id }, i.name), el('small', null, note)), right);
+  const copy = async () => {
+    saveWatch();
+    const ok = await copyText(watchText());
+    msg = ok ? 'Copied ✓' : 'The browser did not allow copying. Try again, or open the app in Chrome or Edge.';
+    drawSteps();
+    const b = steps.querySelector('.btn');
+    if (b) b.focus({ preventScroll: true });
+  };
+  function drawSteps() {
+    const wait = watch.ids.filter(id => !others[id]).length;
+    if (watchChanged()) {
+      steps.replaceChildren(el('h2', null, wait ? wait + (wait === 1 ? ' item is' : ' items are') + ' waiting for a price' : 'Your list has changed'),
+        el('ol', null,
+          el('li', null, el('button', { class: 'btn primary', onclick: copy }, 'Copy my list'), ' ', el('span', { role: 'status' }, msg)),
+          el('li', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder. It picks up the copied list, so don’t copy anything else in between.'),
+          el('li', null, 'When it says your items are saved, refresh this page (F5).')));
+    } else if (watch.ids.length) {
+      steps.replaceChildren(el('h2', null, othersAt ? 'Prices read on ' + priceDate(othersAt) : 'Your items have no prices yet'),
+        el('p', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder to read the newest sales, then refresh this page (F5).'));
+    } else {
+      steps.replaceChildren(el('h2', null, 'EU auction prices for the items you choose'),
+        el('p', null, 'Artefacts already have prices. For anything else, such as weapons, attachments, ammo or materials, add it here and prices.cmd reads its EU sales from EXBO.'));
+    }
+  }
+  function drawFound() {
+    const words = norm(find.value).split(/\s+/).filter(Boolean);
+    if (!words.length) { found.replaceChildren(); return; }
+    const hits = items.filter(i => !isArt(i) && words.every(w => i.key.includes(w)))
+      .sort((a, b) => canPrice(b) - canPrice(a) || a.name.localeCompare(b.name) || rank(a.color).o - rank(b.color).o);
+    found.replaceChildren(...hits.slice(0, 60).map(i => {
+      const on = watch.ids.includes(i.id);
+      return row(i, catLabel(i.cat), !canPrice(i) ? el('span', { class: 'cnt' }, 'can’t be traded')
+        : el('button', { class: 'btn', 'data-add': i.id, 'aria-pressed': String(on), 'aria-label': (on ? 'Remove ' : 'Add ') + i.name, onclick: () => change(i.id, '[data-add="' + i.id + '"]') }, on ? '✓ Added' : '＋ Add'));
+    }));
+    if (full) found.prepend(el('div', { class: 'pl-full', role: 'alert' }, 'Your list is full (' + MAX_WATCH + ' items). Remove one first.'));
+    full = false;
+    if (!hits.length) found.append(el('div', { class: 'cnt' }, 'No item with that name. Artefacts are not listed here: they always have prices.'));
+    else if (hits.length > 60) found.append(el('div', { class: 'cnt', style: 'padding:8px 4px' }, 'And ' + (hits.length - 60) + ' more: type a longer name.'));
+  }
+  function drawList() {
+    list.replaceChildren(el('h2', null, 'My price list' + (watch.ids.length ? ' (' + watch.ids.length + ')' : '')));
+    if (!watch.ids.length) list.append(el('p', null, 'Nothing here yet. Search above, or use “Get its EU price” on an item’s page.'));
+    for (const id of watch.ids) {
+      const i = byId.get(id), o = others[id];
+      list.append(row(i, catLabel(i.cat) + ' · ' + otherNote(o), o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null,
+        el('button', { class: 'btn', 'aria-label': 'Remove ' + i.name, onclick: () => change(id) }, 'Remove')));
+    }
+  }
+  function change(id, focus) {
+    msg = '';
+    full = !toggleWatch(id);
+    draw();
+    const b = focus && found.querySelector(focus);
+    if (b) b.focus({ preventScroll: true });
+  }
+  if (ONLINE) {
+    list.append(el('h2', null, 'EU auction prices'), el('p', null, watch.ids.length ? 'For the items on the price list of the PC version' + (othersAt ? ', read on ' + priceDate(othersAt) : '') + '.'
+      : 'No items yet. The list is made in the PC version: Items > Prices. Artefact prices are on the artefacts themselves.'));
+    for (const id of watch.ids) {
+      const i = byId.get(id), o = others[id];
+      list.append(row(i, catLabel(i.cat) + ' · ' + otherNote(o), o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null));
+    }
+    app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('prices')), el('section', null, list)));
+    return;
+  }
+  const draw = () => { const y = full ? 0 : found.scrollTop; drawSteps(); drawFound(); drawList(); found.scrollTop = y; };
+  const find = el('input', { class: 'pl-find', type: 'search', placeholder: 'Add an item: type its name…', 'aria-label': 'Add an item by name', autocomplete: 'off', oninput: drawFound });
+  app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('prices')),
+    el('section', null, steps, el('div', { class: 'pl-box' }, find, found), list)));
+  draw();
+  onWatch = draw;
+}
+let onWatch = null;       // another tab changed the list
+window.addEventListener('storage', e => { if (e.key === 'szdb-watch') { loadWatch(); if (onWatch) onWatch(); } });
+function caseItem(x) {
+  const m = byId.get(x.id);
+  const look = m && COSM[x.id];
+  const under = [x.x ? '×' + x.x.replace('-', '–') : '', x.odds || ''].filter(Boolean).join(' · ');
+  const e = m ? card(m, '#item/' + x.id) : el('div', { class: 'card plain', title: 'Not in the item database' }, el('div', { class: 'nm' }, x.text || x.id));
+  if (look) e.append(el('span', { class: 'look-t' }, look.slot === 'paint' ? 'Paint' : (look.kind === 'arm' ? 'Armor ' : 'Weapon ') + LOOK_NAME[look.slot].toLowerCase()));
+  if (under) e.append(el('div', { class: 'pr' }, under));
+  if (x.unsure) e.append(el('span', { class: 'unsure', title: 'Recognised by its picture in the announcement, so it could be wrong' }, '?'));
+  return e;
+}
+// One case with its items; "tiers" can be a filtered copy (search results).
+function caseBox(c, tiers, at) {
+  const kind = CASE_KIND[c.kind] || CASE_KIND.event;
+  const rules = CASE_RULES[c.rules] || [];
+  const hasOdds = c.tiers.some(t => t.odds || t.items.some(x => x.odds));
+  const list = { complete: ['chk', '✓ Full list'], partial: ['part', 'Incomplete list'], none: ['gone', 'Contents not published'] }[c.list] || ['gone', c.list];
+  return el('section', { class: 'sec case' + (at ? ' at' : ''), 'data-case': c.season.slug + '/' + c.slug },
+    el('div', { class: 'case-h' },
+      el('h2', null, el('a', { href: caseHref(c) }, c.n)),
+      el('span', { class: 'badge', style: 'color:' + kind[1] }, kind[0]),
+      el('span', { class: 'badge ' + list[0] }, list[1]),
+      hasOdds ? null : el('span', { class: 'badge gone' }, 'No drop chances published'),
+      /^\d+$/.test(c.post || '') ? el('a', { class: 'ext', href: 'https://store.steampowered.com/news/app/1818450/view/' + c.post, target: '_blank', rel: 'noopener' }, 'EXBO post ↗') : null),
+    el('p', null, [c.date && priceDate(c.date), c.price].filter(Boolean).join(' · ')),
+    c.notes.map(n => el('p', null, n)),
+    tiers.map(t => [
+      el('div', { class: 'tier-h', style: '--rc:' + tierColor(t.n) }, t.n, tierOdds(c, t)),
+      el('div', { class: 'case-grid' }, t.items.map(caseItem))]),
+    rules.length > 1 ? el('details', null, el('summary', null, 'How the chances work'), rules.map(r => el('p', null, r))) : rules.map(r => el('p', null, r)));
+}
+function caseTile(c) {
+  const kind = CASE_KIND[c.kind] || CASE_KIND.event;
+  const pics = [];
+  for (const t of c.tiers) for (const x of t.items) if (pics.length < 4 && byId.has(x.id)) pics.push(iconEl(byId.get(x.id)));
+  return el('a', { class: 'case-tile', href: caseHref(c), style: '--rc:' + kind[1] },
+    el('b', null, c.n), el('small', null, kind[0] + (c.list === 'partial' ? ' · incomplete list' : '')),
+    el('div', { class: 'pics' }, c.list === 'none' ? 'Contents not published' : pics.length ? pics : 'See the list'));
+}
+
+function viewCases(seasonArg, caseArg) {
+  const season = SEASONS.find(s => s.slug === seasonArg) || null;
+  const side = el('aside', { class: 'side' });
+  const bar = el('div', { class: 'toolbar' });
+  const body = el('div');
+  const count = el('span', { class: 'count' });
+  const ofKind = c => !state.caseKind || c.kind === state.caseKind;
+
+  function drawSide() {
+    const link = (s, label, when, n) => el('button', { class: 'top' + (s === season ? ' on' : ''), onclick: () => { location.hash = '#cases' + (s ? '/' + s.slug : ''); } },
+      el('span', null, label, when ? el('span', { class: 'when' }, when) : null), el('span', { class: 'cnt' }, n));
+    side.replaceChildren(itemTabs('cases') || '', el('h4', null, 'Seasons'), link(null, 'All seasons', '', allCases.length),
+      ...SEASONS.map(s => link(s, s.n, s.when, s.cases.length)));
+  }
+  function drawBar() {
+    const pill = (k, label, c) => el('button', { class: 'pill' + (state.caseKind === k ? ' on' : ''), style: c ? '--rc:' + c : null,
+      onclick: () => { state.caseKind = k; save(); drawBar(); draw(); } }, c ? el('span', { class: 'dot' }) : null, label);
+    const here = new Set((season ? season.cases : allCases).map(c => c.kind));
+    if (state.caseKind && !here.has(state.caseKind)) state.caseKind = '';
+    bar.replaceChildren(pill('', 'All'), ...Object.keys(CASE_KIND).filter(k => here.has(k)).map(k => pill(k, CASE_KIND[k][0], CASE_KIND[k][1])), count);
+  }
+  function draw() {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    const total = n => { count.textContent = n + (n === 1 ? ' case' : ' cases'); };
+    if (words.length) {       // a search looks through every season, and shows only the items that match
+      const found = [];
+      for (const c of allCases) {
+        if (!ofKind(c)) continue;
+        const tiers = words.every(w => c.key.includes(w)) ? c.tiers
+          : c.tiers.map(t => Object.assign({}, t, { items: t.items.filter(x => words.every(w => x.key.includes(w))) })).filter(t => t.items.length);
+        if (tiers.length || words.every(w => c.key.includes(w))) found.push([c, tiers]);
+      }
+      total(found.length);
+      let last = null;
+      body.replaceChildren(...found.flatMap(([c, tiers]) => {
+        const head = c.season !== last ? [seasonHead(c.season)] : [];
+        last = c.season;
+        return [...head, caseBox(c, tiers)];
+      }));
+      if (!found.length) body.append(el('div', { class: 'empty' }, 'No case or item matches in any season.'));
+    } else if (season) {
+      const list = season.cases.filter(ofKind);
+      total(list.length);
+      body.replaceChildren(...list.map(c => caseBox(c, c.tiers, c.slug === caseArg)));
+    } else {
+      total(allCases.filter(ofKind).length);
+      body.replaceChildren(...SEASONS.filter(s => s.cases.some(ofKind)).flatMap(s =>
+        [seasonHead(s), el('div', { class: 'case-tiles' }, s.cases.filter(ofKind).map(caseTile))]));
+    }
+  }
+  const seasonHead = s => el('h3', { class: 'season-h' }, el('a', { href: '#cases/' + s.slug }, s.n), el('small', null, s.when));
+  drawSide(); drawBar(); draw();
+  app.replaceChildren(el('div', { class: 'layout' }, side, el('section', null,
+    el('div', { class: 'panel-h' }, el('h2', null, season ? season.n : 'Cases & crates'), season ? el('span', { class: 'count', style: 'margin-left:0' }, season.when) : null),
+    el('p', { class: 'look-note' }, 'Typed from EXBO\'s own announcements, because the public game data has no case contents or drop chances. ' +
+      '≈ means likely but not confirmed, ? means recognised only by its picture.' + (ONLINE ? '' : ' To fill a gap, edit cases.txt and run update.cmd.')),
+    bar, body)));
+  refresh = draw;
+}
+// On an item page: every case it can drop from.
+function casesSection(id) {
+  const list = caseUses.get(id) || [];
+  const m = byId.get(id);
+  const own = m && allCases.filter(c => norm(c.n) === norm(m.name));     // the item is itself a case
+  if (!list.length && !(own && own.length)) return null;
+  return el('section', { class: 'sec' }, el('h2', null, 'Cases & crates'),
+    (own || []).map(c => el('a', { class: 'case-row', href: caseHref(c) }, el('b', null, 'See what is inside'), el('span', { class: 't' }, c.season.n))),
+    list.length ? el('h3', null, 'Drops from (' + list.length + ')') : null,
+    list.map(({ c, t, x }) => el('a', { class: 'case-row', href: caseHref(c), style: '--rc:' + tierColor(t.n) },
+      el('span', null, el('b', null, c.n), el('small', null, c.season.n)),
+      el('span', null, el('span', { class: 't' }, t.n), el('small', null, [x.x ? '×' + x.x.replace('-', '–') : '',
+        x.odds || (t.odds ? oddsText(t.odds) + (t.items.length > 1 ? ' for one of these ' + t.items.length : '') : bonusCase(c) && t.n === 'Standard' ? 'one every opening' : 'chance not published')].filter(Boolean).join(' · '))))));
+}
+
+/* ---------- barter tab ---------- */
+function viewBarter(arg) {
+  const sel = Math.max(0, Math.min(settlements.length - 1, parseInt(arg, 10) || 0));
+  const s = settlements[sel];
+  const side = el('aside', { class: 'side' }, el('h4', null, 'Settlements'),
+    settlements.map(x => el('button', { class: 'top' + (x === s ? ' on' : ''), onclick: () => { location.hash = '#barter/' + x.si; } },
+      el('span', null, x.name), el('span', { class: 'cnt' }, x.recipes.length))));
+  const body = el('div');
+  const count = el('span', { class: 'count' });
+  function draw() {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    const match = id => { const m = byId.get(id); const k = m ? m.key : id; return words.every(w => k.includes(w)); };
+    const list = s ? s.recipes.filter(r => !words.length || match(r.item) ||
+      (r.offers || []).some(o => (o.requiredItems || []).some(q => match(q.item)))) : [];
+    count.textContent = list.length + ' offers';
+    body.replaceChildren(...list.map(r => el('div', { class: 'list-row' },
+      el('div', null, chip(r.item)),
+      el('div', { class: 'lv' }, 'level ' + r.settlementRequiredLevel),
+      el('div', null, (r.offers || []).map((o, i) => offerRow(o, r.offers.length > 1 ? 'V' + (i + 1) : null))))));
+    if (!list.length) body.append(el('div', { class: 'empty' }, 'Nothing found.'));
+  }
+  draw();
+  app.replaceChildren(el('div', { class: 'layout' }, side,
+    el('section', null, el('div', { class: 'panel-h' }, el('h2', null, s ? s.name : 'Barter'), count), body)));
+  refresh = draw;
+}
+
+/* ---------- crafting tab ---------- */
+function viewCraft() {
+  const benches = [...new Set(recipes.map(r => r.bench))];
+  if (!benches.includes(state.bench)) state.bench = benches[0];
+  const side = el('aside', { class: 'side' });
+  const body = el('div');
+  const count = el('span', { class: 'count' });
+  const title = el('h2');
+  function drawSide() {
+    side.replaceChildren(el('h4', null, 'Workbenches'), ...benches.map(b => el('button', {
+      class: 'top' + (b === state.bench ? ' on' : ''),
+      onclick: () => { state.bench = b; save(); drawSide(); draw(); window.scrollTo(0, 0); },
+    }, el('span', null, BENCH[b] || hum(b)), el('span', { class: 'cnt' }, recipes.filter(r => r.bench === b).length))));
+    if (perkList.length) side.append(el('h4', { style: 'margin-top:16px' }, 'Skills'), ...perkList);
+  }
+  const perkList = (hideout.perks || []).map(p => el('div', { class: 'r-text', style: 'padding:4px 10px;font-size:12px' },
+    el('b', { style: 'color:var(--text)' }, p.name), el('br'), p.desc || ''));
+  function draw() {
+    title.textContent = BENCH[state.bench] || hum(state.bench);
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    const match = id => { const m = byId.get(id); const k = m ? m.key : id; return words.every(w => k.includes(w)); };
+    const list = recipes.filter(r => r.bench === state.bench && (!words.length ||
+      (r.result || []).some(x => match(x.item)) || (r.ingredients || []).some(x => match(x.item))));
+    count.textContent = list.length + ' recipes';
+    const frag = document.createDocumentFragment();
+    let last = null;
+    for (const r of list) {
+      const g = txt(r.category) + (r.subcategory ? ' / ' + txt(r.subcategory) : '');
+      if (g !== last) { frag.append(el('div', { class: 'group-h' }, g)); last = g; }
+      frag.append(recipeCard(r));
+    }
+    body.replaceChildren(frag);
+    if (!list.length) body.append(el('div', { class: 'empty' }, 'Nothing found.'));
+  }
+  drawSide(); draw();
+  app.replaceChildren(el('div', { class: 'layout' }, side, el('section', null, el('div', { class: 'panel-h' }, title, count), body)));
+  refresh = draw;
+}
+
+/* ---------- achievements tab ---------- */
+function viewAch() {
+  const all = (CORE.achievements || []).slice().sort((a, b) => String(a.title).localeCompare(String(b.title)));
+  const body = el('div', { class: 'ach' });
+  const count = el('span', { class: 'count' });
+  function draw() {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    const list = all.filter(a => { const k = norm(a.title + ' ' + a.description); return words.every(w => k.includes(w)); });
+    const pts = list.reduce((s, a) => s + (Number(a.points) || 0), 0);
+    count.textContent = list.length + ' achievements · ' + pts + ' points';
+    body.replaceChildren(...list.map(a => el('div', null, el('span', { class: 'pts' }, (a.points || 0) + ' p'),
+      el('b', null, txt(a.title)), el('p', null, txt(a.description)))));
+    if (!list.length) body.append(el('div', { class: 'empty' }, 'Nothing found.'));
+  }
+  draw();
+  app.replaceChildren(el('div', { class: 'panel-h' }, el('h2', null, 'Achievements'), count), body);
+  refresh = draw;
+}
+
+/* ---------- workshop: attachment data ---------- */
+const MODS = (window.SZ_MODS && window.SZ_MODS.mods) || {};
+const FACT = (window.SZ_MODS && window.SZ_MODS.factors) || {};
+const SLOTS = [
+  ['collimator_sights', 'Sight'], ['barrel', 'Barrel'], ['forend', 'Handguard'], ['handgrips', 'Grip'],
+  ['pistol_handle', 'Pistol grip'], ['mag', 'Magazine'], ['other', 'Tactical device'], ['accessory', 'Decoration'],
+];
+// Appearance: styles, motifs and paints (no effect on stats)
+const COSM = (window.SZ_MODS && window.SZ_MODS.cosm) || {};
+const LOOKS = [['style', 'Style'], ['motif', 'Motif'], ['paint', 'Paint']];
+const ALL_SLOTS = SLOTS.concat(LOOKS);
+const SLOT_LABEL = Object.fromEntries(ALL_SLOTS);
+const KIND_LABEL = { wpn: 'weapon', arm: 'armor', melee: 'melee weapon' };
+const LISTS = (window.SZ_MODS && window.SZ_MODS.lists) || [];
+const CHECKED = (window.SZ_MODS && window.SZ_MODS.checked) || {};   // item id -> look slots checked in the game (appearance-fixes.txt)
+const suitOf = m => typeof m.suit === 'number' ? (LISTS[m.suit] || []) : (m.suit || []);
+const kindOfItem = i => !i ? null : i.cat.startsWith('armor/') ? 'arm' : i.cat === 'weapon/melee' ? 'melee' : i.cat.startsWith('weapon/') ? 'wpn' : null;
+function indexBySlot(src, into) {
+  for (const mid in src) {
+    const m = src[mid];
+    for (const w of suitOf(m)) {
+      let s = into.get(w);
+      if (!s) into.set(w, s = {});
+      (s[m.slot] || (s[m.slot] = [])).push(mid);
+    }
+  }
+  return into;
+}
+const modsByWeapon = indexBySlot(MODS, new Map());    // weapon id -> { slot: [attachment ids] }
+const looksByItem = indexBySlot(COSM, new Map());     // weapon/armor id -> { style|motif|paint: [ids] }
+const inWorkshop = id => modsByWeapon.has(id) || looksByItem.has(id);
+
+/* ---------- workshop: stat engine ----------
+   Rules (from the game data and STALCRAFT Meta's notes):
+   - Attachment modifiers are percentages; all modifiers on one stat (the weapon's own built-in
+     "Attachment properties" plus every attachment) are added up and applied once to the raw stat.
+     The shown base stats already include the built-in part, so it is taken out first.
+   - Stabilization, movement speed and aiming movement speed are percentage points: added directly.
+   - Ergonomics modifiers add points (a stored -10% reload time shows as +10% ergonomics).
+   - A magazine sets the magazine size and its own reload times; reload = magazine reload x (2 - ergonomics). */
+const K = {
+  weight: 'core.tooltip.info.weight', clip: 'weapon.tooltip.weapon.info.clip_size',
+  reload: 'weapon.tooltip.magazine.info.reload_time', reloadTac: 'weapon.tooltip.magazine.info.reload_time_tactical',
+  ergo: 'weapon.stat_factor.reload_modifier', moveSpeed: 'stalker.artefact_properties.factor.speed_modifier',
+  attBlock: 'weapon.tooltip.weapon.info.attachment_stats', upgBlock: 'weapon.tooltip.weapon.info.upgrade_stats',
+  dmgMods: 'weapon.tooltip.weapon.info.damage_modifiers',
+};
+const SCALE = {   // modifier -> weapon stat it scales
+  'weapon.stat_factor.recoil': 'weapon.tooltip.weapon.info.recoil',
+  'weapon.stat_factor.horizontal_recoil': 'weapon.tooltip.weapon.info.horizontal_recoil',
+  'weapon.stat_factor.recoil_gain': 'weapon.tooltip.weapon.info.recoil_gain',
+  'weapon.stat_factor.spread': 'weapon.tooltip.weapon.info.spread',
+  'weapon.stat_factor.hip_spread': 'weapon.tooltip.weapon.info.hip_spread',
+  'weapon.stat_factor.aim_switch_time': 'weapon.tooltip.weapon.info.aim_switch',
+  'weapon.stat_factor.draw_time': 'weapon.tooltip.weapon.info.draw_time',
+  'weapon.stat_factor.wiggle': 'weapon.stat_factor.wiggle',
+};
+const ADDS = {     // modifier -> weapon stat it adds to
+  'weapon.stat_factor.shoot_factor_decrement': 'weapon.stat_factor.shoot_factor_decrement',
+  'weapon.stat_factor.aiming_speed_modifier': 'weapon.stat_factor.aiming_speed_modifier',
+  'weapon.stat_factor.equipped_speed_modifier': K.moveSpeed,
+};
+const invert = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
+const SCALE_BY_STAT = invert(SCALE), ADD_BY_STAT = invert(ADDS);
+
+// Game-style number: at most 2 decimals, no trailing zeros.
+const num2 = v => { const r = Math.round((v + Math.sign(v) * 1e-9) * 100) / 100; return String(Object.is(r, -0) ? 0 : r); };
+// Rewrites the number(s) inside a formatted game value ("0.45°", "0/30", "[-0.38°/s; 0.38°/s]") with new values.
+function reformat(s, oldValue, e) {
+  if (typeof s !== 'string') return e.min != null ? '[' + num2(e.min) + '; ' + num2(e.max) + ']' : num2(e.value);
+  const toks = [];
+  const re = /[-+]?\d+(?:\.\d+)?/g;
+  let m;
+  while ((m = re.exec(s))) toks.push({ i: m.index, t: m[0], v: parseFloat(m[0]) });
+  if (!toks.length) return s;
+  let repl;
+  if (e.min != null && e.max != null && toks.length >= 2) repl = [[0, e.min], [1, e.max]];
+  else {
+    let best = 0, bd = Infinity;
+    toks.forEach((t, i) => { const d = Math.abs(t.v - oldValue); if (d < bd) { bd = d; best = i; } });
+    repl = [[best, e.value]];
+  }
+  let out = s;
+  for (const [ti, nv] of repl.sort((a, b) => b[0] - a[0])) {
+    const t = toks[ti];
+    out = out.slice(0, t.i) + (t.t[0] === '+' && nv >= 0 ? '+' : '') + num2(nv) + out.slice(t.i + t.t.length);
+  }
+  return out;
+}
+function factorText(k, v) {
+  const meta = FACT[k] || { label: hum(k.split('.').pop()), inv: false, good: true };
+  const shown = meta.inv ? -v : v;
+  return { t: meta.label + ' ' + (shown > 0 ? '+' : '') + num2(shown) + '%', c: (v > 0) === meta.good ? 'good' : 'bad', label: meta.label };
+}
+const goodDir = (fk, v) => ((v > 0) === !!(FACT[fk] && FACT[fk].good)) ? 1 : -1;
+
+function computeBuild(blocks, modIds) {
+  const out = clone(blocks || []);
+  const mods = modIds.map(id => MODS[id]).filter(Boolean);
+  const builtIn = {}, added = {};
+  let addW = 0, addClip = 0, mag = null;
+  let attBlock = null;
+  for (const b of out) if (b && b.tk === K.attBlock) {
+    attBlock = b;
+    for (const e of b.elements || []) if (e && e.k && typeof e.value === 'number') builtIn[e.k] = (builtIn[e.k] || 0) + e.value;
+  }
+  for (const m of mods) {
+    addW += m.w || 0;
+    addClip += m.addClip || 0;
+    if (m.clip || m.rl) mag = m;
+    for (const k in m.f || {}) added[k] = (added[k] || 0) + m.f[k];
+  }
+  const stats = [];
+  for (const b of out) {
+    if (!b || !Array.isArray(b.elements) || b.tk === K.attBlock || b.tk === K.upgBlock) continue;
+    for (const e of b.elements) if (e && e.k && (e.type === 'numeric' || e.type === 'range')) stats.push(e);
+  }
+  const ergoEl = stats.find(e => e.k === K.ergo);
+  const ergo0 = ergoEl && typeof ergoEl.value === 'number' ? ergoEl.value : 100;
+  const ergo1 = ergo0 - (added[K.ergo] || 0);
+
+  for (const e of stats) {
+    const old = e.type === 'range' ? e.max : e.value;
+    if (typeof old !== 'number') continue;
+    let dir = 0;
+    if (SCALE_BY_STAT[e.k]) {
+      const fk = SCALE_BY_STAT[e.k], A = added[fk];
+      if (A) {
+        const B = builtIn[fk] || 0;
+        const s = (1 + (B + A) / 100) / (1 + B / 100);
+        if (e.type === 'range') { e.min *= s; e.max *= s; } else e.value *= s;
+        dir = goodDir(fk, A);
+      }
+    } else if (ADD_BY_STAT[e.k]) {
+      const fk = ADD_BY_STAT[e.k], A = added[fk];
+      if (A) { e.value += A; dir = goodDir(fk, A); }
+    } else if (e.k === K.ergo) {
+      if (ergo1 !== ergo0) { e.value = ergo1; dir = ergo1 > ergo0 ? 1 : -1; }
+    } else if (e.k === K.weight) {
+      if (addW) { e.value += addW; dir = -1; }
+    } else if (e.k === K.clip) {
+      const c = (mag && mag.clip ? mag.clip : e.value) + addClip;
+      if (c !== e.value) { dir = c > e.value ? 1 : -1; e.value = c; }
+    } else if (e.k === K.reload || e.k === K.reloadTac) {
+      const magTime = mag ? (e.k === K.reload ? mag.rl : mag.rlt) : null;
+      const v = magTime ? magTime * (2 - ergo1 / 100) : e.value / (2 - ergo0 / 100) * (2 - ergo1 / 100);
+      if (Math.abs(v - e.value) > 1e-9) { dir = v < e.value ? 1 : -1; e.value = v; }
+    }
+    if (dir) {
+      const f = e.formatted || {};
+      e._was = f.value != null ? f.value : num2(old);
+      e.formatted = Object.assign({}, f, { value: reformat(f.value, old, e) });
+      e._dir = dir;
+    }
+  }
+
+  // "Attachment properties": the weapon's own modifiers plus everything attached, summed per stat
+  const keys = [...new Set([...Object.keys(builtIn), ...Object.keys(added)])].filter(k => Math.abs((builtIn[k] || 0) + (added[k] || 0)) > 1e-6);
+  if (keys.length) {
+    const elements = keys.map(k => {
+      if (!added[k] && attBlock) { const orig = attBlock.elements.find(x => x && x.k === k); if (orig) return orig; }
+      const ft = factorText(k, (builtIn[k] || 0) + (added[k] || 0));
+      const c = ft.c === 'good' ? '53C353' : 'C15252';
+      return { type: 'numeric', k, name: ft.label, formatted: { value: ft.t.slice(ft.label.length + 1), nameColor: c, valueColor: c } };
+    });
+    const nb = { type: 'list', title: 'Attachment properties', tk: K.attBlock, elements };
+    if (attBlock) out[out.indexOf(attBlock)] = nb;
+    else {
+      let at = out.findIndex(b => b && b.tk === K.dmgMods);
+      at = at >= 0 ? at + 1 : out.findIndex(b => b && b.type === 'damage');
+      out.splice(at >= 0 ? at : out.length, 0, nb);
+    }
+  } else if (attBlock) out.splice(out.indexOf(attBlock), 1);
+  return out;
+}
+
+// Short view like the game's (Show All Properties off): the key stats in the game's order.
+const COMPACT = ['weapon.tooltip.weapon.info.ammo_type', 'core.tooltip.stat_name.damage_type.direct', K.clip,
+  'weapon.tooltip.weapon.info.distance', 'weapon.tooltip.weapon.info.rate_of_fire', K.reload, K.reloadTac, K.ergo,
+  'weapon.tooltip.weapon.info.spread', 'weapon.tooltip.weapon.info.hip_spread', 'weapon.tooltip.weapon.info.recoil',
+  'weapon.tooltip.weapon.info.horizontal_recoil', 'weapon.tooltip.weapon.info.draw_time', 'weapon.tooltip.weapon.info.aim_switch',
+  'weapon.stat_factor.shoot_factor_decrement'];
+function compactBlocks(blocks) {
+  const out = [];
+  const pairs = [];
+  blocks.forEach((b, bi) => (b && Array.isArray(b.elements) ? b.elements : []).forEach(e => e && e.k && pairs.push({ b, bi, e })));
+  if (blocks[0] && Array.isArray(blocks[0].elements)) out.push(blocks[0]);
+  for (const b of blocks.slice(1)) if (b && !b.title && Array.isArray(b.elements) && b.elements.length && b.elements.every(e => e && e.k === K.moveSpeed)) out.push(b);
+  const picked = [];
+  for (const k of COMPACT) {
+    const hit = pairs.find(p => p.bi > 0 && p.e.k === k && p.b.tk !== K.attBlock && p.b.tk !== K.upgBlock);
+    if (hit) picked.push(hit.e);
+  }
+  // anything else an attachment changed is shown too (once)
+  const shown = new Set();
+  out.forEach(b => b.elements.forEach(e => e && e.k && shown.add(e.k)));
+  picked.forEach(e => shown.add(e.k));
+  for (const p of pairs) if (p.e._dir && !shown.has(p.e.k) && p.b.tk !== K.attBlock && p.b.tk !== K.upgBlock) { picked.push(p.e); shown.add(p.e.k); }
+  if (picked.length) out.push({ type: 'list', elements: picked });
+  for (const b of blocks) if (b && (b.tk === K.dmgMods || b.tk === K.upgBlock || b.tk === K.attBlock || b.type === 'damage')) out.push(b);
+  return out;
+}
+
+function modEffects(m) {
+  const out = [];
+  if (m.clip) out.push({ t: 'Magazine ' + m.clip, c: 'neu' });
+  if (m.addClip) out.push({ t: '+' + m.addClip + ' rounds', c: 'good' });
+  if (m.rl) out.push({ t: 'Reload ' + num2(m.rl) + ' / ' + num2(m.rlt || 0) + ' sec', c: 'neu' });
+  for (const k in m.f || {}) if (m.f[k]) out.push(factorText(k, m.f[k]));
+  if (m.zoom) out.push({ t: 'Zoom ' + m.zoom, c: 'neu' });
+  if (m.w) out.push({ t: num2(m.w) + ' kg', c: 'neu' });
+  if (!out.length) out.push({ t: 'Cosmetic, no stat changes', c: 'neu' });
+  return out;
+}
+
+function lookEffects(cid) {
+  const c = COSM[cid] || {};
+  const m = byId.get(cid);
+  return [{ t: SLOT_LABEL[c.slot] + (m && /^RANK_/.test(m.color) ? ' · ' + rank(m.color).n : ''), c: 'neu' },
+    { t: 'Look only, no stat changes', c: 'neu' }];
+}
+
+/* ---------- workshop: 3D-style stage ---------- */
+// The game data only has flat pictures, so the stage fakes depth: darker copies of the picture stacked
+// behind it give it thickness, and the whole stack tilts toward the mouse (and sways slowly when idle).
+const STAGE_DEPTH = 5;
+function stageLayers(m) {
+  if (!m || !m.icon) return [iconEl(m)];
+  const layers = [];
+  for (let i = STAGE_DEPTH; i >= 1; i--) {
+    const d = iconEl(m, 'ws-depth');
+    d.style.setProperty('--z', (-i * 1.4) + 'px');
+    layers.push(d);
+  }
+  layers.push(iconEl(m, 'ws-face'));
+  return layers;
+}
+// Paint preview: the paint's camo (its picture minus the corner badge, mirrored into a seamless tile)
+// is laid over the item's shape and shaded by the item's own light and dark areas. An approximation:
+// the game paints its 3D model, here only the flat picture is coloured.
+const imgCache = new Map();
+function loadImg(src) {
+  let p = imgCache.get(src);
+  if (!p) imgCache.set(src, p = new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im); im.onerror = rej; im.src = src;
+  }));
+  return p;
+}
+async function paintTile(src) {
+  const im = await loadImg(src);
+  // the top-right part: clear of the corner badge and of the thin frame around the picture
+  const n = im.naturalWidth || 128, edge = Math.round(n * 0.05), cw = Math.round(n * 0.58), x0 = n - edge - cw;
+  const c = document.createElement('canvas');
+  c.width = c.height = cw * 2;
+  const g = c.getContext('2d');
+  for (const [fx, fy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    g.save();
+    g.translate(fx < 0 ? cw * 2 : 0, fy < 0 ? cw * 2 : 0);
+    g.scale(fx, fy);
+    g.drawImage(im, x0, edge, cw, cw, 0, 0, cw, cw);
+    g.restore();
+  }
+  return c;
+}
+async function paintedFace(item, paint) {
+  const [im, tile] = await Promise.all([loadImg(item.icon), paintTile(paint.icon)]);
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  c.className = 'ws-face';
+  const g = c.getContext('2d');
+  g.fillStyle = g.createPattern(tile, 'repeat');
+  g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'destination-in';     // keep the camo only where the item is
+  g.drawImage(im, 0, 0, S, S);
+  g.globalCompositeOperation = 'multiply';           // shade it with the item's own light and dark areas
+  g.filter = 'grayscale(1) brightness(2.6) contrast(1.15)';
+  g.drawImage(im, 0, 0, S, S);
+  return c;
+}
+
+// Attachments are shown around the weapon like in the game's modding screen (the pictures have no mount points).
+const STAGE_ATT = {   // slot -> [side, row]
+  barrel: ['l', 0], forend: ['l', 1], other: ['l', 2], handgrips: ['l', 3],
+  collimator_sights: ['r', 0], accessory: ['r', 1], pistol_handle: ['r', 2], mag: ['r', 3],
+};
+
+function setupTilt(box) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tx = 0, ty = 0, cx = 0, cy = 0, hover = false, seen = false;
+  box.addEventListener('pointermove', e => {
+    const r = box.getBoundingClientRect();
+    hover = true;
+    ty = ((e.clientX - r.left) / r.width - 0.5) * 50;     // left/right turn, degrees
+    tx = -((e.clientY - r.top) / r.height - 0.5) * 24;    // up/down tilt, degrees
+  });
+  box.addEventListener('pointerleave', () => { hover = false; });
+  (function frame(now) {
+    if (box.isConnected) seen = true;
+    else if (seen) return;                                  // the page was left: stop
+    if (!hover) { ty = still ? 0 : Math.sin(now / 1900) * 16; tx = still ? 0 : 5; }
+    cx += (tx - cx) * 0.1;
+    cy += (ty - cy) * 0.1;
+    box.style.setProperty('--rx', cx.toFixed(2));
+    box.style.setProperty('--ry', cy.toFixed(2));
+    requestAnimationFrame(frame);
+  })(performance.now());
+}
+
+/* ---------- workshop: weapon & armor list ---------- */
+function viewModList() {
+  const all = items.filter(i => inWorkshop(i.id) && kindOfItem(i));
+  const cats = new Map();
+  all.forEach(w => cats.set(w.cat, (cats.get(w.cat) || 0) + 1));
+  const inCat = (i, c) => !c || i.cat === c || i.cat.startsWith(c + '/');
+  if (state.modCat && !all.some(i => inCat(i, state.modCat))) state.modCat = '';
+  const side = el('aside', { class: 'side' });
+  const grid = el('div', { class: 'grid' });
+  const count = el('span', { class: 'count' });
+  const btn = (c, label, n) => el('button', {
+    class: 'top' + (state.modCat === c ? ' on' : ''),
+    onclick: () => { state.modCat = c; save(); drawSide(); draw(); window.scrollTo(0, 0); },
+  }, el('span', null, label), el('span', { class: 'cnt' }, n));
+  function group(top, label) {
+    const subs = [...cats.entries()].filter(([c]) => c.startsWith(top + '/')).sort((a, b) => catLabel(a[0]).localeCompare(catLabel(b[0])));
+    const n = subs.reduce((a, s) => a + s[1], 0);
+    return n ? [el('h4', null, label), btn(top, 'All ' + label.toLowerCase(), n), ...subs.map(([c, k]) => btn(c, catLabel(c), k))] : [];
+  }
+  function drawSide() {
+    side.replaceChildren(btn('', 'Everything', all.length), ...group('weapon', 'Weapons'), ...group('armor', 'Armor'));
+  }
+  function draw() {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    const list = all.filter(w => inCat(w, state.modCat) && words.every(x => w.key.includes(x)))
+      .sort((a, b) => rank(a.color).o - rank(b.color).o || a.name.localeCompare(b.name));
+    count.textContent = list.length + (list.length === 1 ? ' item' : ' items');
+    grid.replaceChildren(...list.map(i => card(i, '#mod/' + i.id)));
+    if (!list.length) grid.append(el('div', { class: 'empty', style: 'grid-column:1/-1' }, 'Nothing matches.'));
+  }
+  drawSide(); draw();
+  app.replaceChildren(el('div', { class: 'layout' }, side, el('section', null,
+    el('div', { class: 'panel-h' }, el('h2', null, 'Workshop'),
+      el('span', { class: 'count', style: 'margin-left:0' }, 'Pick a weapon or armor to customize'), count),
+    grid)));
+  refresh = draw;
+}
+
+/* ---------- skins & motifs ---------- */
+// Every weapon and armor skin ("Style" in the Workshop), motif and paint.
+const LOOK_NAME = { style: 'Skin', motif: 'Motif', paint: 'Paint' };
+const allLooks = Object.keys(COSM).filter(id => LOOK_NAME[COSM[id].slot] && byId.has(id)).map(id => {
+  const c = COSM[id];
+  const fits = suitOf(c).map(x => byId.get(x)).filter(Boolean);
+  const m = byId.get(id);
+  const wide = fits.length > 20;          // a paint for hundreds of items: not listed per item, and found by its own name only
+  return { id, m, slot: c.slot, top: c.kind === 'arm' ? 'arm' : 'wpn', fits, wide, key: wide ? m.key : m.key + ' ' + fits.map(f => f.key).join(' ') };
+});
+// Where such a paint is shown: the item picked on the page, or the last one opened in the Workshop.
+const paintable = {};
+for (const top of ['wpn', 'arm']) {
+  const l = allLooks.find(x => x.wide && x.top === top);
+  paintable[top] = l ? l.fits.slice().sort((a, b) => a.name.localeCompare(b.name)) : [];
+}
+const paintTarget = top => paintable[top].find(i => i.id === state.paintOn[top]) ||
+  paintable[top].find(i => i.name === (top === 'arm' ? 'Centurion Armored Suit' : 'FAMAS G2')) || paintable[top][0];
+const showOn = l => l.wide ? l.fits.find(i => i.id === (paintTarget(l.top) || {}).id) || l.fits[0] : l.fits[0];
+const fitText = l => 'Fits ' + l.fits.length + (l.top === 'arm' ? ' armors' : ' weapons');
+const tryOn = (item, look) => '#mod/' + item.id + '/0/' + look.id;      // the Workshop with this look already on
+const fitChecked = (item, look) => (CHECKED[item.id] || []).includes(look.slot);
+const lookCats = {
+  '': () => true,
+  wpn: l => l.top === 'wpn', 'wpn/style': l => l.top === 'wpn' && l.slot === 'style', 'wpn/motif': l => l.top === 'wpn' && l.slot === 'motif',
+  'wpn/paint': l => l.top === 'wpn' && l.slot === 'paint',
+  arm: l => l.top === 'arm', 'arm/style': l => l.top === 'arm' && l.slot === 'style', 'arm/motif': l => l.top === 'arm' && l.slot === 'motif',
+  'arm/paint': l => l.top === 'arm' && l.slot === 'paint',
+  unknown: l => !l.fits.length,
+};
+
+function lookCard(l) {
+  const first = showOn(l);
+  return el('div', { class: 'card', style: '--rc:' + rank(l.m.color).c },
+    el('a', { class: 'look-main', href: first ? tryOn(first, l) : '#item/' + l.id,
+      title: l.m.name + (first ? ' · see it on ' + first.name + ' in the Workshop' : '') },
+      el('div', { class: 'ic' }, iconEl(l.m)), el('div', { class: 'nm' }, l.m.name),
+      el('span', { class: 'look-t' }, (l.top === 'arm' ? 'Armor ' : 'Weapon ') + LOOK_NAME[l.slot].toLowerCase())),
+    el('div', { class: 'look-f' }, l.wide ? fitText(l) : first ? l.fits.map(f => el('a', { href: tryOn(f, l) }, f.name,
+      fitChecked(f, l) ? el('span', { class: 'ok', title: 'Checked in the game' }, ' ✓') : null)) : 'Not known yet'));
+}
+
+function viewLooks() {
+  if (!lookCats[state.lookCat]) state.lookCat = '';
+  const side = el('aside', { class: 'side' });
+  const bar = el('div', { class: 'toolbar' });
+  const body = el('div');
+  const count = el('span', { class: 'count' });
+  const pick = (a, b) => state.sort === 'name' ? a.name.localeCompare(b.name)
+    : (rank(a.color).o - rank(b.color).o) * (state.sort === 'rank-desc' ? -1 : 1) || a.name.localeCompare(b.name);
+  const plural = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+
+  function drawSide() {
+    const btn = (c, label) => el('button', {
+      class: 'top' + (state.lookCat === c ? ' on' : ''),
+      onclick: () => { state.lookCat = c; save(); drawSide(); draw(); window.scrollTo(0, 0); },
+    }, el('span', null, label), el('span', { class: 'cnt' }, allLooks.filter(lookCats[c]).length));
+    side.replaceChildren(btn('', 'Everything'),
+      el('h4', { style: 'margin-top:12px' }, 'Weapons'), btn('wpn', 'All weapons'), btn('wpn/style', 'Skins'), btn('wpn/motif', 'Motifs'), btn('wpn/paint', 'Paints'),
+      el('h4', { style: 'margin-top:12px' }, 'Armor'), btn('arm', 'All armor'), btn('arm/style', 'Skins'), btn('arm/motif', 'Motifs'), btn('arm/paint', 'Paints'),
+      el('h4', { style: 'margin-top:12px' }, 'To find out'), btn('unknown', 'Item not known yet'));
+  }
+  function drawBar() {
+    const view = (on, label) => el('button', { class: 'pill' + (state.lookByItem === on ? ' on' : ''),
+      onclick: () => { state.lookByItem = on; save(); drawBar(); draw(); } }, label);
+    const sel = el('select', { onchange: e => { state.sort = e.target.value; save(); draw(); } },
+      el('option', { value: 'rank' }, 'Rank: low to high'), el('option', { value: 'rank-desc' }, 'Rank: high to low'),
+      el('option', { value: 'name' }, 'Name A–Z'));
+    sel.value = state.sort;
+    bar.replaceChildren(view(false, 'All pictures'), view(true, 'By weapon / armor'), count, sel);
+  }
+  // one box per weapon or armor, with its own skins and motifs
+  function itemBox(item, looks) {
+    const part = slot => {
+      const list = looks.filter(l => l.slot === slot);
+      return list.length ? [el('div', { class: 'lbl' }, LOOK_NAME[slot] + 's · ' + list.length),
+        el('div', { class: 'grid' }, list.map(l => card(l.m, item ? tryOn(item, l) : '#item/' + l.id)))] : [];
+    };
+    const ok = item ? LOOKS.filter(([s]) => LOOK_NAME[s] && (CHECKED[item.id] || []).includes(s)).map(([s]) => LOOK_NAME[s].toLowerCase() + 's') : [];
+    return el('section', { class: 'look-item' + (looks.length > 3 ? ' wide' : ''), style: '--rc:' + rank(item && item.color).c },
+      el('div', { class: 'look-h' }, item ? iconEl(item) : null,
+        item ? el('a', { href: '#mod/' + item.id }, item.name) : el('b', null, 'Item not known yet'),
+        item ? el('span', { class: 'badge' }, catLabel(item.cat)) : null,
+        ok.length ? el('span', { class: 'badge chk' }, '✓ ' + ok.join(' and ') + ' checked in game') : null),
+      part('style'), part('motif'), part('paint'));
+  }
+  // the paints that fit hundreds of items, and what to see them on
+  function paintHead(list, tag) {
+    const pickOn = top => {
+      if (!list.some(l => l.wide && l.top === top) || !paintable[top].length) return null;
+      const sel = el('select', { onchange: () => { state.paintOn[top] = sel.value; save(); draw(); const s = body.querySelector('[data-on=' + top + ']'); if (s) s.focus(); }, 'data-on': top },
+        paintable[top].map(i => el('option', { value: i.id }, i.name)));
+      sel.value = paintTarget(top).id;
+      return el('label', null, top === 'arm' ? 'Armor ' : 'Weapon ', sel);
+    };
+    const picks = [pickOn('wpn'), pickOn('arm')].filter(Boolean);
+    return el('div', { class: 'look-sec' }, el(tag, null, 'Paints'), el('span', { class: 'count' }, list.length),
+      picks.length ? el('span', { class: 'bd-all' }, 'See them on:', picks) : null);
+  }
+  function draw() {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    const hit = k => words.every(w => k.includes(w));
+    const list = allLooks.filter(l => lookCats[state.lookCat](l) && hit(l.key)).sort((a, b) => pick(a.m, b.m));
+    if (!state.lookByItem) {
+      count.textContent = plural(list.length, 'look');
+      const paints = list.filter(l => l.slot === 'paint'), rest = list.filter(l => l.slot !== 'paint');
+      body.replaceChildren(...[
+        rest.length && paints.length ? el('div', { class: 'look-sec' }, el('h3', null, 'Skins and motifs'), el('span', { class: 'count' }, rest.length)) : null,
+        rest.length ? el('div', { class: 'grid looks' }, rest.map(lookCard)) : null,
+        paints.length ? paintHead(paints, 'h3') : null,
+        paints.length ? el('div', { class: 'grid looks' }, paints.map(lookCard)) : null].filter(Boolean));
+    } else {
+      const boxes = new Map();
+      const unknown = [];
+      for (const l of list) {
+        if (!l.fits.length) unknown.push(l);
+        if (!l.wide) for (const f of l.fits) if (hit(l.m.key + ' ' + f.key)) push(boxes, f, l);
+      }
+      const order = [...boxes.keys()].sort((a, b) => (kindOfItem(a) === 'arm') - (kindOfItem(b) === 'arm') || pick(a, b));
+      count.textContent = [boxes.size ? plural(boxes.size, 'item') : '', plural(list.length, 'look')].filter(Boolean).join(' · ');
+      const wide = list.filter(l => l.wide);
+      body.replaceChildren(...[
+        order.length || unknown.length ? el('div', { class: 'look-list' }, order.map(i => itemBox(i, boxes.get(i))), unknown.length ? itemBox(null, unknown) : null) : null,
+        wide.length ? paintHead(wide, 'h3') : null,
+        wide.length ? el('div', { class: 'grid looks' }, wide.map(lookCard)) : null].filter(Boolean));
+    }
+    if (!list.length) body.replaceChildren(el('div', { class: 'empty' }, 'Nothing matches.' +
+      (/paint$/.test(state.lookCat) && words.length ? ' These paints fit hundreds of items, so search for the name of the paint.' : '')));
+  }
+  drawSide(); drawBar(); draw();
+  app.replaceChildren(el('div', { class: 'layout' }, side, el('section', null,
+    el('div', { class: 'panel-h' }, el('h2', null, 'Skins/Motifs/Paints')),
+    el('p', { class: 'look-note' }, (TOUCH ? 'Tap' : 'Click') + ' a picture to see it on its weapon or armor in the Workshop, where skins are called Style. ',
+      el('span', { class: 'ok' }, '✓'), ' = checked in the game; the other skins and motifs are matched by their internal name' + (ONLINE ? '. ' : ' and can be corrected in appearance-fixes.txt. ') +
+      'Paints come with the game\'s own list of what they fit.'),
+    bar, body)));
+  refresh = draw;
+}
+
+/* ---------- workshop: modding screen ---------- */
+async function viewWorkshop(id, lvlArg, idsArg) {
+  refresh = null;
+  app.replaceChildren(el('div', { class: 'loading' }, 'Loading…'));
+  window.scrollTo(0, 0);
+  let it;
+  try { it = await loadItem(id); }
+  catch (e) { app.replaceChildren(el('div', { class: 'empty' }, 'Item "' + id + '" is not in the local database.')); return; }
+  if (!currentRoute.startsWith('mod/' + id)) return;
+  const meta = byId.get(id) || it;
+  const kind = kindOfItem(meta);
+  if (!kind || !inWorkshop(id)) {
+    app.replaceChildren(el('div', { class: 'empty' }, it.name + ' has nothing to attach or customize in the game data. ', el('a', { href: '#item/' + id }, 'Open its item page')));
+    return;
+  }
+  const slotsFor = modsByWeapon.get(id) || {};
+  const looksFor = looksByItem.get(id) || {};
+  const attSlots = SLOTS.filter(([s]) => slotsFor[s]);
+  const paintKind = kindOfItem(byId.get(id)) === 'arm' ? 'arm' : 'wpn';
+  if (paintable[paintKind].some(i => i.id === id) && state.paintOn[paintKind] !== id) { state.paintOn[paintKind] = id; save(); }
+  const lookSlots = LOOKS.filter(([s]) => (looksFor[s] || []).length);   // only slots with looks made for this item
+  const checkedSlots = CHECKED[id] || [];
+  const isLook = s => LOOKS.some(([x]) => x === s);
+  const fullStats = kind === 'arm' || !attSlots.length;   // the short view is made for firearms
+  const variants = it.variants || [];
+  const maxLvl = variants.length ? variants[variants.length - 1].n : 0;
+  const ws = { lvl: Math.min(maxLvl, Math.max(0, parseInt(lvlArg, 10) || 0)), sel: {}, open: null, preview: null };
+  String(idsArg || '').split(',').filter(Boolean).forEach(mid => {
+    const m = MODS[mid] || COSM[mid];
+    if (m && ((m === MODS[mid] ? slotsFor : looksFor)[m.slot] || []).includes(mid)) ws.sel[m.slot] = mid;
+  });
+  const r = rank(it.color);
+  const statsHost = el('div');
+  const note = el('div', { class: 'preview-note' });
+  const tilt = el('div', { class: 'ws-tilt' });
+  const badgesHost = el('div', { class: 'ws-badges' });
+  const attHost = el('div', { class: 'ws-att' });
+  const stageImg = el('div', { class: 'ws-weapon' + (attSlots.length ? ' has-att' : '') },
+    el('div', { class: 'ws-floor' }), el('div', { class: 'ws-shadow' }),
+    el('div', { class: 'ws-model' }, tilt), attHost, badgesHost,
+    el('span', { class: 'ws-hint' }, (matchMedia('(hover: none)').matches ? 'Drag across' : 'Move over') + ' the picture to tilt it'));
+  let stageTok = 0;
+  setupTilt(stageImg);
+  const slotsHost = el('div');
+  const pickerHost = el('div');
+  const sumHost = el('div', { class: 'ws-sum' });
+  const lvlBox = el('div', { class: 'lvls' });
+  const nameOf = mid => (byId.get(mid) || { name: mid }).name;
+  const selIds = sel => ALL_SLOTS.map(([s]) => sel[s]).filter(Boolean);
+  const withPreview = () => {
+    const sel = Object.assign({}, ws.sel);
+    if (ws.preview) { if (ws.preview.id) sel[ws.preview.slot] = ws.preview.id; else delete sel[ws.preview.slot]; }
+    return sel;
+  };
+
+  function syncUrl() {
+    const ids = selIds(ws.sel);
+    history.replaceState(null, '', '#mod/' + id + '/' + ws.lvl + (ids.length ? '/' + ids.join(',') : ''));
+    currentRoute = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  }
+  function drawStats() {
+    const blocks = computeBuild(blocksAt(it, ws.lvl), selIds(withPreview()));
+    statsHost.replaceChildren(renderBlocks(state.wsAll || fullStats ? blocks : compactBlocks(blocks)));
+    const p = ws.preview;
+    note.textContent = p
+      ? 'Preview: ' + (p.id ? nameOf(p.id) : 'empty ' + SLOT_LABEL[p.slot].toLowerCase()) + (isLook(p.slot) ? ' (look only, click to apply)' : ' (click to attach)')
+      : '';
+  }
+  // The big picture shows the chosen style (or a motif that changes the whole look), coloured with the chosen paint;
+  // attachments stand around it with leader lines; the motif and paint are also shown as small swatches.
+  function drawStage() {
+    const sel = withPreview();
+    const motifPic = sel.motif && COSM[sel.motif] && COSM[sel.motif].pic;
+    const picId = sel.style || (motifPic ? sel.motif : null);
+    const badges = ['motif', 'paint'].filter(s => sel[s] && sel[s] !== picId).map(s => byId.get(sel[s])).filter(Boolean);
+    const pic = picId ? byId.get(picId) : meta;
+    const paint = sel.paint && byId.get(sel.paint);
+    const key = (pic && pic.icon || '') + '|' + (paint && paint.icon || '');
+    if (tilt.dataset.key !== key) {
+      tilt.dataset.key = key;
+      tilt.replaceChildren(...stageLayers(pic));
+      if (pic && pic.icon && paint && paint.icon) {
+        const tok = ++stageTok;
+        paintedFace(pic, paint).then(c => {
+          const face = tilt.querySelector('.ws-face');
+          if (tok === stageTok && face) face.replaceWith(c);
+        }).catch(() => {});   // the plain picture stays
+      }
+    }
+    attHost.replaceChildren(...SLOTS.filter(([s]) => sel[s] && MODS[sel[s]] && STAGE_ATT[s]).map(([s, label]) => {
+      const m = byId.get(sel[s]);
+      const [side, row] = STAGE_ATT[s];
+      const isPrev = ws.preview && ws.preview.slot === s && ws.preview.id === sel[s];
+      return el('div', { class: 'ws-att-card ' + side + ' row' + row + (isPrev ? ' prev' : ''), style: '--rc:' + rank(m && m.color).c, title: label + ': ' + nameOf(sel[s]) },
+        iconEl(m), el('span', null, label));
+    }));
+    badgesHost.replaceChildren(...badges.map(m => el('span', { title: m.name }, iconEl(m))));
+  }
+  function drawLevels() {
+    lvlBox.replaceChildren();
+    for (let i = 0; i <= maxLvl; i++) lvlBox.append(el('button', {
+      class: i === ws.lvl ? 'on' : '', onclick: () => { ws.lvl = i; changed(); },
+    }, '+' + i));
+  }
+  function slotBtn(s, label, n) {
+    const mid = ws.sel[s];
+    const m = mid && byId.get(mid);
+    return el('button', {
+      class: 'slot' + (mid ? ' filled' : '') + (ws.open === s ? ' open' : ''), style: '--rc:' + rank(m && m.color).c,
+      title: mid ? nameOf(mid) : label + ': ' + (n ? n + ' options' : 'none listed for this item'),
+      onclick: () => { ws.open = ws.open === s ? null : s; ws.preview = null; drawSlots(); drawPicker(); drawStats(); drawStage(); },
+    }, el('span', { class: 'slot-l' }, label), el('span', { class: 'slot-box' }, m ? iconEl(m) : null),
+    el('span', { class: 'slot-n' }, m ? m.name : 'Empty · ' + n));
+  }
+  function drawSlots() {
+    const parts = [];
+    if (attSlots.length) parts.push(el('div', { class: 'lbl ws-grp' }, 'Attachments'),
+      el('div', { class: 'ws-slots' }, ...attSlots.map(([s, label]) => slotBtn(s, label, slotsFor[s].length))));
+    if (lookSlots.length) parts.push(el('div', { class: 'lbl ws-grp' }, 'Appearance'),
+      el('div', { class: 'ws-slots' }, ...lookSlots.map(([s, label]) => slotBtn(s, label, (looksFor[s] || []).length))));
+    slotsHost.replaceChildren(...parts);
+  }
+  function preview(slot, mid) { ws.preview = { slot, id: mid }; drawStats(); drawStage(); }
+  function unpreview() { ws.preview = null; drawStats(); drawStage(); }
+  function drawPicker() {
+    if (!ws.open) { pickerHost.replaceChildren(); return; }
+    const s = ws.open;
+    const label = SLOT_LABEL[s];
+    const look = isLook(s);
+    const ids = (look ? (looksFor[s] || []) : slotsFor[s]).slice().sort((a, b) =>
+      rank((byId.get(b) || {}).color).o - rank((byId.get(a) || {}).color).o || nameOf(a).localeCompare(nameOf(b)));
+    const filt = el('input', { type: 'search', placeholder: 'Filter…', autocomplete: 'off' });
+    const list = el('div', { class: 'picker-list' });
+    const opt = mid => {
+      const m = byId.get(mid);
+      const rk = rank(m && m.color);
+      const effs = look ? lookEffects(mid) : modEffects(MODS[mid]);
+      return el('button', {
+        class: 'opt' + (ws.sel[s] === mid ? ' cur' : ''), style: '--rc:' + rk.c,
+        onmouseenter: TOUCH ? null : () => preview(s, mid), onmouseleave: TOUCH ? null : unpreview, onfocus: () => preview(s, mid), onblur: unpreview,
+        onclick: () => { ws.sel[s] = mid; ws.open = null; ws.preview = null; changed(); },
+      }, iconEl(m), el('div', null,
+        el('div', { class: 'opt-n' }, m ? m.name : mid, ws.sel[s] === mid ? el('small', null, look ? 'applied' : 'attached') : null),
+        el('div', { class: 'effs' }, effs.map(x => el('span', { class: 'eff ' + x.c }, x.t)))));
+    };
+    function fill() {
+      const w = norm(filt.value).split(/\s+/).filter(Boolean);
+      const rows = ids.filter(mid => { const m = byId.get(mid); const k = m ? m.key : mid; return w.every(x => k.includes(x)); }).map(opt);
+      if (ws.sel[s]) rows.unshift(el('button', {
+        class: 'opt', style: '--rc:#555',
+        onmouseenter: TOUCH ? null : () => preview(s, null), onmouseleave: TOUCH ? null : unpreview,
+        onclick: () => { delete ws.sel[s]; ws.open = null; ws.preview = null; changed(); },
+      }, el('span', { class: 'noimg' }, '×'), el('div', null, el('div', { class: 'opt-n', style: 'color:var(--text)' }, 'Remove ' + label.toLowerCase()),
+        el('div', { class: 'effs' }, el('span', { class: 'eff neu' }, 'Leave this slot empty')))));
+      list.replaceChildren(...rows);
+      if (!rows.length) list.append(el('div', { class: 'empty' }, 'Nothing found.'));
+    }
+    filt.addEventListener('input', fill);
+    fill();
+    pickerHost.replaceChildren(el('div', { class: 'picker' },
+      el('div', { class: 'picker-h' },
+        el('b', null, label + ' · ' + ids.length + ' for this ' + KIND_LABEL[kind]),
+        look && checkedSlots.includes(s) ? el('span', { class: 'badge chk', title: 'This list was checked in the game (appearance-fixes.txt)' }, '✓ Checked in game') : null,
+        filt,
+        el('button', { class: 'btn', onclick: () => { ws.open = null; ws.preview = null; drawSlots(); drawPicker(); drawStats(); drawStage(); } }, 'Close')),
+      list));
+    filt.focus({ preventScroll: true });
+  }
+  function drawSum() {
+    const ids = selIds(ws.sel);
+    if (!ids.length) { sumHost.replaceChildren(TOUCH ? 'Nothing attached yet. Tap a slot to choose.' : 'Nothing attached yet. Click a slot to choose; hover an option to preview it.'); return; }
+    const att = ids.filter(mid => MODS[mid]);
+    const w = att.reduce((a, mid) => a + (MODS[mid].w || 0), 0);
+    sumHost.replaceChildren(el('span', null, att.length ? 'Selected (' + num2(w) + ' kg of attachments):' : 'Selected:'), ...ids.map(mid => chip(mid)));
+  }
+  function changed() { syncUrl(); drawLevels(); drawSlots(); drawPicker(); drawStats(); drawStage(); drawSum(); }
+
+  const allToggle = el('input', { type: 'checkbox', onchange: e => { state.wsAll = e.target.checked; save(); drawStats(); } });
+  allToggle.checked = state.wsAll;
+  const head = el('div', { class: 'ws-head', style: '--rc:' + r.c },
+    fromLooks ? el('a', { class: 'btn', href: '#looks' }, '← Skins/Motifs/Paints') : el('a', { class: 'btn', href: '#mod' }, '← Workshop'),
+    iconEl(meta, ''), el('h1', null, it.name),
+    /^RANK_/.test(it.color) ? el('span', { class: 'badge rank' }, r.n) : null,
+    el('span', { class: 'badge' }, catLabel(it.cat)),
+    checkedSlots.length ? el('span', { class: 'badge chk', title: 'Checked in the game: ' + checkedSlots.map(s => SLOT_LABEL[s]).join(', ') +
+      ' (appearance-fixes.txt)' }, '✓ Looks checked in game') : null,
+    el('span', { class: 'spacer' }),
+    fullStats ? null : el('label', { class: 'toggle' }, allToggle, 'Show all properties'),
+    el('a', { class: 'btn', href: '#item/' + id }, 'Item page'),
+    el('button', { class: 'btn', onclick: () => { ws.sel = {}; ws.open = null; ws.preview = null; changed(); } }, 'Reset'));
+  head.querySelector('img, .noimg') && (head.querySelector('img, .noimg').style.cssText = 'width:40px;height:40px;object-fit:contain');
+
+  const stage = el('section', { class: 'ws-stage', style: '--rc:' + r.c },
+    stageImg,
+    maxLvl ? el('div', { class: 'ws-lvl' }, el('span', { class: 'lbl' }, 'Upgrade level'), lvlBox) : null,
+    slotsHost, pickerHost, sumHost,
+    el('div', { class: 'ws-note' }, (attSlots.length
+      ? 'Stats are calculated from the game data: attachment percentages on the same stat are added together and applied once; ' +
+        'a magazine sets its own size and reload time, scaled by weapon ergonomics. Small rounding differences from the game are possible. '
+      : kind === 'arm' ? 'Armor has no stat-changing attachments in the game data. ' : '') +
+      'Styles, motifs and paints change only the look. Only the ones made for this item are listed: paints from the game data\'s ' +
+      'own lists, styles and motifs matched to the item by their internal name' +
+      (checkedSlots.length ? '; the ' + checkedSlots.map(s => SLOT_LABEL[s].toLowerCase()).join(' and ') + ' list' +
+        (checkedSlots.length > 1 ? 's were' : ' was') + ' checked in the game' + (ONLINE ? '.' : ' (appearance-fixes.txt).') : ONLINE ? '.' : '. Lists can be corrected in appearance-fixes.txt.')));
+  app.replaceChildren(head, el('div', { class: 'ws-grid' }, el('aside', { class: 'ws-stats' }, note, statsHost), stage));
+  changed();
+}
+
+/* ---------- builds: calculation ----------
+   How the game adds up a build, from EXBO's own posts (containers rework, 3 Sep 2025; character characteristics,
+   16 Mar 2026; patch notes, 30 Sep 2026):
+   - the container's effectiveness multiplies every artefact stat except the five infections;
+   - the infections of all artefacts are added together first and only then reduced by the container's inner protection.
+     What is left must not be more than the body clears by itself: 10, or 20 for frost, which inner protection does not stop.
+     The game data already has this as a limit for every container, and those limits are used here;
+   - a character carries 50 kg without any gear and moves freely up to 75% of the carry weight;
+   - an infected area of level N needs 100 x N protection. */
+const FACTOR = 'stalker.artefact_properties.factor.';
+const INF = [['radiation_accumulation', 'Radiation'], ['biological_accumulation', 'Biological infection'], ['psycho_accumulation', 'Psyonics'],
+  ['thermal_accumulation', 'Temperature'], ['frost_accumulation', 'Frost']];
+const isInf = k => INF.some(x => x[0] === k);
+const BASE_CARRY = 50, FREE_CARRY = .75, MAX_ZONE = 5;
+const STAT_GROUPS = [
+  ['Body', ['health_bonus', 'stamina_bonus', 'stamina_regeneration_bonus', 'regeneration_bonus', 'artefakt_heal', 'heal_efficiency']],
+  ['Movement', ['speed_modifier', 'sprint_speed_modifier']],
+  ['Protection', ['bullet_dmg_factor', 'tear_dmg_factor', 'explosion_dmg_factor', 'electra_dmg_factor', 'burn_dmg_factor', 'chemical_burn_dmg_factor',
+    'stopping_protection', 'fall_protection', 'bleeding_protection', 'bleeding_accumulation', 'combustion_accumulation']],
+  ['Infected areas', ['radiation_protection', 'biological_protection', 'psycho_protection', 'thermal_protection', 'frost_protection']],
+  ['Weapon handling', ['recoil_bonus', 'wiggle_bonus']],
+  ['Reactions', ['reaction_to_tear', 'reaction_to_burn', 'reaction_to_electroshock', 'reaction_to_chemical_burn']],
+];
+const PLAIN_GROUP = { Protection: 1, 'Infected areas': 1 };                  // totals, not bonuses: no plus sign
+const ZONE = /^(radiation|biological|psycho|thermal)_protection$/;
+const lowerBetter = k => /_accumulation$|^recoil_bonus$|^wiggle_bonus$/.test(k);
+const helps = (k, v) => lowerBetter(k) ? v < 0 : v > 0;
+const statMeta = new Map();      // stat key -> { n: name, u: unit }
+const statCache = new Map();
+// What an item gives at an upgrade level, read from its tooltip.
+function statsOf(it, lvl) {
+  const key = it.id + '/' + lvl;
+  let out = statCache.get(key);
+  if (out) return out;
+  out = { list: [], limits: {}, weight: 0, eff: 100, prot: 0, cap: 0, special: false };
+  for (const b of blocksAt(it, lvl) || []) for (const e of (b && b.elements) || []) {
+    const k = String(e.k || ''), f = e.formatted || {};
+    if (e.type === 'threshold') out.limits[e.name] = Number(e.limit) || 0;
+    else if (k.startsWith(FACTOR) && (e.type === 'range' || e.type === 'numeric')) {
+      const a = e.type === 'range' ? e.min : e.value, z = e.type === 'range' ? e.max : e.value;
+      const s = { k: k.slice(FACTOR.length), lo: Math.min(a, z), hi: Math.max(a, z), full: Math.abs(a) > Math.abs(z) ? a : z,
+        good: String(f.nameColor).toUpperCase() === GOOD };
+      if (!statMeta.has(s.k)) statMeta.set(s.k, { n: e.name, u: /%/.test(f.value || '') ? '%' : '' });
+      out.list.push(s);
+    }
+    else if (e.type === 'range') out.special = true;                          // the Polyhedron's shield
+    else if (k === 'core.tooltip.info.weight') out.weight = Number(e.value) || 0;
+    else if (/\.effectiveness$/.test(k)) out.eff = Number(e.value);
+    else if (/\.inner_protection$/.test(k)) out.prot = Number(e.value);
+    else if (/\.backpack\.info\.size$/.test(k)) out.cap = Math.round(Number(e.value)) || 0;
+  }
+  statCache.set(key, out);
+  return out;
+}
+// Useful stats follow the artefact's quality; harmful ones are only known as a range, the same in every grade.
+const artStats = (it, s) => statsOf(it, s.l).list.map(x => {
+  if (!x.good) return x;
+  const v = x.full * s.q / 100;
+  return { k: x.k, lo: v, hi: v, full: x.full, good: true };
+});
+function buildTotals(b) {
+  const T = { stats: new Map(), inf: new Map(), weight: 0, bag: null, cap: 0, used: 0, over: 0, cost: 0, about: false, noPrice: [], upgraded: 0, special: [] };
+  const add = (x, src, m) => {
+    let t = T.stats.get(x.k);
+    if (!t) T.stats.set(x.k, t = { lo: 0, hi: 0, src: {} });
+    const s = t.src[src] || (t.src[src] = { lo: 0, hi: 0 });
+    for (const o of [t, s]) { o.lo += x.lo * m; o.hi += x.hi * m; }
+  };
+  const suit = itemCache.get(b.a), bag = itemCache.get(b.c);
+  if (suit) {
+    const s = statsOf(suit, b.al);
+    T.weight += s.weight;
+    s.list.forEach(x => add(x, 'armor', 1));
+  }
+  const sum = {};
+  for (const [k] of INF) sum[k] = { lo: 0, hi: 0 };
+  if (bag) {
+    const s = T.bag = statsOf(bag, 0);
+    T.cap = s.cap;
+    T.weight += s.weight;
+    s.list.forEach(x => { if (!isInf(x.k)) add(x, 'container', 1); });        // its own infections are already in its limits
+  }
+  b.s.forEach((s, i) => {
+    const it = s && itemCache.get(s.i);
+    if (!it) return;
+    if (i >= T.cap) { T.over++; return; }
+    T.used++;
+    const st = statsOf(it, s.l);
+    T.weight += st.weight;
+    if (st.special) T.special.push(it);
+    const list = artStats(it, s).concat((s.x || []).slice(0, Math.floor(s.l / 5)).filter(Boolean).map(([k, v]) => ({ k, lo: v, hi: v })));
+    for (const x of list) {
+      if (isInf(x.k)) { sum[x.k].lo += x.lo; sum[x.k].hi += x.hi; }
+      else add(x, 'artefacts', T.bag.eff / 100);
+    }
+    const p = priceOf(s.i, s.g);
+    if (p) { T.cost += p[0]; if (p[2] === 'e') T.about = true; } else T.noPrice.push(s);
+    if (s.l) T.upgraded++;
+  });
+  if (T.bag) for (const [k, name] of INF) {
+    const limit = T.bag.limits[name] || 0, { lo, hi } = sum[k];
+    T.inf.set(k, { lo, hi, limit, state: hi <= limit + 1e-4 ? 'ok' : lo > limit + 1e-4 ? 'over' : 'maybe' });
+  }
+  return T;
+}
+
+/* ---------- builds: saved in the browser ---------- */
+const isBag = i => !!i && (i.cat === 'containers' || i.cat === 'backpacks');
+const isSuit = i => !!i && /^armor\//.test(i.cat || '') && i.cat !== 'armor/device';
+const midQuality = g => (GRADES[g].min + GRADES[g].max) / 2;
+const level = v => Math.min(15, Math.max(0, Math.round(Number(v)) || 0));
+function cleanSlot(s) {
+  if (!s || !isArt(byId.get(s.i))) return null;
+  const g = GRADES[s.g] ? Number(s.g) : 0, q = Number(s.q);
+  return { i: s.i, g, q: q >= GRADES[g].min && q <= GRADES[g].max ? q : midQuality(g), l: level(s.l),
+    x: [0, 1, 2].map(n => { const p = Array.isArray(s.x) && s.x[n]; return Array.isArray(p) && typeof p[0] === 'string' && isFinite(p[1]) ? [p[0], Number(p[1])] : null; }) };
+}
+function cleanBuild(b) {
+  b = b && typeof b === 'object' ? b : {};
+  const s = (Array.isArray(b.s) ? b.s : []).slice(0, 24).map(cleanSlot);
+  while (s.length && !s[s.length - 1]) s.pop();
+  return { n: typeof b.n === 'string' ? b.n.slice(0, 60) : '', a: isSuit(byId.get(b.a)) ? b.a : null, al: level(b.al), c: isBag(byId.get(b.c)) ? b.c : null, s };
+}
+const bd = (() => {
+  let j = {};
+  try { j = JSON.parse(localStorage.getItem('szdb-builds') || '{}') || {}; } catch (e) {}
+  return { cur: cleanBuild(j.cur), list: (Array.isArray(j.list) ? j.list : []).map(cleanBuild).filter(b => b.n), g: GRADES[j.g] ? Number(j.g) : 0, l: level(j.l), src: !!j.src };
+})();
+function saveBuilds() { try { localStorage.setItem('szdb-builds', JSON.stringify(bd)); } catch (e) {} }
+const bdUi = { open: null, pick: false, sort: { a: '', c: '', s: '' }, undo: null };
+// A step that replaces or removes something can be taken back with one click.
+function buildStep(text, fn) {
+  const before = JSON.stringify({ cur: bd.cur, list: bd.list });
+  fn();
+  bdUi.undo = text ? { text, before } : null;
+  saveBuilds();
+}
+const bagSize = () => { const it = itemCache.get(bd.cur.c); return it ? statsOf(it, 0).cap : 0; };
+function freeSlot(size) { for (let i = 0; i < size; i++) if (!bd.cur.s[i]) return i; return -1; }
+async function addToBuild(id, g, l) {
+  const m = byId.get(id);
+  if (bd.cur.c) try { await loadItem(bd.cur.c); } catch (e) {}
+  if (isSuit(m)) buildStep(m.name + ' is now the armor of this build.', () => { bd.cur.a = id; bd.cur.al = l; });
+  else if (isBag(m)) buildStep(m.name + ' is now the container of this build.', () => { bd.cur.c = id; });
+  else {
+    const size = bagSize();
+    let i = freeSlot(size);
+    const fits = i >= 0;
+    if (!fits) for (i = size; bd.cur.s[i]; i++);
+    buildStep(m.name + (fits ? ' added to this build.' : size ? ' added, but the container has no free slot for it.' : ' added. Now pick a container for it.'), () => {
+      while (bd.cur.s.length < i) bd.cur.s.push(null);
+      bd.cur.s[i] = cleanSlot({ i: id, g, l });
+      bd.g = g; bd.l = l;
+    });
+    bdUi.open = fits ? i : null; bdUi.pick = false;
+  }
+  location.hash = '#build';
+}
+
+/* ---------- builds: page ---------- */
+const signed = (v, u) => (v > 0 ? '+' : '') + num2(v) + (u || '');
+const spanText = (t, u, plain) => {
+  const f = v => plain ? num2(v) + (u || '') : signed(v, u);
+  return num2(t.lo) === num2(t.hi) ? f(t.lo) : f(t.lo) + ' to ' + f(t.hi);
+};
+const statName = k => (statMeta.get(k) || { n: k }).n;
+const gives = k => /_accumulation$/.test(k) ? 'Removes ' + statName(k).toLowerCase() : statName(k);
+const effect = (k, t, u) => el('span', { class: 'eff ' + (helps(k, t.lo + t.hi) ? 'good' : 'bad') }, statName(k) + ' ' + spanText(t, u == null ? (statMeta.get(k) || {}).u : u));
+let buildItems = null;
+async function viewBuild() {
+  refresh = null;
+  if (!buildItems) {
+    app.replaceChildren(el('div', { class: 'loading' }, 'Loading…'));
+    if (ONLINE) await new Promise(done => {          // the online copy has them all in one file; whatever it lacks is loaded below
+      const s = el('script', { src: 'data/planner.js?v=' + VERSION, charset: 'utf-8' });
+      s.onload = s.onerror = () => { s.remove(); done(); };
+      document.head.append(s);
+    });
+    await Promise.all(items.filter(i => isArt(i) || isBag(i) || isSuit(i)).map(i => loadItem(i.id).catch(() => null)));
+    const have = f => items.filter(i => f(i) && itemCache.has(i.id));
+    buildItems = { a: have(isSuit), c: have(isBag), s: have(isArt) };
+    for (const i of [...buildItems.a, ...buildItems.c, ...buildItems.s]) statsOf(itemCache.get(i.id), 0);      // fills the stat names
+    if (currentRoute !== 'build') return;
+  }
+  const artKeys = [...new Set(buildItems.s.flatMap(i => statsOf(itemCache.get(i.id), 0).list.map(x => x.k)))]
+    .sort((a, b) => statName(a).localeCompare(statName(b)));
+  let pv = null;                 // the build with the option under the mouse
+  const totalsHost = el('div'), gearHost = el('div', { class: 'bd-gear' }), slotsHost = el('div'), panel = el('div', { class: 'bd-panel' });
+  const savedHost = el('div', { class: 'bd-saved' }), undoHost = el('div', { 'aria-live': 'polite' });
+  const nameIn = el('input', { type: 'text', class: 'bd-name', maxlength: '60', placeholder: 'Name this build…', 'aria-label': 'Build name', autocomplete: 'off', spellcheck: 'false',
+    oninput: () => { bd.cur.n = nameIn.value; saveBuilds(); drawSaved(); }, onkeydown: e => { if (e.key === 'Enter') saveBtn.click(); } });
+  const saveBtn = el('button', { class: 'btn primary', onclick: () => {
+    const n = nameIn.value.trim();
+    if (!n) { nameIn.focus(); return; }
+    const at = bd.list.findIndex(b => b.n === n);
+    buildStep(at >= 0 ? 'Saved over the old “' + n + '”.' : 'Saved as “' + n + '”.', () => {
+      bd.cur.n = n;
+      if (at >= 0) bd.list[at] = cleanBuild(clone(bd.cur)); else bd.list.push(cleanBuild(clone(bd.cur)));
+    });
+    nameIn.value = n;
+    drawUndo();
+  } }, 'Save');
+
+  function draw() { pv = null; drawUndo(); drawGear(); drawSlots(); drawPanel(); drawTotals(); }
+  // an ordinary change: nothing to take back
+  function edit(fn) { fn(); bdUi.undo = null; saveBuilds(); }
+  function drawUndo() {
+    drawSaved();
+    undoHost.replaceChildren(...(bdUi.undo ? [el('div', { class: 'bd-undo' }, el('span', null, bdUi.undo.text), el('button', { class: 'btn', onclick: () => {
+      const j = JSON.parse(bdUi.undo.before);
+      bd.cur = cleanBuild(j.cur); bd.list = j.list.map(cleanBuild);
+      bdUi.undo = null; bdUi.open = null; saveBuilds();
+      nameIn.value = bd.cur.n; draw();
+    } }, 'Undo'))] : []));
+  }
+  function drawSaved() {
+    const same = b => JSON.stringify(b) === JSON.stringify(cleanBuild(clone(bd.cur)));
+    savedHost.replaceChildren(...bd.list.map((b, i) => el('span', { class: 'bd-chip' + (same(b) ? ' on' : '') },
+      el('button', { title: 'Open this build', onclick: () => {
+        if (same(b)) return;
+        buildStep('Opened “' + b.n + '”.', () => { bd.cur = cleanBuild(clone(b)); });
+        bdUi.open = null; nameIn.value = bd.cur.n; draw();
+      } }, b.n),
+      el('button', { class: 'x', title: 'Delete this saved build', 'aria-label': 'Delete ' + b.n, onclick: () => {
+        buildStep('Deleted “' + b.n + '”.', () => { bd.list.splice(i, 1); });
+        drawUndo();
+      } }, '×'))));
+    savedHost.hidden = !bd.list.length;
+  }
+
+  /* totals */
+  function infRow(k, t, o) {
+    const name = statName(k), u = el('span', { class: 'v' }, o && spanText(o, '', true) + o.limit !== spanText(t, '', true) + t.limit
+      ? el('span', { class: 'was' }, spanText(o, '', true)) : null, spanText(t, '', true) + ' / ' + num2(t.limit));
+    const part = v => Math.max(0, Math.min(100, t.limit > 0 ? v / t.limit * 100 : v > 0 ? 100 : 0));
+    const free = freeSlot(T0.cap);
+    const why = t.state === 'over' ? 'Over the limit by ' + spanText({ lo: t.lo - t.limit, hi: t.hi - t.limit }, '', true) + ', so it builds up on you.'
+      : t.state === 'maybe' ? 'Depends on your artefacts: it fits if their ' + name.toLowerCase() + ' in the game adds up to ' + num2(t.limit) + ' or less.' : '';
+    return el('div', { class: 'bd-inf ' + t.state }, el('div', { class: 'row' }, el('span', { class: 'k' }, name), u),
+      el('div', { class: 'bd-bar' }, el('i', { style: 'width:' + part(t.hi) + '%' }), el('b', { style: 'width:' + part(t.lo) + '%' })),
+      why ? el('div', { class: 'bd-why' }, why, !pv && free >= 0 ? [' ', el('button', { onclick: () => {
+        bdUi.open = free; bdUi.pick = true; bdUi.sort.s = k; drawSlots(); drawPanel(); panel.scrollIntoView({ block: 'nearest' });
+      } }, 'Find artefacts that remove it')] : null) : null);
+  }
+  let T0 = null;
+  function drawTotals() {
+    T0 = buildTotals(bd.cur);
+    const T = pv ? buildTotals(pv) : T0, old = pv ? T0 : null, zero = { lo: 0, hi: 0, src: {} };
+    const out = [];
+    // infections
+    if (T.bag) {
+      const bad = [...T.inf].filter(x => x[1].state === 'over').map(x => statName(x[0])), may = [...T.inf].filter(x => x[1].state === 'maybe').map(x => statName(x[0]));
+      out.push(el('div', { class: 'blk' }, el('div', { class: 'blk-t' }, 'Infection from artefacts'),
+        el('div', { class: 'bd-verdict ' + (bad.length ? 'over' : may.length ? 'maybe' : T.used ? 'ok' : '') },
+          bad.length ? '✗ Builds up: ' + bad.join(', ') : may.length ? '? Could build up: ' + may.join(', ') : !T.used ? 'The limits of this container' : '✓ Safe to wear: nothing builds up'),
+        INF.map(([k]) => infRow(k, T.inf.get(k), old && old.inf.get(k)))));
+    } else out.push(el('div', { class: 'blk r-text' }, 'Pick a container or backpack to see how much infection it holds back.'));
+    // carry weight
+    const change = (now, was, dir) => {
+      if (!old || num2(now.lo) === num2(was.lo) && num2(now.hi) === num2(was.hi)) return '';
+      return (now.lo + now.hi - was.lo - was.hi) * dir > 0 ? ' up' : ' down';
+    };
+    const line = (name, now, was, u, plain, k, extra, heavier) => {
+      const c = change(now, was, heavier || k && lowerBetter(k) ? -1 : 1), bad = k && !helps(k, now.lo + now.hi) && (now.lo || now.hi);
+      const src = Object.entries(now.src || {}).filter(x => num2(x[1].lo) !== '0' || num2(x[1].hi) !== '0');
+      return [el('div', { class: 'row' }, el('span', { class: 'k' }, name),
+        el('span', { class: 'v' + c + (bad && !c ? ' bad' : '') }, c ? el('span', { class: 'was' }, spanText(was, u, plain)) : null, spanText(now, u, plain))),
+        extra ? el('div', { class: 'bd-src' }, extra) : null,
+        bd.src && src.length ? el('div', { class: 'bd-src' }, src.map(([s, v]) => s + ' ' + spanText(v, u)).join(' · ')) : null];
+    };
+    const carry = X => { const t = X.stats.get('max_weight_bonus') || zero; return { lo: BASE_CARRY + t.lo, hi: BASE_CARRY + t.hi, src: { 'without gear': { lo: BASE_CARRY, hi: BASE_CARRY }, ...t.src } }; };
+    const free = X => { const c = carry(X); return { lo: c.lo * FREE_CARRY - X.weight, hi: c.hi * FREE_CARRY - X.weight }; };
+    const C = carry(T);
+    out.push(el('div', { class: 'blk' }, el('div', { class: 'blk-t' }, 'Carry weight'),
+      line('Carry weight', C, old ? carry(old) : C, ' kg', true),
+      line('This gear weighs', { lo: T.weight, hi: T.weight }, old ? { lo: old.weight, hi: old.weight } : T, ' kg', true, null, null, true),
+      line('Room before you slow down', free(T), old ? free(old) : free(T), ' kg', true)));
+    // everything else; a stat that has no group yet still shows up
+    const known = new Set(STAT_GROUPS.flatMap(g => g[1]).concat('max_weight_bonus'));
+    const all = new Set([...T.stats.keys(), ...(old ? old.stats.keys() : [])]);
+    for (const [title, keys] of [...STAT_GROUPS, ['Other', [...all].filter(k => !known.has(k))]]) {
+      const rows = keys.filter(k => all.has(k)).map(k => {
+        const now = T.stats.get(k) || zero, was = old && old.stats.get(k) || zero;
+        if (![now, was].some(t => num2(t.lo) !== '0' || num2(t.hi) !== '0')) return null;
+        const zone = ZONE.test(k) ? Math.min(MAX_ZONE, Math.floor((now.lo + 1e-6) / 100)) : 0;
+        return line(statName(k), now, was, (statMeta.get(k) || {}).u, PLAIN_GROUP[title], k, zone ? 'safe in areas up to level ' + zone : null);
+      }).filter(Boolean);
+      if (rows.length) out.push(el('div', { class: 'blk' }, el('div', { class: 'blk-t' }, title), rows));
+    }
+    // price
+    if (T.used) {
+      out.push(el('div', { class: 'blk' }, el('div', { class: 'blk-t' }, 'EU auction price'),
+        el('div', { class: 'row' }, el('span', { class: 'k' }, 'Artefacts (' + (T.used - T.noPrice.length) + ' of ' + T.used + ')'),
+          el('span', { class: 'v bd-cost' }, T.used > T.noPrice.length ? (T.about ? '≈ ' : '') + group3(T.cost) + ' ₽' : 'no prices')),
+        T.noPrice.length ? el('div', { class: 'bd-src' }, 'No sales known: ' + T.noPrice.map(s => byId.get(s.i).name + ' (' + GRADES[s.g].n + ')').join(', ')) : null,
+        el('div', { class: 'bd-src' }, 'Typical prices at +0' + (T.upgraded ? ', so the upgrades cost extra' : '') + '. Armor and container are not included.')));
+    }
+    if (T.special.length) out.push(el('div', { class: 'blk r-text' }, 'Not counted here: the special effect of ', T.special.map((it, i) => [i ? ', ' : '', el('a', { href: '#item/' + it.id }, it.name)]), '.'));
+    totalsHost.replaceChildren(el('div', { class: 'stats' }, out));
+  }
+
+  /* armor and container */
+  const shut = () => { bdUi.open = null; pv = null; drawGear(); drawSlots(); drawPanel(); drawTotals(); };
+  const openAt = (at, pick) => { bdUi.open = bdUi.open === at && bdUi.pick === pick ? null : at; bdUi.pick = pick; pv = null; drawGear(); drawSlots(); drawPanel(); drawTotals(); };
+  function gearBox(at, label, id) {
+    const m = byId.get(id), it = m && itemCache.get(id);
+    return el('div', { class: 'bd-g' },
+      el('button', { class: 'slot' + (m ? ' filled' : '') + (bdUi.open === at ? ' open' : ''), style: m ? '--rc:' + rank(m.color).c : null, 'data-slot': at, onclick: () => openAt(at, true) },
+        el('span', { class: 'slot-l' }, label), el('span', { class: 'slot-box' }, m ? iconEl(m) : '+'), el('span', { class: 'slot-n' }, m ? m.name : 'Choose…')),
+      el('div', { class: 'bd-info' }, it && at === 'c' ? bagFacts(it) : null,
+        it && at === 'a' && (it.variants || []).length ? [el('div', { class: 'lbl' }, 'Upgrade level'), lvlRow(bd.cur.al, l => { edit(() => { bd.cur.al = l; }); drawUndo(); drawGear(); drawTotals(); })] : null,
+        it ? el('div', { class: 'bd-links' }, el('a', { href: '#item/' + id }, 'Item page'), el('button', { onclick: () => {
+          buildStep(m.name + ' removed.', () => { if (at === 'a') { bd.cur.a = null; bd.cur.al = 0; } else bd.cur.c = null; });
+          bdUi.open = null; draw();
+        } }, 'Remove')) : el('div', { class: 'r-text' }, at === 'a' ? 'Adds its own protection and bonuses.' : 'Gives the artefact slots and decides how strong they are.')));
+  }
+  function bagFacts(it) {
+    const s = statsOf(it, 0);
+    return el('div', { class: 'bd-facts' }, el('div', null, el('b', null, s.cap), s.cap === 1 ? ' slot' : ' slots'), el('div', null, el('b', null, num2(s.eff) + '%'), ' effectiveness'),
+      el('div', null, el('b', null, num2(s.prot) + '%'), ' inner protection'), s.list.length ? el('div', { class: 'effs' }, s.list.map(x => effect(x.k, x))) : null);
+  }
+  const lvlRow = (cur, set) => el('div', { class: 'lvls' }, Array.from({ length: 16 }, (_, l) => el('button', { class: l === cur ? 'on' : '', 'aria-pressed': String(l === cur), onclick: () => set(l) }, '+' + l)));
+  function drawGear() { gearHost.replaceChildren(gearBox('a', 'Armor', bd.cur.a), gearBox('c', 'Container', bd.cur.c)); }
+
+  /* artefact slots */
+  function slotBtn(i, s) {
+    const m = s && byId.get(s.i), p = s && priceOf(s.i, s.g);
+    return el('button', { class: 'slot' + (s ? ' filled' : '') + (bdUi.open === i ? ' open' : ''), style: s ? '--rc:' + GRADES[s.g].c : null, 'data-slot': i, onclick: () => openAt(i, !s) },
+      el('span', { class: 'slot-box' }, s ? iconEl(m) : '+'),
+      el('span', { class: 'slot-n' }, s ? m.name : 'Add artefact'),
+      s ? el('span', { class: 'bd-q' }, num2(s.q) + '%' + (s.l ? ' · +' + s.l : '')) : null,
+      s && prices ? el('span', { class: 'bd-p' }, p ? (p[2] === 'e' ? '≈ ' : '') + priceShort(p[0]) + ' ₽' : 'no sales') : null);
+  }
+  function drawSlots() {
+    const size = bagSize(), s = bd.cur.s, inBag = s.slice(0, size).filter(Boolean), extra = s.map((x, i) => [i, x]).filter(([i, x]) => x && i >= size);
+    const pickAll = (label, opts, cur, set) => {
+      const sel = el('select', { 'aria-label': label, onchange: () => { if (sel.value !== '') { edit(() => set(Number(sel.value))); drawUndo(); drawSlots(); drawPanel(); drawTotals(); } } },
+        cur < 0 ? el('option', { value: '' }, 'mixed') : null, opts.map((o, v) => el('option', { value: v, selected: v === cur }, o)));
+      return el('label', null, label + ' ', sel);
+    };
+    const one = f => { const v = new Set(inBag.map(f)); return v.size === 1 ? [...v][0] : -1; };
+    slotsHost.replaceChildren(
+      el('div', { class: 'bd-h' }, el('h3', null, 'Artefacts'), size ? el('span', { class: 'count' }, inBag.length + ' of ' + size + ' slots used') : null,
+        inBag.length ? el('span', { class: 'bd-all' },
+          pickAll('All grades', GRADES.map(g => g.n), one(x => x.g), g => { bd.g = g; inBag.forEach(x => { x.g = g; x.q = midQuality(g); }); }),
+          pickAll('All levels', Array.from({ length: 16 }, (_, l) => '+' + l), one(x => x.l), l => { bd.l = l; inBag.forEach(x => { x.l = l; }); })) : null),
+      size ? el('div', { class: 'ws-slots' }, Array.from({ length: size }, (_, i) => slotBtn(i, s[i]))) : el('div', { class: 'r-text' }, 'Pick a container or backpack first: it decides how many artefacts you can wear.'),
+      ...(extra.length ? [el('div', { class: 'bd-extra' }, el('div', { class: 'r-text' }, size ? 'No slot for these in this container, so they are not counted:' : 'Waiting for a container:'),
+        el('div', { class: 'ws-slots' }, extra.map(([i, x]) => slotBtn(i, x))))] : []));
+  }
+
+  /* picker and artefact editor */
+  function drawPanel() {
+    const at = bdUi.open;
+    if (at == null) { panel.replaceChildren(); return; }
+    if (typeof at === 'number' && !bdUi.pick && bd.cur.s[at]) drawEditor(at); else drawPicker(at);
+  }
+  function withItem(at, id) {
+    const b = clone(bd.cur);
+    if (at === 'a') b.a = id;
+    else if (at === 'c') b.c = id;
+    else { while (b.s.length < at) b.s.push(null); const s = b.s[at]; b.s[at] = s ? { ...s, i: id, x: [null, null, null] } : cleanSlot({ i: id, g: bd.g, l: bd.l }); }
+    return b;
+  }
+  function drawPicker(at) {
+    const kind = typeof at === 'number' ? 's' : at, list = el('div', { class: 'picker-list' });
+    const cur = kind === 's' ? (bd.cur.s[at] || {}).i : bd.cur[kind];
+    const as = kind === 's' && (bd.cur.s[at] || cleanSlot({ i: buildItems.s[0].id, g: bd.g, l: bd.l }));
+    const lvl = kind === 'a' ? bd.cur.al : 0;
+    const of = new Map(buildItems[kind].map(i => {
+      const it = itemCache.get(i.id), full = statsOf(it, kind === 's' ? as.l : lvl);
+      return [i.id, { full, list: kind === 's' ? artStats(it, as) : full.list }];
+    }));
+    const FACTS = { '#cap': ['Slots', s => s.cap], '#eff': ['Effectiveness', s => s.eff], '#prot': ['Inner protection', s => s.prot] };
+    const keys = [...new Set([...of.values()].flatMap(o => o.list.filter(x => helps(x.k, x.lo + x.hi)).map(x => x.k)))].sort((a, b) => gives(a).localeCompare(gives(b)));
+    if (bdUi.sort[kind] && !FACTS[bdUi.sort[kind]] && !keys.includes(bdUi.sort[kind])) bdUi.sort[kind] = '';
+    const sortSel = el('select', { 'aria-label': 'Show the best for', onchange: () => { bdUi.sort[kind] = sortSel.value; fill(); } },
+      el('option', { value: '' }, 'All, by ' + (kind === 's' ? 'name' : 'rank')),
+      kind === 'c' ? Object.entries(FACTS).map(([k, f]) => el('option', { value: k }, 'Most: ' + f[0].toLowerCase())) : null,
+      keys.map(k => el('option', { value: k }, (/_accumulation$/.test(k) ? '' : 'Best: ') + gives(k))));
+    sortSel.value = bdUi.sort[kind];
+    const score = (o, k) => {
+      if (FACTS[k]) return FACTS[k][1](o.full);
+      const x = o.list.find(y => y.k === k);
+      return x && helps(k, x.lo + x.hi) ? Math.abs(x.lo + x.hi) / 2 : null;
+    };
+    const filt = el('input', { type: 'search', placeholder: 'Filter…', 'aria-label': 'Filter by name', autocomplete: 'off', oninput: () => fill() });
+    const show = id => { pv = id === cur ? null : withItem(at, id); drawTotals(); }, hide = () => { if (pv) { pv = null; drawTotals(); } };
+    const facts = (o, k) => {
+      if (kind === 'a') {
+        const main = ['bullet_dmg_factor', 'tear_dmg_factor', 'explosion_dmg_factor', 'max_weight_bonus', 'speed_modifier', 'stamina_bonus'];
+        if (k && !main.includes(k)) main.unshift(k);
+        return main.map(x => o.list.find(y => y.k === x && (y.lo || y.hi))).filter(Boolean).map(x => el('span', { class: 'eff ' + (!helps(x.k, x.lo + x.hi) ? 'bad' : x.k === k ? 'good' : 'neu') },
+          statName(x.k) + ' ' + spanText(x, statMeta.get(x.k).u, /_dmg_factor$|_protection$/.test(x.k))));
+      }
+      return [kind === 'c' ? el('span', { class: 'eff neu' }, o.full.cap + (o.full.cap === 1 ? ' slot · ' : ' slots · ') + num2(o.full.eff) + '% effectiveness · ' + num2(o.full.prot) + '% protection') : null,
+        o.list.map(x => effect(x.k, x)), o.full.special ? el('span', { class: 'eff neu' }, 'Special effect, see its item page') : null];
+    };
+    const opt = i => el('button', { class: 'opt' + (i.id === cur ? ' cur' : ''), style: '--rc:' + (kind === 's' ? GRADES[as.g].c : rank(i.color).c), 'data-id': i.id,
+      onmouseenter: TOUCH ? null : () => show(i.id), onmouseleave: TOUCH ? null : hide, onfocus: () => show(i.id), onblur: hide,
+      onclick: () => {
+        edit(() => { const b = withItem(at, i.id); bd.cur.a = b.a; bd.cur.c = b.c; bd.cur.s = b.s; });
+        if (kind === 's') bdUi.pick = false; else bdUi.open = null;
+        draw();
+      } }, iconEl(i), el('div', null, el('div', { class: 'opt-n' }, i.name, i.id === cur ? el('small', null, 'in this build') : null,
+        kind === 's' && prices ? el('small', null, priceOf(i.id, as.g) ? priceText(priceOf(i.id, as.g)) : 'no sales') : null), el('div', { class: 'effs' }, facts(of.get(i.id), bdUi.sort[kind]))));
+    function fill() {
+      const w = norm(filt.value).split(/\s+/).filter(Boolean), k = bdUi.sort[kind];
+      let rows = buildItems[kind].filter(i => w.every(x => i.key.includes(x)));
+      if (k) rows = rows.map(i => [i, score(of.get(i.id), k)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).map(x => x[0]);
+      else rows = rows.slice().sort((a, b) => (kind === 's' ? 0 : rank(b.color).o - rank(a.color).o) || a.name.localeCompare(b.name));
+      list.replaceChildren(...rows.map(opt));
+      if (!rows.length) list.append(el('div', { class: 'empty' }, 'Nothing found.'));
+      list.scrollTop = 0;
+    }
+    fill();
+    panel.replaceChildren(el('div', { class: 'picker' }, el('div', { class: 'picker-h' },
+      el('b', null, kind === 'a' ? 'Choose an armor' + (lvl ? ', shown at +' + lvl : '') : kind === 'c' ? 'Choose a container or backpack' : 'Choose an artefact, shown as ' + GRADES[as.g].n + (as.l ? ' +' + as.l : '')),
+      sortSel, filt, el('button', { class: 'btn', onclick: shut }, 'Close')), list));
+    filt.focus({ preventScroll: true });
+  }
+  function drawEditor(at) {
+    const s = bd.cur.s[at], m = byId.get(s.i), it = itemCache.get(s.i), G = GRADES[s.g], size = bagSize();
+    const redo = focus => { drawUndo(); drawSlots(); drawPanel(); drawTotals(); const b = focus && panel.querySelector(focus); if (b) b.focus({ preventScroll: true }); };
+    const effHost = el('div', { class: 'effs bd-own' });
+    const bagIt = itemCache.get(bd.cur.c), eff = bagIt && at < size ? num2(statsOf(bagIt, 0).eff) : '100';
+    const drawOwn = () => effHost.replaceChildren(...artStats(it, s).map(x => effect(x.k, x)),
+      eff === '100' ? '' : el('span', { class: 'eff neu' }, 'before the container, which turns everything but infections into ' + eff + '%'));
+    const num = el('input', { type: 'number', min: G.min, max: G.max, step: '0.1', value: num2(s.q), 'aria-label': 'Quality in percent' });
+    const bar = el('input', { type: 'range', min: G.min, max: G.max, step: '0.1', value: s.q, 'aria-label': 'Quality' });
+    const setQ = v => { edit(() => { s.q = Math.min(G.max, Math.max(G.min, v)); }); drawUndo(); drawSlots(); drawOwn(); drawTotals(); };
+    bar.addEventListener('input', () => { setQ(Number(bar.value)); num.value = num2(s.q); });
+    num.addEventListener('change', () => { setQ(Number(num.value) || G.min); num.value = num2(s.q); bar.value = s.q; });
+    const extra = Math.floor(s.l / 5), next = freeSlot(size);
+    const extraRow = n => {
+      const p = s.x[n] || ['', 0];
+      const sel = el('select', { 'aria-label': 'Extra stat ' + (n + 1) }, el('option', { value: '' }, 'none or not known'), artKeys.map(k => el('option', { value: k }, statName(k))));
+      sel.value = p[0];
+      const val = el('input', { type: 'number', step: 'any', value: p[0] ? num2(p[1]) : '', placeholder: 'value', 'aria-label': 'Its value' });
+      const unit = el('span', { class: 'cnt' }, p[0] ? (statMeta.get(p[0]) || {}).u : '');
+      const put = () => { const v = Number(val.value); unit.textContent = sel.value ? statMeta.get(sel.value).u : ''; edit(() => { s.x[n] = sel.value && val.value !== '' && isFinite(v) ? [sel.value, v] : null; }); drawUndo(); drawTotals(); };
+      sel.addEventListener('change', put); val.addEventListener('input', put);
+      return el('div', { class: 'bd-x' }, el('span', { class: 'cnt' }, '+' + (n + 1) * 5), sel, val, unit);
+    };
+    drawOwn();
+    panel.replaceChildren(el('div', { class: 'picker bd-edit', style: '--rc:' + G.c },
+      el('div', { class: 'picker-h' }, el('b', null, m.name),
+        el('button', { class: 'btn', onclick: () => { bdUi.pick = true; drawPanel(); } }, 'Change'),
+        next >= 0 ? el('button', { class: 'btn', onclick: () => { edit(() => { while (bd.cur.s.length < next) bd.cur.s.push(null); bd.cur.s[next] = clone(s); }); bdUi.open = next; redo(); } }, 'Duplicate') : null,
+        el('button', { class: 'btn', onclick: () => { buildStep(m.name + ' removed.', () => { bd.cur.s[at] = null; bd.cur = cleanBuild(bd.cur); }); bdUi.open = null; draw(); } }, 'Remove'),
+        el('a', { class: 'btn', href: '#item/' + s.i + (s.g ? '/' + s.g : '') }, 'Item page'),
+        el('button', { class: 'btn', onclick: shut }, 'Close')),
+      el('div', { class: 'bd-body' }, effHost,
+        el('div', { class: 'lbl' }, 'Grade'),
+        el('div', { class: 'bd-grades' }, GRADES.map((x, g) => { const p = priceOf(s.i, g);
+          return el('button', { class: g === s.g ? 'on' : '', style: '--rc:' + x.c, 'aria-pressed': String(g === s.g), onclick: () => { edit(() => { s.g = bd.g = g; s.q = midQuality(g); }); redo('.bd-grades .on'); } },
+            x.n, prices ? el('small', null, p ? (p[2] === 'e' ? '≈ ' : '') + priceShort(p[0]) + ' ₽' : 'no sales') : null); })),
+        el('div', { class: 'lbl' }, 'Quality'),
+        el('div', { class: 'bd-quality' }, el('span', { class: 'cnt' }, G.min + '%'), bar, el('span', { class: 'cnt' }, G.max + '%'), num, el('span', { class: 'cnt' }, '%')),
+        el('div', { class: 'lbl' }, 'Upgrade level'), lvlRow(s.l, l => { edit(() => { s.l = bd.l = l; }); redo('.lvls .on'); }),
+        extra ? [el('div', { class: 'lbl' }, 'Extra stats'), Array.from({ length: extra }, (_, n) => extraRow(n)),
+          el('div', { class: 'gnote' }, 'Artefacts get an extra stat at +5, +10 and +15. They are not in the game data, so copy them from your artefact in the game, with a minus if it lowers something.')] : null,
+        next >= 0 ? el('button', { class: 'btn primary', style: 'margin-top:14px', onclick: () => { bdUi.open = next; bdUi.pick = true; pv = null; drawSlots(); drawPanel(); } }, 'Next empty slot →') : null)));
+  }
+
+  nameIn.value = bd.cur.n;
+  const srcBox = el('input', { type: 'checkbox', onchange: () => { bd.src = srcBox.checked; saveBuilds(); drawTotals(); } });
+  srcBox.checked = bd.src;
+  app.replaceChildren(
+    el('div', { class: 'ws-head bd-head' }, el('h1', null, 'Build planner'), nameIn, saveBtn,
+      el('button', { class: 'btn', onclick: () => { buildStep('Started a new build.', () => { bd.cur = cleanBuild(null); }); bdUi.open = null; nameIn.value = ''; draw(); } }, 'New'),
+      el('span', { class: 'spacer' }), el('label', { class: 'toggle' }, srcBox, 'Show where each bonus comes from')),
+    savedHost, undoHost,
+    el('div', { class: 'ws-grid' }, el('aside', { class: 'ws-stats' }, totalsHost),
+      el('section', { class: 'ws-stage' }, gearHost, slotsHost, panel,
+        el('div', { class: 'ws-note' }, 'Calculated from the game data with the rules EXBO has published: the container\'s effectiveness multiplies every artefact stat except infections, ' +
+          'infections are added up and held back by its inner protection, and frost is not held back at all. Harmful stats have a range, because the game data does not say what yours rolled. ' +
+          'Weapons, attachments and consumables are not included. Builds are saved in this browser.'))));
+  onPrices = () => { drawSlots(); drawPanel(); drawTotals(); };
+  draw();
+}
+
+/* ---------- routing ---------- */
+let hadNav = false;
+let fromLooks = false;    // the Workshop was opened from the Skins/Motifs page
+let looksScroll = 0;
+let casesScroll = 0, casesFrom = '';   // where the Cases page was, to come back to the same spot
+function route() {
+  const prev = currentRoute;
+  currentRoute = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'items';
+  const [tab, ...rest] = currentRoute.split('/');
+  const arg = rest.join('/');
+  const navTab = tab === 'item' || tab === 'cases' || tab === 'prices' ? 'items' : tab;
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === navTab));
+  qInput.placeholder = tab === 'cases' ? 'Search case or item, all seasons…  (press /)' : navTab === 'ach' ? 'Search achievements…  (press /)' : navTab === 'items' || tab === 'build' ? 'Search items…  (press /)'
+    : navTab === 'mod' ? 'Search weapons & armor…  (press /)' : navTab === 'looks' ? 'Search skin, motif, paint, weapon or armor…  (press /)'
+    : 'Search by item…  (press /)';
+  if (TOUCH) qInput.placeholder = qInput.placeholder.replace(/\s*\(press \/\)$/, '');
+  showTab();
+  if (prev === 'items' || prev === '') gridScroll = window.scrollY;
+  if (prev === 'looks') looksScroll = window.scrollY;
+  if (/^cases(\/|$)/.test(prev)) casesScroll = window.scrollY;
+  fromLooks = prev === 'looks' || (fromLooks && prev.startsWith('mod/'));
+  onPrices = onWatch = null;
+  if (tab === 'prices') { viewPrices(); window.scrollTo(0, 0); return; }
+  if (tab === 'item' && arg) { hadNav = prev !== ''; return viewItem(rest[0], rest[1]); }
+  if (tab === 'mod') {
+    if (rest[0]) return viewWorkshop(rest[0], rest[1], rest[2]);
+    viewModList(); window.scrollTo(0, 0); return;
+  }
+  if (tab === 'build') { viewBuild(); window.scrollTo(0, 0); return; }
+  if (tab === 'looks') { viewLooks(); window.scrollTo(0, /^(item|mod)\//.test(prev) ? looksScroll : 0); return; }
+  if (tab === 'cases') {
+    const back = prev.startsWith('item/') && casesFrom === currentRoute;
+    if (rest[0] && !back) qInput.value = state.q = '';     // a link to a season or case shows that, not the old search
+    viewCases(rest[0], rest[1]);
+    const box = rest[1] && app.querySelector('[data-case="' + CSS.escape(rest[0] + '/' + rest[1]) + '"]');
+    if (back) window.scrollTo(0, casesScroll);
+    else if (box) box.scrollIntoView(); else window.scrollTo(0, 0);
+    casesFrom = currentRoute;
+    return;
+  }
+  if (tab === 'barter') { viewBarter(arg); window.scrollTo(0, 0); return; }
+  if (tab === 'craft') { viewCraft(); window.scrollTo(0, 0); return; }
+  if (tab === 'ach') { viewAch(); window.scrollTo(0, 0); return; }
+  viewItems();
+  window.scrollTo(0, prev.startsWith('item/') ? gridScroll : 0);
+}
+window.addEventListener('hashchange', route);
+
+let qTimer = 0;
+qInput.addEventListener('input', () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    state.q = qInput.value;
+    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'prices') { location.hash = '#items'; return; }
+    if (currentRoute.startsWith('mod/')) { location.hash = '#mod'; return; }
+    if (refresh) { refresh(); window.scrollTo(0, 0); }
+  }, 120);
+});
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
+  if (e.key === '/' && !typing) { e.preventDefault(); qInput.focus(); qInput.select(); }
+  else if (e.key === 'Escape') {
+    if (document.activeElement === qInput && qInput.value) { qInput.value = ''; qInput.dispatchEvent(new Event('input')); }
+    else if (currentRoute.startsWith('item/')) location.hash = '#items';
+  }
+});
+
+// Narrow screens: the tabs are on a strip that slides sideways, so bring the current one into view.
+function showTab() {
+  const strip = document.getElementById('tabs'), on = strip.querySelector('a.on');
+  if (!on || strip.scrollWidth <= strip.clientWidth) return;
+  const s = strip.getBoundingClientRect(), a = on.getBoundingClientRect();
+  strip.scrollLeft += a.left + a.width / 2 - s.left - s.width / 2;
+}
+// Phones: the side menu is folded into one button with the picked entry on it. Other widths hide that button (see the styles).
+function foldSide() {
+  const side = app.querySelector('.layout > .side');
+  if (!side || side.parentElement.querySelector('.side-open') || ![...side.children].some(c => !c.classList.contains('subtabs'))) return;
+  const name = el('span');
+  const btn = el('button', { class: 'side-open', 'aria-expanded': 'false', onclick: () => set(!side.classList.contains('open')) }, name);
+  const set = open => { if (side.classList.contains('open') !== open) side.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+  const entries = () => [...side.querySelectorAll('button, a')].filter(e => !e.closest('.subtabs'));
+  const label = e => { const c = e.cloneNode(true); c.querySelectorAll('.cnt, .when').forEach(x => x.remove()); return c.textContent.trim(); };
+  const before = (e, test) => { while ((e = e.previousElementSibling)) if (test(e)) return e; return null; };
+  const show = () => {
+    const all = entries(), on = all.find(e => e.classList.contains('on'));
+    let text = on ? label(on) : 'Menu';
+    const up = on && on.classList.contains('sub') ? before(on, e => e.classList.contains('top')) : null;
+    const head = on && !up && all.filter(e => label(e) === text).length > 1 ? before(on, e => e.tagName === 'H4') : null;
+    if (up) text = label(up) + ' › ' + text; else if (head) text = head.textContent + ' › ' + text;
+    if (name.textContent !== text) name.textContent = text;
+  };
+  let same = false;
+  side.addEventListener('click', e => { const b = e.target.closest('button, a'); same = !!b && b.classList.contains('on'); }, true);
+  side.addEventListener('click', e => {
+    const b = e.target.closest('button, a');
+    if (!b || b.closest('.subtabs')) return;
+    const on = entries().find(x => x.classList.contains('on')), next = on && on.nextElementSibling;
+    set(!same && !!next && on.classList.contains('top') && next.classList.contains('sub'));       // a category with parts stays open, to pick one
+  });
+  new MutationObserver(show).observe(side, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  side.after(btn);
+  show();
+}
+new MutationObserver(foldSide).observe(app, { childList: true });
+{
+  const bar = document.querySelector('header');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--head', (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 'px');
+    showTab();
+  }).observe(bar);
+}
+// Online copy: an app on the Home Screen stays open for days, so look now and then whether a newer copy was published.
+if (ONLINE) {
+  document.querySelector('.brand small').textContent = 'EU';
+  let asked = 0;
+  const look = async () => {
+    if (document.hidden || Date.now() - asked < 6e4 || document.querySelector('.newer')) return;
+    asked = Date.now();
+    try {
+      const r = await fetch('version.txt?t=' + asked, { cache: 'no-store' });
+      const v = r.ok ? (await r.text()).trim() : '';
+      if (/^[0-9a-f]{12}$/.test(v) && v !== VERSION) document.body.append(el('div', { class: 'newer', role: 'status' },
+        el('span', null, 'Newer data is online.'), el('button', { class: 'btn primary', onclick: () => location.reload() }, 'Reload')));
+    } catch (e) {}                          // no internet: nothing to tell
+  };
+  document.addEventListener('visibilitychange', look);
+  setTimeout(look, 4000);
+}
+
+function showMeta() {
+  const meta = CORE.meta || {};
+  document.getElementById('meta').textContent =
+    `${items.length} items · data: ${meta.source || '-'} · built ${meta.built || '-'} · ` +
+    (prices ? `EU artefact prices from ${priceDate(stampOf(prices))} · ` : '') +
+    (ONLINE ? 'Unofficial fan-made database, not affiliated with EXBO.' : 'After a game update, run update.cmd in this folder to refresh the data.');
+}
+
+loadWatch();
+syncPrices();
+showMeta();
+route();
+})();
+</script>
+</body>
+</html>

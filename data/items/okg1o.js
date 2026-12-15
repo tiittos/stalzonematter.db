@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"okg1o","name":"Snow Quiver","cat":"other","color":"RANK_MASTER","state":"PERSONAL_ON_USE","icon":"icons/other/okg1o.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Backpack Motif","k":"core.tooltip.info.category"}]}]});

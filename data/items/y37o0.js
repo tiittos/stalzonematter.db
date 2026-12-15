@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"y37o0","name":"Pine","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/y37o0.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

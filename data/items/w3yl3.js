@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"w3yl3","name":"Hector Exoskeleton Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/w3yl3.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

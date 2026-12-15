@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"g4pwp","name":"New Year FAMAS","cat":"other","color":"RANK_MASTER","state":"PERSONAL_ON_USE","icon":"icons/other/g4pwp.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

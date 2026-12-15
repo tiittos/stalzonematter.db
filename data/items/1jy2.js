@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"1jy2","name":"Chair","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/1jy2.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

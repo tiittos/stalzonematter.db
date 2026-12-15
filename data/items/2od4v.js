@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"2od4v","name":"Test Prototype","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/2od4v.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]},{"type":"text","text":"Unique paint for weapons"}]});

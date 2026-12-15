@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"gnzk5","name":"Rigel Jumpsuit Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/gnzk5.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

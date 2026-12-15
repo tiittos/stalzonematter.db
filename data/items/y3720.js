@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"y3720","name":"Cleaner\u0027s AKS","cat":"other","color":"RANK_NEWBIE","state":"PERSONAL_ON_USE","icon":"icons/other/y3720.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Newbie","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]},{"type":"text","text":""}]});

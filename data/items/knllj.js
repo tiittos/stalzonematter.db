@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"knllj","name":"Frost Steel","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/knllj.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]},{"type":"text","text":"Unique paint for weapons"}]});

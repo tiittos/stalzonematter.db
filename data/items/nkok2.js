@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"nkok2","name":"OTL-03 Karbach Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/nkok2.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

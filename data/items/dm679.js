@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"dm679","name":"Inside Out Imprint","cat":"other","color":"RANK_MASTER","state":"PERSONAL_ON_USE","icon":"icons/other/dm679.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Armor motif","k":"core.tooltip.info.category"}]}]});

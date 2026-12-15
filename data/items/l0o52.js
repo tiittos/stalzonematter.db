@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"l0o52","name":"RPL-20 Part","cat":"misc","color":"RANK_MASTER","state":"PERSONAL_ON_GET","icon":"icons/misc/l0o52.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

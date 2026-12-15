@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"j0wqg","name":"AA-12 Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/j0wqg.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

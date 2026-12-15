@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"6oj90","name":"OTs-14M Surge Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/6oj90.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

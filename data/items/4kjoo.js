@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"4kjoo","name":"FN SCAR SSR Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/4kjoo.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

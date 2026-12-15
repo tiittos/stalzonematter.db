@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"w3yzz","name":"HK XM8S Part","cat":"misc","color":"RANK_MASTER","state":"PERSONAL_ON_GET","icon":"icons/misc/w3yzz.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

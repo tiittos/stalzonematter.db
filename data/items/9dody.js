@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"9dody","name":"New Year FAMAS Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/9dody.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

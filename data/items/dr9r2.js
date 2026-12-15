@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"dr9r2","name":"Sledgehammer Part #1","cat":"misc","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/misc/dr9r2.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

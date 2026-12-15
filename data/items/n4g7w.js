@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"n4g7w","name":"Liquidator","cat":"other","color":"RANK_MASTER","state":"PERSONAL_ON_USE","icon":"icons/other/n4g7w.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Armor Style","k":"core.tooltip.info.category"}]}]});

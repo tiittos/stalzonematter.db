@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"ol6lm","name":"OTL-03 Karbach Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/ol6lm.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

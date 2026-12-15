@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"rwrkz","name":"Incandescent","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/rwrkz.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

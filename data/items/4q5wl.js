@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"4q5wl","name":"Marching Nord-22 Group","cat":"other","color":"RANK_VETERAN","state":"PERSONAL_ON_USE","icon":"icons/other/4q5wl.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Veteran","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Armor Style","k":"core.tooltip.info.category"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"77d7j","name":"Sledgehammer Part #4","cat":"misc","color":"RANK_STALKER","state":"NON_DROP","icon":"icons/misc/77d7j.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Stalker","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

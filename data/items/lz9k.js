@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"lz9k","name":"Kettle","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/lz9k.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

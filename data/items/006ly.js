@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"006ly","name":"RPL-20 Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/006ly.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

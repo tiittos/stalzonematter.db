@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"l0oyo","name":"AM-17 Part #4","cat":"misc","color":"RANK_STALKER","state":"NON_DROP","icon":"icons/misc/l0oyo.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Stalker","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

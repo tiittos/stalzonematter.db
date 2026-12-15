@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"zz7pn","name":"New Year PTRD","cat":"other","color":"RANK_MASTER","state":"PERSONAL_ON_USE","icon":"icons/other/zz7pn.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

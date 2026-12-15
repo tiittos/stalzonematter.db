@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"1q0q","name":"Mattress","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/1q0q.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"z5wy","name":"Wastebasket","cat":"other","color":"DEFAULT","state":"NONE","icon":"icons/other/z5wy.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]},{"type":"list","elements":[{"type":"usage","name":"Object for hideout"}]}]});

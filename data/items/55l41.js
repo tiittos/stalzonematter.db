@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"55l41","name":"Science Token Compensation","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/55l41.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

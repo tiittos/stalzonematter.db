@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"55jyq","name":"New Year Glock 18C Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/55jyq.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

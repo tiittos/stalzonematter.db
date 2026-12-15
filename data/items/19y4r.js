@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"19y4r","name":"OTL-03 Karbach Part","cat":"misc","color":"RANK_MASTER","state":"PERSONAL_ON_GET","icon":"icons/misc/19y4r.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

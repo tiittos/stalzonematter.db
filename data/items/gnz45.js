@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"gnz45","name":"ACOG 2x40 Part #1","cat":"misc","color":"RANK_MASTER","state":"NON_DROP","icon":"icons/misc/gnz45.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Master","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

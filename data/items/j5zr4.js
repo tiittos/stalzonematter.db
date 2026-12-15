@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"j5zr4","name":"Expedition-23","cat":"other","color":"RANK_VETERAN","state":"PERSONAL_ON_USE","icon":"icons/other/j5zr4.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Veteran","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Armor Style","k":"core.tooltip.info.category"}]}]});

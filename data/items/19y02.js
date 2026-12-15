@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"19y02","name":"MG3 Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/19y02.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

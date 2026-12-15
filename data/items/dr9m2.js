@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"dr9m2","name":"Sig Sauer P320 Part #4","cat":"misc","color":"RANK_STALKER","state":"NON_DROP","icon":"icons/misc/dr9m2.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Stalker","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

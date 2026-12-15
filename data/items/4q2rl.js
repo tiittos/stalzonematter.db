@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"4q2rl","name":"Trailblazer","cat":"other","color":"RANK_LEGEND","state":"PERSONAL_ON_USE","icon":"icons/other/4q2rl.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Armor motif","k":"core.tooltip.info.category"}]},{"type":"text","text":""}]});

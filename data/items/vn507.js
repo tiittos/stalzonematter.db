@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"vn507","name":"MG-34 Part","cat":"misc","color":"RANK_VETERAN","state":"NON_DROP","icon":"icons/misc/vn507.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Veteran","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

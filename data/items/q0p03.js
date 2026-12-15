@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"q0p03","name":"Lantac Dragon Part #2","cat":"misc","color":"RANK_VETERAN","state":"NON_DROP","icon":"icons/misc/q0p03.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Veteran","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

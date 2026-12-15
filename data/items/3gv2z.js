@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"3gv2z","name":"Premium for 90 days","cat":"other","color":"RANK_LEGEND","state":"NON_DROP","icon":"icons/other/3gv2z.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Rank","value":"Legend","k":"core.tooltip.info.rank"},{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"pjoq4","name":"QBZ-191 Thunderbird Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/pjoq4.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"zz76k","name":"Black Rose","cat":"other","color":"DEFAULT","state":"PERSONAL_ON_USE","icon":"icons/other/zz76k.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Weapon motif","k":"core.tooltip.info.category"}]}]});

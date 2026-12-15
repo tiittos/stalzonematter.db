@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"l0oko","name":"SBA Tank Part #1","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/l0oko.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

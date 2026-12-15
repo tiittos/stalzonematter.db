@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"rj96z","name":"MK47 Mutant #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/rj96z.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});

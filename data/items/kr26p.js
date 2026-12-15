@@ -1,0 +1,1 @@
+SZ_ITEM({"id":"kr26p","name":"FN SCAR SSR Part #2","cat":"misc","color":"DEFAULT","state":"NONE","icon":"icons/misc/kr26p.png","blocks":[{"type":"list","elements":[{"type":"key-value","key":"Class","value":"Other","k":"core.tooltip.info.category"}]}]});
