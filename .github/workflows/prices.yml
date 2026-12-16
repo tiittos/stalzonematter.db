@@ -1,0 +1,53 @@
+# Reads the new EU auction sales about every half hour and renews prices.json on the branch "prices".
+# It needs two secrets (Settings > Secrets and variables > Actions): EXBO_CLIENT_ID and EXBO_CLIENT_SECRET.
+name: Prices
+
+on:
+  schedule:
+    - cron: '11,41 * * * *'     # not on the hour: GitHub is busiest then
+  workflow_dispatch:            # the "Run workflow" button
+  push:                         # after publish.cmd brought a new price list
+    branches: [main]
+    paths: ['data/prices.js', '.github/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: windows-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /data/core.js
+            /data/prices.js
+
+      # the sales read so far, so only the new ones are asked for; without them everything is read again
+      - uses: actions/cache/restore@v6
+        with:
+          path: sales.txt
+          key: sales-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sales-
+
+      - name: Read the new sales
+        shell: powershell
+        run: .\.github\prices.ps1 -SalesFile sales.txt
+        env:
+          EXBO_CLIENT_ID: ${{ secrets.EXBO_CLIENT_ID }}
+          EXBO_CLIENT_SECRET: ${{ secrets.EXBO_CLIENT_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - uses: actions/cache/save@v6
+        if: ${{ always() && hashFiles('sales.txt') != '' }}
+        with:
+          path: sales.txt
+          key: sales-${{ github.run_id }}-${{ github.run_attempt }}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="91fac2f59518">
+<meta name="szdb-version" content="4c3307007f5f">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -280,6 +280,9 @@ a.badge:hover { color: var(--text); }
 .grades .gp.none { color: var(--muted); font-weight: 400; }
 .gnote { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .gnote a { color: inherit; }
+.px { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.px > b { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.px small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 
 /* cases and crates */
 /* the button that stands for the folded side menu on a phone, and the notice in the online copy */
@@ -302,6 +305,7 @@ a.badge:hover { color: var(--text); }
 .pl-found:not(:empty) { margin-top: 10px; }
 .pl-row { display: flex; align-items: center; gap: 12px; padding: 7px 4px; border-top: 1px solid var(--line); }
 .pl-row:first-child { border-top: 0; }
+.pl-box p + .pl-row { margin-top: 10px; }
 .pl-row img, .pl-row .noimg { width: 44px; height: 44px; object-fit: contain; flex: none; }
 .pl-row .nm { flex: 1; min-width: 0; }
 .pl-row .nm a, .pl-row .nm b { color: var(--rc); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
@@ -518,10 +522,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=91fac2f59518" charset="utf-8"></script>
-<script src="data/mods.js?v=91fac2f59518" charset="utf-8"></script>
-<script src="data/prices.js?v=91fac2f59518" charset="utf-8"></script>
-<script src="data/cases.js?v=91fac2f59518" charset="utf-8"></script>
+<script src="data/core.js?v=4c3307007f5f" charset="utf-8"></script>
+<script src="data/mods.js?v=4c3307007f5f" charset="utf-8"></script>
+<script src="data/prices.js?v=4c3307007f5f" charset="utf-8"></script>
+<script src="data/cases.js?v=4c3307007f5f" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -638,10 +642,10 @@ const PRICE_URL = 'https://raw.githubusercontent.com/mzmrk/stalzone-market-histo
 const PRICE_PAGE = 'https://github.com/mzmrk/stalzone-market-history';
 const pricesOk = p => !!p && !!p.items && !isNaN(Date.parse(p.at));
 const stampOf = p => p ? Math.max(Date.parse(p.at), Date.parse(p.fresh) || 0) : 0;
-const filePrices = pricesOk(window.SZ_PRICES) ? window.SZ_PRICES : null;
-let prices = filePrices;
-function choosePrices(archive) {
-  const own = filePrices;
+let own = pricesOk(window.SZ_PRICES) ? window.SZ_PRICES : null;      // data/prices.js, or the live prices once those are newer
+let prices = own;
+let archive = null;
+function choosePrices() {
   if (!pricesOk(archive)) return own;
   if (!own) return archive;
   const at = Date.parse(archive.at), fresh = Date.parse(own.fresh) || 0;
@@ -677,17 +681,18 @@ function compactPrices(j) {
 function syncPrices() {
   let kept = {};
   try { kept = JSON.parse(localStorage.getItem('szdb-prices') || '{}') || {}; } catch (e) {}
-  let archive = pricesOk(kept.p) && !kept.p.fresh ? kept.p : null;      // with fresh it is an old copy of data/prices.js
-  prices = choosePrices(archive);
+  archive = pricesOk(kept.p) && !kept.p.fresh ? kept.p : null;          // with fresh it is an old copy of data/prices.js
+  prices = choosePrices();
   if (!/^(file|https?):$/.test(location.protocol) || navigator.onLine === false) return;
   const age = Date.now() - (Number(kept.checked) || 0);
   if (prices && age >= 0 && age < 12 * 3600e3) return;
+  if (prices && Date.now() - Date.parse(prices.fresh) < 864e5) return;  // the live prices already hold the newest archive
   fetch(PRICE_URL, { credentials: 'omit', referrerPolicy: 'no-referrer' })
     .then(r => r.ok ? r.json() : null)
     .then(j => {
       const p = compactPrices(j);           // null if the file is gone or unreadable: keep the prices we have
       const newer = !!p && (!archive || Date.parse(p.at) > Date.parse(archive.at));
-      if (newer) { archive = p; prices = choosePrices(archive); }
+      if (newer) { archive = p; prices = choosePrices(); }
       try { localStorage.setItem('szdb-prices', JSON.stringify({ checked: Date.now(), p: archive })); } catch (e) {}
       if (newer) { showMeta(); if (onPrices) onPrices(); }
     })
@@ -695,6 +700,27 @@ function syncPrices() {
 }
 const priceOf = (id, g) => { const l = prices && prices.items[id]; return (l && l[g]) || null; };
 const priceDate = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const priceWhen = t => priceDate(t) + ', ' + new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const ago = t => {
+  const m = Math.max(0, Math.floor((Date.now() - t) / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + ' h ago' : d + (d === 1 ? ' day ago' : ' days ago');
+};
+const agoEl = t => el('time', { datetime: new Date(t).toISOString(), title: priceWhen(t), 'data-t': t }, ago(t));
+setInterval(() => { for (const e of document.querySelectorAll('time[data-t]')) e.textContent = ago(Number(e.dataset.t)); }, 6e4);
+/* The last sale and the typical price of the last 24 hours. typical: the price over all days, to compare with (or null).
+   The 24 hours are only shown while the prices are new, because they end at the moment EXBO was asked. */
+function recentRows(last, lastAt, day, dayN, readAt, typical) {
+  if (!last) return null;
+  const rows = [el('span', null, 'Last sale'), el('b', null, rub(last), el('small', null, agoEl(lastAt)))];
+  if (Date.now() - readAt < 3 * 3600e3) {
+    const by = typical && dayN >= 3 ? Math.round((day / typical - 1) * 100) : null;
+    rows.push(el('span', null, 'Last 24 hours'), el('b', null, dayN ? rub(day) : 'no sales', dayN ? el('small', null, dayN + (dayN === 1 ? ' sale' : ' sales') +
+      (by == null ? '' : by === 0 ? ', as usual' : ', ' + Math.abs(by) + '% ' + (by > 0 ? 'above' : 'below') + ' typical')) : null));
+  }
+  return el('div', { class: 'px' }, rows);
+}
+const rub = p => (p < 100 ? String(p) : group3(Math.round(p))) + ' ₽';
+const recentOf = (id, g) => { const l = own && own.recent && own.recent[id]; return (l && l[g]) || null; };
 const priceText = p => (p[2] === 'e' ? '≈ ' : '') + group3(p[0]) + ' ₽';
 const priceShort = n => n >= 1e6 ? String(+(n / 1e6).toFixed(n < 1e7 ? 1 : 0)) + 'M' : n >= 1e3 ? String(+(n / 1e3).toFixed(n < 1e4 ? 1 : 0)) + 'k' : String(n);
 function priceNote(id, g) {
@@ -714,9 +740,15 @@ function priceNote(id, g) {
 /* Other items: prices.cmd also reads the EU sales of the items on the user's own list (Items > Prices). A page opened from
    a file can't write to the folder, so "Copy my list" puts the list on the clipboard and prices.cmd picks it up there.
    SZ_PRICES.others: { id: { p: price of one, n: sales, a / z: first and last of them, t: when it was read,
-   few: not enough recent sales, used: only upgraded or worn ones sold } }; watch / watchAt: the list it used. */
-const others = (window.SZ_PRICES && window.SZ_PRICES.others) || {};
-const othersAt = Date.parse((window.SZ_PRICES || {}).othersAt) || 0;
+   few: not enough recent sales, used: only upgraded or worn ones sold, l / lt: the last sale and its time in seconds,
+   d / dn: typical price of the last 24 hours and its sales } }; watch / watchAt: the list it used. */
+const others = {};
+let othersAt = 0;
+function addOthers(book) {
+  for (const [id, o] of Object.entries(book.others || {})) if (o && (!others[id] || String(o.t) > String(others[id].t))) others[id] = o;
+  othersAt = Math.max(othersAt, Date.parse(book.othersAt) || 0);
+}
+addOthers(window.SZ_PRICES || {});
 const MAX_WATCH = 300;                                                       // the same limit as in update.ps1
 const canPrice = i => !!i && !isArt(i) && !/_ON_GET$/.test(i.state || '');   // personal as soon as you get it: never on the auction
 const readWatch = { ids: (window.SZ_PRICES && window.SZ_PRICES.watch) || [], at: Date.parse((window.SZ_PRICES || {}).watchAt) || 0 };
@@ -753,13 +785,50 @@ async function copyText(t) {
   box.remove();
   return ok;
 }
-const otherPrice = o => (o.p < 100 ? String(o.p) : group3(Math.round(o.p))) + ' ₽';
+const otherPrice = o => rub(o.p);
 function otherNote(o) {
   if (!o) return 'No price yet.';
   if (!o.p) return 'No EU auction sales found on ' + priceDate(o.t) + '.';
   const a = priceDate(o.a), z = priceDate(o.z), days = a === z ? z : a + ' to ' + z;
   return (o.few ? 'A rough guide: only ' + (o.n === 1 ? '1 sale' : 'the last ' + o.n + ' sales') : 'Typical price of one, from ' + group3(o.n) + ' EU sales') +
     ', ' + days + '.' + (o.used ? ' Only upgraded or worn ones were sold.' : '');
+}
+const otherLast = o => o && o.l ? [' Last sale ' + rub(o.l) + ', ', agoEl(o.lt * 1000), '.'] : null;
+
+/* Live prices. A job on GitHub (.github/prices.ps1 in the online copy) reads the new EU sales from EXBO about every half hour and
+   writes the same content as data/prices.js into one small file. The app takes it over without a message; without internet, or
+   when the file here is newer, nothing changes. */
+const LIVE_URL = 'https://raw.githubusercontent.com/tiittos/stalzonematter.db/prices/prices.json';
+const LIVE_EVERY = 10 * 60e3;
+const bookTime = b => Math.max(Date.parse((b || {}).fresh) || 0, Date.parse((b || {}).othersAt) || 0);
+let live = null, liveAsked = 0, liveWait = 0;
+function useLive(b) {                        // true: there was something new in it
+  if (!pricesOk(b) || bookTime(b) <= Math.max(bookTime(live), bookTime(window.SZ_PRICES))) return false;
+  live = b;
+  if ((Date.parse(b.fresh) || 0) > (Date.parse((own || {}).fresh) || 0)) own = b;
+  addOthers(b);
+  if (ONLINE && (Date.parse(b.watchAt) || 0) > readWatch.at) { readWatch.ids = b.watch || []; readWatch.at = Date.parse(b.watchAt); loadWatch(); }
+  return true;
+}
+const isLive = () => !!live && Date.now() - bookTime(live) < 3 * 3600e3;
+function showPrices() {
+  clearTimeout(liveWait);
+  const a = document.activeElement;          // not while a number is being typed or a slider moved in the build planner
+  if (currentRoute.startsWith('build') && a && app.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName)) { liveWait = setTimeout(showPrices, 5000); return; }
+  prices = choosePrices();
+  showMeta();
+  if (onPrices) onPrices();
+}
+async function lookLive() {
+  if (document.hidden || navigator.onLine === false || Date.now() - liveAsked < LIVE_EVERY) return;
+  liveAsked = Date.now();
+  try {
+    const r = await fetch(LIVE_URL, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache' });
+    const b = r.ok ? await r.json() : null;
+    if (!useLive(b)) return;
+    try { localStorage.setItem('szdb-live', JSON.stringify(b)); } catch (e) {}
+    showPrices();
+  } catch (e) { liveAsked = Date.now() - LIVE_EVERY + 6e4; }        // no internet: try again in a minute
 }
 
 const CAT = {
@@ -995,9 +1064,21 @@ function viewItems() {
     }
     grid.replaceChildren(frag);
     if (!list.length) grid.append(el('div', { class: 'empty', style: 'grid-column:1/-1' }, 'No items match the filter.'));
+    drawNote();
+  }
+  function newPrices() {          // only the cards whose price changed, so nothing moves while you look
+    const list = filteredItems(), was = [...grid.children];
+    if (was.length !== list.length || !list.length) return drawGrid();
+    list.forEach(({ i, g }, k) => {
+      const c = isArt(i) ? artCard(i, g) : itemCard(i);
+      if (c.outerHTML !== was[k].outerHTML) was[k].replaceWith(c);
+    });
+    drawNote();
+  }
+  function drawNote() {
     note.hidden = !inArts();
     note.replaceChildren(...(prices
-      ? [prices.fresh ? 'Typical EU auction prices at +0: sales read from EXBO on ' + priceDate(prices.fresh) +
+      ? [prices.fresh ? 'Typical EU auction prices at +0: sales read from EXBO on ' + priceWhen(prices.fresh) +
           '; grades that sold less than 5 times in ' + prices.days + ' days use the '
           : 'Typical EU auction prices at +0, from the ',
         el('a', { href: PRICE_PAGE, target: '_blank', rel: 'noopener' }, 'public archive of ' + priceDate(prices.at)), '. ',
@@ -1007,7 +1088,8 @@ function viewItems() {
 
   drawSide(); drawPills(); drawGrid();
   app.replaceChildren(el('div', { class: 'layout' }, side, el('section', null, pills, note, grid)));
-  refresh = onPrices = drawGrid;
+  refresh = drawGrid;
+  onPrices = newPrices;
 }
 
 /* ---------- item detail ---------- */
@@ -1198,20 +1280,21 @@ function craftSection(id) {
 }
 
 function priceBox(id) {
-  const box = el('div'), o = others[id];
-  if (ONLINE && !o) return null;
+  const box = el('div');
   const draw = full => {
-    const on = watch.ids.includes(id);
+    const on = watch.ids.includes(id), o = others[id];
+    box.hidden = ONLINE && !o;
     box.replaceChildren(
       ...(o ? [el('div', { class: 'lbl' }, 'EU auction price'), o.p ? el('div', { class: 'own-price' }, (o.few ? '≈ ' : '') + otherPrice(o)) : '',
-        el('div', { class: 'gnote', style: 'margin-top:2px' }, otherNote(o))] : []),
+        el('div', { class: 'gnote', style: 'margin-top:2px' }, otherNote(o)),
+        (o.l && recentRows(o.l, o.lt * 1000, o.d, o.dn || 0, Date.parse(o.t), o.few ? null : o.p)) || ''] : []),
       ONLINE ? '' : el('button', { class: 'btn watch', 'aria-pressed': String(on), onclick: () => { const ok = toggleWatch(id); draw(!ok); box.querySelector('.watch').focus({ preventScroll: true }); } },
         on ? '✓ On my price list' : '＋ Get its EU price'),
       full ? el('div', { class: 'gnote' }, 'Your price list is full (' + MAX_WATCH + ' items). Remove one first. ', el('a', { href: '#prices' }, 'Open my price list'))
         : on ? el('div', { class: 'gnote' }, o ? '' : 'It gets a price the next time you copy your list and run prices.cmd. ', el('a', { href: '#prices' }, 'Open my price list')) : '');
   };
   draw();
-  return box;
+  return { box, draw: () => draw() };
 }
 
 async function viewItem(id, gradeArg) {
@@ -1232,6 +1315,7 @@ async function viewItem(id, gradeArg) {
   const art = isArt(it);
   let grade = art && GRADES[gradeArg] ? Number(gradeArg) : 0;
   const gradeBox = el('div', { class: 'grades' });
+  const gradeRecent = el('div');
   const gradeNote = el('div', { class: 'gnote' });
   const gradeBadge = el('span', { class: 'badge rank' });
   const drawGrades = () => {
@@ -1243,7 +1327,9 @@ async function viewItem(id, gradeArg) {
       return el('button', { class: g === grade ? 'on' : '', 'aria-pressed': String(g === grade), style: '--rc:' + x.c, onclick: () => pickGrade(g) }, x.n,
         prices ? el('span', { class: 'gp' + (p ? '' : ' none') }, p ? priceText(p) : 'no sales') : null);
     }));
-    gradeNote.textContent = priceNote(id, grade);
+    const p = priceOf(id, grade), r = recentOf(id, grade), readAt = Date.parse((own || {}).fresh) || 0;
+    gradeRecent.replaceChildren((r && recentRows(r[0], r[1] * 1000, r[2], r[3], readAt, p && p[2] === 'n' ? p[0] : null)) || '');
+    gradeNote.replaceChildren(priceNote(id, grade), ...(readAt && Date.now() - readAt < 2 * 864e5 ? [' Sales read ', agoEl(readAt), '.'] : []));
   };
   const pickGrade = g => {
     grade = g;
@@ -1269,6 +1355,7 @@ async function viewItem(id, gradeArg) {
     for (let i = 0; i <= max; i++) lvlBox.append(el('button', { onclick: () => { lvl = i; draw(); } }, '+' + i));
   }
   const m = byId.get(id) || it;
+  const other = canPrice(byId.get(id)) ? priceBox(id) : null;
   const back = el('button', { class: 'back', onclick: () => { if (hadNav) history.back(); else location.hash = '#items'; } }, '← Back');
   const hero = el('div', { class: 'hero' + (art ? ' art' : ''), style: '--rc:' + r.c },
     el('div', { class: 'ic' }, iconEl(m)),
@@ -1277,15 +1364,15 @@ async function viewItem(id, gradeArg) {
       art ? gradeBadge : /^RANK_/.test(it.color) ? el('span', { class: 'badge rank' }, r.n) : null,
       it.cat ? el('a', { class: 'badge', href: '#items', onclick: () => { state.cat = it.cat; gridScroll = 0; save(); } }, catLabel(it.cat)) : null,
       STATE_LABEL[it.state] ? el('span', { class: 'badge' }, STATE_LABEL[it.state]) : null),
-    art ? [el('div', { class: 'lbl' }, 'Grade and EU price'), gradeBox, gradeNote] : null,
+    art ? [el('div', { class: 'lbl' }, 'Grade and EU price'), gradeBox, gradeRecent, gradeNote] : null,
     variants.length ? [el('div', { class: 'lbl' }, 'Upgrade level'), lvlBox] : null,
     inWorkshop(id) && kindOfItem(byId.get(id)) ? el('a', { class: 'btn primary', href: '#mod/' + id }, '⚙ Customize in Workshop') : null,
     art || isBag(m) || isSuit(m) ? el('button', { class: 'btn build', onclick: () => addToBuild(id, grade, lvl) }, art ? '＋ Add to build' : '＋ Use in build') : null,
-    canPrice(byId.get(id)) ? priceBox(id) : null,
+    other && other.box,
     el('div', { class: 'idtxt' }, 'ID: ' + it.id),
     el('a', { class: 'ext', href: 'https://stalcraftdb.net/eu/' + encodeURIComponent(it.id), target: '_blank', rel: 'noopener' },
       'View on stalcraftdb.net (auction prices) ↗'));
-  if (art) { drawGrades(); onPrices = drawGrades; }
+  if (art) { drawGrades(); onPrices = drawGrades; } else if (other) onPrices = other.draw;
   draw();
   app.replaceChildren(back, el('div', { class: 'detail' }, hero,
     el('div', null, statsHost, barterSection(id), craftSection(id), casesSection(id))));
@@ -1358,10 +1445,12 @@ function viewPrices() {
         el('ol', null,
           el('li', null, el('button', { class: 'btn primary', onclick: copy }, 'Copy my list'), ' ', el('span', { role: 'status' }, msg)),
           el('li', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder. It picks up the copied list, so don’t copy anything else in between.'),
-          el('li', null, 'When it says your items are saved, refresh this page (F5).')));
+          el('li', null, 'When it says your items are saved, refresh this page (F5).'),
+          el('li', null, 'Double-click ', el('b', null, 'publish.cmd'), ', so the new list is also used for the updates every half hour.')));
     } else if (watch.ids.length) {
-      steps.replaceChildren(el('h2', null, othersAt ? 'Prices read on ' + priceDate(othersAt) : 'Your items have no prices yet'),
-        el('p', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder to read the newest sales, then refresh this page (F5).'));
+      steps.replaceChildren(el('h2', null, othersAt ? ['Prices read ', agoEl(othersAt)] : 'Your items have no prices yet'),
+        isLive() ? el('p', null, 'They update by themselves about every half hour, as long as there is internet.')
+          : el('p', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder to read the newest sales, then refresh this page (F5).'));
     } else {
       steps.replaceChildren(el('h2', null, 'EU auction prices for the items you choose'),
         el('p', null, 'Artefacts already have prices. For anything else, such as weapons, attachments, ammo or materials, add it here and prices.cmd reads its EU sales from EXBO.'));
@@ -1387,7 +1476,7 @@ function viewPrices() {
     if (!watch.ids.length) list.append(el('p', null, 'Nothing here yet. Search above, or use “Get its EU price” on an item’s page.'));
     for (const id of watch.ids) {
       const i = byId.get(id), o = others[id];
-      list.append(row(i, catLabel(i.cat) + ' · ' + otherNote(o), o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null,
+      list.append(row(i, [catLabel(i.cat) + ' · ' + otherNote(o), otherLast(o)], o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null,
         el('button', { class: 'btn', 'aria-label': 'Remove ' + i.name, onclick: () => change(id) }, 'Remove')));
     }
   }
@@ -1399,12 +1488,17 @@ function viewPrices() {
     if (b) b.focus({ preventScroll: true });
   }
   if (ONLINE) {
-    list.append(el('h2', null, 'EU auction prices'), el('p', null, watch.ids.length ? 'For the items on the price list of the PC version' + (othersAt ? ', read on ' + priceDate(othersAt) : '') + '.'
-      : 'No items yet. The list is made in the PC version: Items > Prices. Artefact prices are on the artefacts themselves.'));
-    for (const id of watch.ids) {
-      const i = byId.get(id), o = others[id];
-      list.append(row(i, catLabel(i.cat) + ' · ' + otherNote(o), o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null));
-    }
+    const drawOnline = () => {
+      list.replaceChildren(el('h2', null, 'EU auction prices'), el('p', null, watch.ids.length
+        ? ['For the items on the price list of the PC version', othersAt ? [', read ', agoEl(othersAt)] : null, '.', isLive() ? ' They update by themselves about every half hour.' : '']
+        : 'No items yet. The list is made in the PC version: Items > Prices. Artefact prices are on the artefacts themselves.'));
+      for (const id of watch.ids) {
+        const i = byId.get(id), o = others[id];
+        list.append(row(i, [catLabel(i.cat) + ' · ' + otherNote(o), otherLast(o)], o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null));
+      }
+    };
+    drawOnline();
+    onPrices = drawOnline;
     app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('prices')), el('section', null, list)));
     return;
   }
@@ -1413,7 +1507,7 @@ function viewPrices() {
   app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('prices')),
     el('section', null, steps, el('div', { class: 'pl-box' }, find, found), list)));
   draw();
-  onWatch = draw;
+  onWatch = onPrices = draw;
 }
 let onWatch = null;       // another tab changed the list
 window.addEventListener('storage', e => { if (e.key === 'szdb-watch') { loadWatch(); if (onWatch) onWatch(); } });
@@ -2926,14 +3020,19 @@ function showMeta() {
   const meta = CORE.meta || {};
   document.getElementById('meta').textContent =
     `${items.length} items · data: ${meta.source || '-'} · built ${meta.built || '-'} · ` +
-    (prices ? `EU artefact prices from ${priceDate(stampOf(prices))} · ` : '') +
+    (prices ? `EU artefact prices from ${priceWhen(stampOf(prices))} · ` : '') +
     (ONLINE ? 'Unofficial fan-made database, not affiliated with EXBO.' : 'After a game update, run update.cmd in this folder to refresh the data.');
 }
 
 loadWatch();
+try { useLive(JSON.parse(localStorage.getItem('szdb-live') || 'null')); } catch (e) {}
 syncPrices();
 showMeta();
 route();
+lookLive();
+setInterval(lookLive, 6e4);
+document.addEventListener('visibilitychange', lookLive);
+window.addEventListener('online', lookLive);
 })();
 </script>
 </body>
