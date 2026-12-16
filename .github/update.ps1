@@ -38,6 +38,9 @@ param(
     [int]$PauseMs = 400,
     [string]$SalesFile = "",      # keeps the artefact sales between runs, so the next run only asks for the new ones
     [int]$Ahead = 4,              # requests on the way at the same time: EXBO needs seconds for each answer
+    [string]$MarketFile = "",     # GitHub only: the prices of all other items that can be sold, read in turns
+    [string]$HistoryDir = "",     # GitHub only: one small file per item with its typical price of each day
+    [int]$MarketCount = 600,      # at most this many of those items in one run
     [double]$MaxMinutes = 0,      # stop asking EXBO after this long and save what was read (0 = no limit)
     [switch]$Unattended           # for the automatic updates: asks nothing, takes the key from EXBO_CLIENT_ID and EXBO_CLIENT_SECRET
 )
@@ -1458,7 +1461,21 @@ public static class SzBuilder
     // found (before), and at first the whole lot.
     static bool PriceIsPerPiece(bool before, out string why)
     {
-        int lot = 0, piece = 0;
+        int lot, piece;
+        Votes(out lot, out piece);
+        bool clear = piece > 2 * lot || lot > 2 * piece;
+        bool r = clear ? piece > lot : before;
+        why = clear ? Verdict(r, lot, piece) : null;
+        return r;
+    }
+    static string Verdict(bool perPiece, int lot, int piece)
+    {
+        return string.Format("EXBO's prices are for {0} ({1} of {2} items sold in different lot sizes agree)",
+            perPiece ? "one piece" : "the whole lot", perPiece ? piece : lot, lot + piece);
+    }
+    static void Votes(out int lot, out int piece)
+    {
+        lot = 0; piece = 0;
         foreach (var l in otherSales.Values)
         {
             var sizes = new HashSet<double>();
@@ -1467,11 +1484,6 @@ public static class SzBuilder
             double a = Spread(l, true), b = Spread(l, false);
             if (a < b) lot++; else if (b < a) piece++;
         }
-        bool clear = piece > 2 * lot || lot > 2 * piece;
-        bool r = clear ? piece > lot : before;
-        why = clear ? string.Format("EXBO's prices are for {0} ({1} of {2} items sold in different lot sizes agree)",
-            r ? "one piece" : "the whole lot", r ? piece : lot, lot + piece) : null;
-        return r;
     }
 
     // { p: typical price of one, n: sales behind it, a / z: the first and last of them, t: when it was read,
@@ -1540,6 +1552,164 @@ public static class SzBuilder
         return otherSales.Count == 0 ? null : string.Format("{0} of your {1} items have a price now", n, ids.Length) +
             (left == 0 ? "" : string.Format(". {0} could not be read this time, so they keep their last price, if they had one", left)) +
             (why == null ? "" : Environment.NewLine + why);
+    }
+
+    // ---- the market: all other items that can be sold. There are too many for one run, so GitHub reads them in turns. ----
+    // market.json: { at, perPiece, items: { id: the same summary as above, or with no: 1 when EXBO has no auction for it } }
+    static Dictionary<string, object> market = new Dictionary<string, object>();
+    static Dictionary<string, object> marketItems = new Dictionary<string, object>();
+
+    static double HoursGood(Dictionary<string, object> o)       // what sells a lot is read again first
+    {
+        return o.ContainsKey("no") ? 168 : !o.ContainsKey("p") ? 48 : o.ContainsKey("few") ? 12 : 3;
+    }
+    // The items whose price is too old, the most overdue first; those never read come before all others.
+    public static string[] MarketIds(string outDir, string path, int most)
+    {
+        otherSales.Clear();
+        refused.Clear();
+        market = null;
+        if (File.Exists(path))
+        {
+            try { market = Ser().DeserializeObject(File.ReadAllText(path, Encoding.UTF8)) as Dictionary<string, object>; }
+            catch (Exception) { Warnings.Add("The saved market prices can't be read, so all of them are read again"); }
+        }
+        if (market == null) market = new Dictionary<string, object>();
+        marketItems = new Dictionary<string, object>();
+        var saved = Sub(market, "items");
+        var due = new List<KeyValuePair<double, string>>();
+        foreach (var kv in ItemRows(outDir))
+        {
+            if (kv.Value[1].StartsWith("artefact/") || kv.Value[2].EndsWith("_ON_GET")) continue;
+            var o = Sub(saved, kv.Key);
+            DateTime read;
+            double late = 1e6 - due.Count * 1e-3;
+            if (o != null && TryTime(Get(o, "t"), out read)) { marketItems[kv.Key] = o; late = (DateTime.UtcNow - read).TotalHours / HoursGood(o); }
+            if (late >= 0.95) due.Add(new KeyValuePair<double, string>(late, kv.Key));
+        }
+        due.Sort((x, y) => y.Key.CompareTo(x.Key));
+        if (due.Count > most) due.RemoveRange(most, due.Count - most);
+        return due.ConvertAll(x => x.Value).ToArray();
+    }
+    public static int MarketSize() { return marketItems.Count; }
+
+    // Saves what was read (also when the run broke off). Whether prices are per lot or per piece is decided once, by many items.
+    public static string SaveMarket(string path, string historyDir, int days)
+    {
+        object was;
+        int lot, piece;
+        Votes(out lot, out piece);
+        bool clear = lot + piece >= 5 && (piece > 2 * lot || lot > 2 * piece);
+        bool known = market.TryGetValue("perPiece", out was) && was is bool;
+        bool perPiece = known ? (bool)was : clear && piece > lot;
+        string why = null;
+        if (clear && !known) { market["perPiece"] = perPiece; known = true; why = Verdict(perPiece, lot, piece); }
+        else if (clear && perPiece != piece > lot) Warnings.Add("The lot sizes say something else than before: " + Verdict(piece > lot, lot, piece) + ". The prices were not changed for it");
+        string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        var since = DateTime.UtcNow.AddDays(-days);
+        int n = 0;
+        foreach (var kv in otherSales)
+        {
+            var s = Summary(kv.Value, perPiece, since, now);
+            marketItems[kv.Key] = s;
+            if (s.ContainsKey("p")) n++;
+            if (!known || s.ContainsKey("used")) continue;
+            var sales = new Dictionary<int, List<KeyValuePair<DateTime, double>>>();
+            sales[0] = kv.Value.FindAll(x => !x.Used).ConvertAll(x => new KeyValuePair<DateTime, double>(x.When, perPiece ? x.Price : x.Price / x.Amount));
+            AddHistory(historyDir, kv.Key, sales, false);
+        }
+        foreach (var id in refused) { var s = new Dictionary<string, object>(); s["t"] = now; s["n"] = 0; s["no"] = 1; marketItems[id] = s; }
+        market["at"] = now;
+        market["items"] = marketItems;
+        File.WriteAllText(path + ".new", Ser().Serialize(market), Utf8);
+        File.Copy(path + ".new", path, true);
+        File.Delete(path + ".new");
+        int priced = 0;
+        foreach (var o in marketItems.Values) if (((Dictionary<string, object>)o).ContainsKey("p")) priced++;
+        return string.Format("{0} of them were sold, {1} are not on the auction. Market: {2} items known, {3} with a price", n, refused.Count, marketItems.Count, priced) +
+            (why == null ? "" : Environment.NewLine + why);
+    }
+
+    // ---- price history: history/<id>.json = { grade: [[day, typical price, sales], ...] }, oldest first ----
+    // The day is counted from 1970, in UTC. Other items only have "0". back: 1 = the older sales were read too.
+    const int HistoryDays = 365;
+    static void AddHistory(string dir, string id, Dictionary<int, List<KeyValuePair<DateTime, double>>> sales, bool back)
+    {
+        if (string.IsNullOrEmpty(dir)) return;
+        string path = Path.Combine(dir, id + ".json");
+        Dictionary<string, object> book = null;
+        if (File.Exists(path)) { try { book = Ser().DeserializeObject(File.ReadAllText(path, Encoding.UTF8)) as Dictionary<string, object>; } catch (Exception) { } }
+        if (book == null) book = new Dictionary<string, object>();
+        int first = (int)(Unix(DateTime.UtcNow) / 86400) - HistoryDays;
+        bool changed = false;
+        foreach (var g in sales)
+        {
+            var days = new SortedDictionary<int, object[]>();
+            object old;
+            if (book.TryGetValue(Num(g.Key), out old) && old is IList)
+                foreach (var o in (IList)old) { var l = o as IList; if (l != null && l.Count == 3) days[(int)ToD(l[0])] = new object[] { (int)ToD(l[0]), l[1], (int)ToD(l[2]) }; }
+            var add = new Dictionary<int, List<double>>();
+            foreach (var s in g.Value)
+            {
+                int day = (int)(Unix(s.Key) / 86400);
+                List<double> l;
+                if (day < first) continue;
+                if (!add.TryGetValue(day, out l)) add[day] = l = new List<double>();
+                l.Add(s.Value);
+            }
+            bool mine = false;
+            foreach (var a in add)
+            {
+                object[] was;
+                double p = Tidy(MedianOf(a.Value));
+                // EXBO shows only the newest sales, so a later look can see fewer of an old day: the fuller one stays
+                if (days.TryGetValue(a.Key, out was) && (a.Value.Count < (int)was[2] || (a.Value.Count == (int)was[2] && ToD(was[1]) == p))) continue;
+                days[a.Key] = new object[] { a.Key, p, a.Value.Count };
+                mine = true;
+            }
+            if (!mine) continue;
+            var line = new List<object>();
+            foreach (var x in days) if (x.Key >= first) line.Add(x.Value);
+            book[Num(g.Key)] = line;
+            changed = true;
+        }
+        if (back && !book.ContainsKey("back")) { book["back"] = 1; changed = true; }
+        if (!changed) return;
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(path, Ser().Serialize(book), Utf8);
+    }
+    static Dictionary<int, List<KeyValuePair<DateTime, double>>> ByGrade(List<ArtSale> list)
+    {
+        var r = new Dictionary<int, List<KeyValuePair<DateTime, double>>>();
+        foreach (var s in list)
+        {
+            List<KeyValuePair<DateTime, double>> l;
+            if (!r.TryGetValue(s.Grade, out l)) r[s.Grade] = l = new List<KeyValuePair<DateTime, double>>();
+            l.Add(new KeyValuePair<DateTime, double>(s.When, s.Price));
+        }
+        return r;
+    }
+    public static void SaveArtefactHistory(string dir)
+    {
+        foreach (var kv in known) if (kv.Value.Read > DateTime.UtcNow.AddHours(-1)) AddHistory(dir, kv.Key, ByGrade(kv.Value.List), false);
+    }
+    // Once per artefact the older sales are read as well, so its history doesn't start empty. Their pages are collected with
+    // AddSales under another name, which knows no earlier sales.
+    public static string[] BackIds(string dir)
+    {
+        var ids = new List<string>();
+        foreach (var id in known.Keys)
+        {
+            string path = Path.Combine(dir, id + ".json");
+            if (!File.Exists(path) || File.ReadAllText(path, Encoding.UTF8).IndexOf("\"back\":1") < 0) ids.Add(id);
+        }
+        return ids.ToArray();
+    }
+    public static void SaveBack(string dir, string id)
+    {
+        ArtSales a;
+        if (reading.TryGetValue("back " + id, out a)) reading.Remove("back " + id);
+        AddHistory(dir, id, ByGrade(a == null ? new List<ArtSale>() : a.List), true);
     }
 }
 '@
@@ -1688,6 +1858,56 @@ function Update-OtherPrices([pscredential]$cred) {
     return $n
 }
 
+# All other items that can be sold, as many as fit in this run. What was read is saved, also when it breaks off.
+function Update-Market([pscredential]$cred) {
+    $days = 14; $n = 0; $refused = 0; $from = Get-Date
+    $ids = @([SzBuilder]::MarketIds($OutDir, $MarketFile, $MarketCount))
+    $broke = $null
+    try {
+        foreach ($id in $ids) {
+            if (-not (Test-Time 0.8)) { break }
+            Send-Ahead $ids $n $cred
+            try { [SzBuilder]::AddOther($id, (Get-ApiText (Get-FirstPage $id) $cred)) }
+            catch [ArgumentException] {
+                if (++$refused -eq 25 -and $n -eq 24) { throw "the first 25 items were all refused ($($_.Exception.Message))" }
+                [SzBuilder]::Refuse($id)
+            }
+            $n++
+            Start-Sleep -Milliseconds $PauseMs
+        }
+    } catch { $broke = $_.Exception } finally { Stop-Ahead }
+    if ($refused -ge $n) { if ($broke) { throw $broke }; if ($n -ge 25) { return } }        # nothing worth saving
+    if ($n) { Write-Host "$n other items read in $([Math]::Round(((Get-Date) - $from).TotalMinutes, 1)) minutes. $([SzBuilder]::SaveMarket($MarketFile, $HistoryDir, $days))" }
+    foreach ($w in [SzBuilder]::Warnings) { Write-Warning $w }
+    [SzBuilder]::Warnings.Clear()
+    if ($broke) { throw $broke }
+}
+
+# The artefacts' older sales, once, for their price history: in the time that is left of a run.
+function Update-Back([pscredential]$cred) {
+    $size = 200; $n = 0; $asked = 0
+    $since = [DateTime]::UtcNow.AddDays(-60)
+    $ids = @([SzBuilder]::BackIds($HistoryDir))
+    foreach ($id in $ids) {
+        $whole = $false
+        try {
+            for ($page = 0; $page -lt 60; $page++) {
+                if (-not (Test-Time)) { break }
+                $text = Get-ApiText "eu/auction/$id/history?limit=$size&offset=$($page * $size)&additional=true" $cred
+                $asked++
+                $more = [SzBuilder]::AddSales("back $id", $text, $size, $since)
+                Start-Sleep -Milliseconds $PauseMs
+                if (-not $more) { $whole = $true; break }
+            }
+            if ($page -ge 60) { $whole = $true }
+        } catch [ArgumentException] { $whole = $page -gt 0 }      # EXBO goes back no further
+        if (-not $whole) { break }
+        [SzBuilder]::SaveBack($HistoryDir, $id)
+        $n++
+    }
+    if ($ids.Count) { Write-Host "Older sales for the price history: $n of $($ids.Count) artefacts, $asked requests" }
+}
+
 # The list copied in the app is recognised by its first line; any other clipboard text is ignored.
 function Import-PriceList {
     $text = $ListText
@@ -1761,6 +1981,9 @@ function Update-Prices([bool]$ask) {
         }
         Update-ApiPrices $cred
         if ($typed) { & $saveKey }
+        if ($HistoryDir) { [SzBuilder]::SaveArtefactHistory($HistoryDir) }
+        if ($MarketFile) { Update-Market $cred }
+        if ($HistoryDir) { Update-Back $cred }
     } catch [UnauthorizedAccessException] {
         if ($Unattended) { throw }
         Write-Warning "$($_.Exception.Message) The saved prices are kept."
