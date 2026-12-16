@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="e1de87edcb62">
+<meta name="szdb-version" content="91fac2f59518">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -518,10 +518,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=e1de87edcb62" charset="utf-8"></script>
-<script src="data/mods.js?v=e1de87edcb62" charset="utf-8"></script>
-<script src="data/prices.js?v=e1de87edcb62" charset="utf-8"></script>
-<script src="data/cases.js?v=e1de87edcb62" charset="utf-8"></script>
+<script src="data/core.js?v=91fac2f59518" charset="utf-8"></script>
+<script src="data/mods.js?v=91fac2f59518" charset="utf-8"></script>
+<script src="data/prices.js?v=91fac2f59518" charset="utf-8"></script>
+<script src="data/cases.js?v=91fac2f59518" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -876,7 +876,7 @@ let gridScroll = 0;
 /* ---------- shared components ---------- */
 function iconEl(m, cls) {
   if (m && m.icon) {
-    const img = el('img', { src: m.icon, alt: '', loading: 'lazy', decoding: 'async', class: cls });
+    const img = el('img', { loading: 'lazy', decoding: 'async', src: m.icon, alt: '', class: cls });      // loading before src: Safari fetches at once otherwise
     img.onerror = () => img.replaceWith(el('span', { class: 'noimg ' + (cls || '') }, '?'));
     return img;
   }
