@@ -15,6 +15,7 @@ param(
     [string]$ApiBase = "",          # the rest is only for tests
     [string]$PricesFile = "",
     [int]$PauseMs = 400,
+    [double]$MaxMinutes = 20,       # GitHub ends the run after 28: before that, what was read has to be saved
     [DateTime]$Now = [DateTime]::UtcNow
 )
 $ErrorActionPreference = 'Stop'
@@ -86,7 +87,7 @@ $before = Get-Newest $book
 $more = @{}; if ($ApiBase) { $more.ApiBase = $ApiBase }; if ($PricesFile) { $more.PricesFile = $PricesFile }
 $failed = $null
 try {
-    & (Join-Path $PSScriptRoot 'update.ps1') -PricesOnly -Unattended -OutDir $Work -ListFile $list -SalesFile $SalesFile -PauseMs $PauseMs @more
+    & (Join-Path $PSScriptRoot 'update.ps1') -PricesOnly -Unattended -OutDir $Work -ListFile $list -SalesFile $SalesFile -PauseMs $PauseMs -MaxMinutes $MaxMinutes @more
 } catch { $failed = $_.Exception }
 
 # ---- online with it, also when only a part could be read

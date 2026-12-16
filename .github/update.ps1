@@ -37,11 +37,17 @@ param(
     [string]$ApiBase = 'https://eapi.stalzone.com',
     [int]$PauseMs = 400,
     [string]$SalesFile = "",      # keeps the artefact sales between runs, so the next run only asks for the new ones
+    [double]$MaxMinutes = 0,      # stop asking EXBO after this long and save what was read (0 = no limit)
     [switch]$Unattended           # for the automatic updates: asks nothing, takes the key from EXBO_CLIENT_ID and EXBO_CLIENT_SECRET
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$started = Get-Date
+$slowed = 0                       # how often EXBO answered "too many requests"
+$limits = ''                      # what EXBO says about its limits, if it does
+function Test-Time([double]$part = 1) { return $MaxMinutes -le 0 -or ((Get-Date) - $started).TotalMinutes -lt $MaxMinutes * $part }
 
 $repo = 'EXBO-Studio/stalcraft-database'
 $priceUrl = 'https://raw.githubusercontent.com/mzmrk/stalzone-market-history/main/data/pricing-index.json'
@@ -1618,13 +1624,18 @@ function Get-ApiText([string]$path, [pscredential]$cred) {
                 $code = [int]$rs.StatusCode
                 $null = [int]::TryParse([string]$rs.Headers['Retry-After'], [ref]$wait)
             }
-        } finally { if ($rs) { $rs.Close() } }
+        } finally {
+            if ($rs) {
+                if (-not $script:limits -or $code -eq 429) { $script:limits = (@($rs.Headers.AllKeys | Where-Object { $_ -match 'rate|retry' } | ForEach-Object { "$_ $($rs.Headers[$_])" })) -join ', ' }
+                $rs.Close()
+            }
+        }
         if ($code -eq 401 -or $code -eq 403) { throw [UnauthorizedAccessException]"EXBO did not accept this Client ID and key (answer $code)." }
         if ($code -eq 400 -or $code -eq 404) { throw [ArgumentException]"the EXBO API answered $code" }   # this item only
         if ($try -ge 4 -or ($code -ge 300 -and $code -lt 500 -and $code -ne 429)) {
             throw $(if ($code) { "the EXBO API answered $code" } else { "the EXBO API can't be reached" })
         }
-        if ($code -eq 429) { $script:PauseMs = [Math]::Min(3000, [Math]::Max(400, $PauseMs * 2)) }   # and slower from here on
+        if ($code -eq 429) { $script:slowed++; $script:PauseMs = [Math]::Min(3000, [Math]::Max(400, $PauseMs * 2)) }   # and slower from here on
         if ($wait -le 0) { $wait = $(if ($code -eq 429) { 20 * $try } else { 3 * $try }) }   # too many requests, or a hiccup
         Start-Sleep -Seconds ([Math]::Min($wait, 90))
     }
@@ -1638,6 +1649,7 @@ function Update-OtherPrices([pscredential]$cred) {
     [SzBuilder]::Warnings.Clear()
     try {
         foreach ($id in $ids) {
+            if (-not (Test-Time 0.5)) { break }                 # leaves time for the artefacts
             try {
                 [SzBuilder]::AddOther($id, (Get-ApiText "eu/auction/$id/history?limit=200&offset=0&additional=true" $cred))
             } catch [ArgumentException] { $refused++; [SzBuilder]::Refuse($id) }        # EXBO does not know this one on the auction
@@ -1673,6 +1685,7 @@ function Update-ApiPrices([pscredential]$cred) {
     $n = 0; $skipped = 0; $asked = 0
     try {
         foreach ($id in $ids) {
+            if ($n -and -not (Test-Time)) { break }
             try {
                 for ($page = 0; $page -lt $maxPages; $page++) {
                     $text = Get-ApiText "eu/auction/$id/history?limit=$size&offset=$($page * $size)&additional=true" $cred
@@ -1689,7 +1702,9 @@ function Update-ApiPrices([pscredential]$cred) {
             $n++
             if (-not $Unattended) { Write-Host -NoNewline ("`rReading the newest EU sales from EXBO: {0} of {1} artefacts " -f $n, $ids.Count) }
         }
-        Write-Host $(if ($Unattended) { "$n artefacts read with $asked requests" } else { '' })
+        Write-Host $(if ($Unattended) { "$n of $($ids.Count) artefacts read with $asked requests in $([Math]::Round(((Get-Date) - $started).TotalMinutes, 1)) minutes" } else { '' })
+        if ($n -lt $ids.Count) { Write-Host "The time is up: the other $($ids.Count - $n) artefacts come first in the next run." }
+        if ($Unattended -and ($slowed -or $limits)) { Write-Host "EXBO asked to slow down $slowed times. Limits: $limits" }
         if ($skipped) { Write-Warning "EXBO had no answer for $skipped artefact(s): archive price kept." }
     } catch {
         if ($n) { Write-Host '' }
