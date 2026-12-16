@@ -1,5 +1,5 @@
 <#
-  Stalzone Matter DB - the automatic EU prices. GitHub runs this about every half hour (workflows/prices.yml).
+  Stalzone Matter DB - the automatic EU prices. GitHub runs this once or twice an hour (workflows/prices.yml).
 
   It reads the new auction sales from EXBO's official API with update.ps1, and puts the result in prices.json on the
   branch "prices", where the app looks for it. That branch always holds a single version, so the project doesn't grow.
@@ -22,10 +22,10 @@ $ErrorActionPreference = 'Stop'
 $utf8 = New-Object Text.UTF8Encoding $false
 $env:GIT_TERMINAL_PROMPT = '0'
 
-# GitHub sends an e-mail for every failed run. On the half-hourly schedule that would be 48 a day, so there only the first
-# run after 09:00 UTC counts as failed; the others just say what went wrong.
+# GitHub sends an e-mail for every failed run. On the schedule that would be dozens a day, so there only the runs between
+# 09:00 and 10:00 UTC count as failed; the others just say what went wrong.
 function Stop-Run([string]$text) {
-    $loud = $env:GITHUB_EVENT_NAME -ne 'schedule' -or ($Now.Hour -eq 9 -and $Now.Minute -lt 40)
+    $loud = $env:GITHUB_EVENT_NAME -ne 'schedule' -or $Now.Hour -eq 9
     Write-Host "::$(if ($loud) { 'error' } else { 'warning' })::$text"
     exit $(if ($loud) { 1 } else { 0 })
 }

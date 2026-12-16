@@ -1,10 +1,10 @@
-# Reads the new EU auction sales about every half hour and renews prices.json on the branch "prices".
-# It needs two secrets (Settings > Secrets and variables > Actions): EXBO_CLIENT_ID and EXBO_CLIENT_SECRET.
-name: Prices
+# Reads EXBO's news (branch "news") and the new EU auction sales (prices.json on the branch "prices").
+# The prices need two secrets (Settings > Secrets and variables > Actions): EXBO_CLIENT_ID and EXBO_CLIENT_SECRET.
+name: Prices and news
 
 on:
   schedule:
-    - cron: '11,41 * * * *'     # not on the hour: GitHub is busiest then
+    - cron: '6,21,36,51 * * * *'     # GitHub starts only some of these, so there are more than needed
   workflow_dispatch:            # the "Run workflow" button
   push:                         # after publish.cmd brought a new price list
     branches: [main]
@@ -38,7 +38,14 @@ jobs:
           key: sales-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: sales-
 
+      - name: Read the news
+        shell: powershell
+        run: .\.github\news.ps1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - name: Read the new sales
+        if: ${{ !cancelled() }}       # also when the news didn't work
         shell: powershell
         run: .\.github\prices.ps1 -SalesFile sales.txt
         env:

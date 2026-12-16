@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="e2cfb2cd1cf1">
+<meta name="szdb-version" content="a16d1069915e">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -320,6 +320,38 @@ a.badge:hover { color: var(--text); }
 .subtabs a { flex: 1; padding: 6px 8px; border-radius: 6px; text-align: center; text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap; color: var(--muted); }
 .subtabs a:hover { color: var(--text); }
 .subtabs a.on { background: var(--accent); color: #111; }
+.news { max-width: 1240px; margin: 0 auto; }
+.news [hidden] { display: none; }
+.news-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 14px; padding: 11px 14px; background: var(--panel);
+  border: 1px solid var(--rc); border-left-width: 5px; border-radius: 8px; text-decoration: none; }
+.news-now b { color: var(--rc); font-size: 15px; }
+.news-now span { color: var(--muted); }
+.news-now:hover span { color: var(--text); }
+.news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.news-card { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; text-decoration: none; }
+.news-card:hover { border-color: var(--rc); }
+.news-card .pic { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--panel2); color: var(--line); font-weight: 800; letter-spacing: .08em; }
+.news-card .in { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 11px 14px 12px; }
+.news-card .kind { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 700; color: var(--rc); }
+.news-card time { color: var(--muted); font-weight: 400; white-space: nowrap; }
+.news-card b { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.news-card p { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.news-card small { margin-top: auto; padding-top: 2px; color: var(--muted); font-size: 12px; }
+.news-card:hover small { color: var(--rc); }
+.news-more { display: flex; margin: 16px auto 0; }
+.news-end { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+@media (min-width: 701px) {
+  .news-card.first { grid-column: 1 / -1; }
+  .news-card.first b { font-size: 21px; }
+  .news-card.first p { font-size: 14px; -webkit-line-clamp: 8; }
+}
+@media (min-width: 1000px) {        /* the newest one: picture and text next to each other */
+  .news-card.first { flex-direction: row; }
+  .news-card.first .pic { flex: none; width: 54%; }
+  .news-card.first .in { gap: 10px; padding: 20px 24px; }
+  .news-card.first b { font-size: 25px; }
+  .news-card.first p { font-size: 15px; }
+}
 .side .when { font-size: 11px; color: var(--muted); font-weight: 400; display: block; }
 .case-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 8px 0 22px; }
 .case-tile { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--rc);
@@ -507,8 +539,9 @@ a.badge:hover { color: var(--text); }
 </head>
 <body>
 <header>
-  <a class="brand" href="#items">STALZONE <span>MATTER</span> DB<small>offline · EU</small></a>
+  <a class="brand" href="#news">STALZONE <span>MATTER</span> DB<small>offline · EU</small></a>
   <nav id="tabs">
+    <a href="#news" data-tab="news">News</a>
     <a href="#items" data-tab="items">Items</a>
     <a href="#mod" data-tab="mod">Workshop</a>
     <a href="#build" data-tab="build">Builds</a>
@@ -522,10 +555,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=e2cfb2cd1cf1" charset="utf-8"></script>
-<script src="data/mods.js?v=e2cfb2cd1cf1" charset="utf-8"></script>
-<script src="data/prices.js?v=e2cfb2cd1cf1" charset="utf-8"></script>
-<script src="data/cases.js?v=e2cfb2cd1cf1" charset="utf-8"></script>
+<script src="data/core.js?v=a16d1069915e" charset="utf-8"></script>
+<script src="data/mods.js?v=a16d1069915e" charset="utf-8"></script>
+<script src="data/prices.js?v=a16d1069915e" charset="utf-8"></script>
+<script src="data/cases.js?v=a16d1069915e" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -727,8 +760,9 @@ function priceNote(id, g) {
   if (!prices) return 'No prices saved yet. They load by themselves when there is internet.';
   const p = priceOf(id, g), n = p ? p[1] : 0;
   if (p && (p[2] === 'n' || p[2] === 's')) {
+    const r = recentOf(id, g), a = r && r[4] ? priceDate(r[4] * 1000) : '', z = a && priceDate(r[1] * 1000);
     return (p[2] === 'n' ? 'Typical EU auction price at +0, from ' + group3(n) + ' sales' : 'Only ' + n + (n === 1 ? ' EU sale' : ' EU sales') + ' at +0') +
-      ' in the ' + prices.days + ' days before ' + priceDate(prices.fresh) + (p[2] === 's' ? ', so this is a rough guide.' : '.');
+      (!a ? ' in the ' + prices.days + ' days before ' + priceDate(prices.fresh) : a === z ? ' on ' + a : ', ' + a + ' to ' + z) + (p[2] === 's' ? ', so this is a rough guide.' : '.');
   }
   const what = !p ? 'No EU sales of this grade in the last year.'
     : p[2] === 'e' ? 'No EU sales of this grade in the last year: estimated from the ' + GRADES[g - 1].n + ' price.'
@@ -795,13 +829,13 @@ function otherNote(o) {
 }
 const otherLast = o => o && o.l ? [' Last sale ' + rub(o.l) + ', ', agoEl(o.lt * 1000), '.'] : null;
 
-/* Live prices. A job on GitHub (.github/prices.ps1 in the online copy) reads the new EU sales from EXBO about every half hour and
+/* Live prices. A job on GitHub (.github/prices.ps1 in the online copy) reads the new EU sales from EXBO once or twice an hour and
    writes the same content as data/prices.js into one small file. The app takes it over without a message; without internet, or
    when the file here is newer, nothing changes. */
 const LIVE_URL = 'https://raw.githubusercontent.com/tiittos/stalzonematter.db/prices/prices.json';
 const LIVE_EVERY = 10 * 60e3;
 const bookTime = b => Math.max(Date.parse((b || {}).fresh) || 0, Date.parse((b || {}).othersAt) || 0);
-let live = null, liveAsked = 0, liveWait = 0;
+let live = null, liveWait = 0;
 function useLive(b) {                        // true: there was something new in it
   if (!pricesOk(b) || bookTime(b) <= Math.max(bookTime(live), bookTime(window.SZ_PRICES))) return false;
   live = b;
@@ -819,16 +853,41 @@ function showPrices() {
   showMeta();
   if (onPrices) onPrices();
 }
-async function lookLive() {
-  if (document.hidden || navigator.onLine === false || Date.now() - liveAsked < LIVE_EVERY) return;
-  liveAsked = Date.now();
-  try {
-    const r = await fetch(LIVE_URL, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache' });
-    const b = r.ok ? await r.json() : null;
-    if (!useLive(b)) return;
-    try { localStorage.setItem('szdb-live', JSON.stringify(b)); } catch (e) {}
-    showPrices();
-  } catch (e) { liveAsked = Date.now() - LIVE_EVERY + 6e4; }        // no internet: try again in a minute
+// use(content) says whether it was new; then it is also kept for the next time without internet. after(wasNew) runs each time.
+function liveFile(url, key, use, after) {
+  let asked = 0;
+  const look = async () => {
+    if (document.hidden || navigator.onLine === false || Date.now() - asked < LIVE_EVERY) return;
+    asked = Date.now();
+    let fresh = false;
+    try {
+      const r = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache' });
+      const b = r.ok ? await r.json() : null;
+      fresh = use(b);
+      if (fresh) try { localStorage.setItem(key, JSON.stringify(b)); } catch (e) {}
+    } catch (e) { asked = Date.now() - LIVE_EVERY + 6e4; }        // no internet: try again in a minute
+    after(fresh);
+  };
+  try { use(JSON.parse(localStorage.getItem(key) || 'null')); } catch (e) {}
+  return () => {
+    look();
+    setInterval(look, 6e4);
+    document.addEventListener('visibilitychange', look);
+    window.addEventListener('online', look);
+  };
+}
+
+/* News: the same job (.github/news.ps1) puts EXBO's posts on Steam and their YouTube videos into one small file, with small
+   pictures next to it. { at, posts: [{ id, t: seconds, k: kind, h: title, x: first lines, u: link, p: picture,
+   m: 'plan' / 'up' for server maintenance, from / to: its time in seconds }] }, newest first. */
+const NEWS_URL = 'https://raw.githubusercontent.com/tiittos/stalzonematter.db/news/news.json';
+let news = null, newsTried = false, onNews = null;
+function useNews(b) {
+  if (!b || !Array.isArray(b.posts) || !(Date.parse(b.at) > (news ? Date.parse(news.at) : 0))) return false;
+  const posts = b.posts.filter(p => p && typeof p.h === 'string' && p.t > 0 && /^https:\/\//.test(p.u));
+  if (!posts.length) return false;
+  news = { at: b.at, posts };
+  return true;
 }
 
 const CAT = {
@@ -1423,6 +1482,76 @@ function itemTabs(on) {
   return el('div', { class: 'subtabs' }, tab('items', 'Items'), allCases.length ? tab('cases', 'Cases') : null, tab('prices', 'Prices'));
 }
 
+/* ---------- news: the front page ---------- */
+const NEWS_KINDS = { news: ['Events & news', '#6fbf73'], patch: ['Patch notes', '#d4b14a'], maint: ['Maintenance', '#e08a4d'], video: ['Videos', '#e0625d'] };
+const NEWS_STEP = 18;
+let newsKind = '';
+// The newest word about server maintenance, as [colour, what, details, post], in the time of this device; null when it's long over.
+function serverNote() {
+  const p = news && news.posts.find(x => x.m);
+  if (!p) return null;
+  const H = 3600e3, now = Date.now(), age = now - p.t * 1000;
+  const clock = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (p.m === 'up') return age < 3 * H ? ['#6fbf73', 'The servers are back online', agoEl(p.t * 1000), p] : null;
+  if (!(p.to > p.from)) return age < 24 * H ? ['#e08a4d', 'Server maintenance announced', 'The time is in the post.', p] : null;
+  const from = p.from * 1000, to = p.to * 1000;
+  if (now >= to + 3 * H) return null;
+  if (now >= to) return ['#e08a4d', 'Server maintenance was planned until ' + clock(to), 'EXBO has not posted yet that the servers are back.', p];
+  if (now >= from) return ['#e0625d', 'Server maintenance now', 'Until about ' + clock(to) + ', your time.', p];
+  const days = Math.round((new Date(from).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  return ['#e08a4d', 'Server maintenance ' + (days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'on ' + priceDate(from)), clock(from) + ' to ' + clock(to) + ', your time.', p];
+}
+function newsCard(p, first) {
+  const kind = NEWS_KINDS[p.k] || NEWS_KINDS.news, t = p.t * 1000;
+  const none = () => el('div', { class: 'pic' }, 'STALZONE');
+  const pic = /^pics\/[\w.-]+$/.test(p.p || '')
+    ? el('img', { class: 'pic', alt: '', loading: first ? null : 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: e => e.target.replaceWith(none()), src: NEWS_URL.replace('news.json', p.p) }) : none();
+  return el('a', { class: 'news-card' + (first ? ' first' : ''), style: '--rc:' + kind[1], href: p.u, target: '_blank', rel: 'noopener noreferrer', 'data-id': p.id }, pic,
+    el('div', { class: 'in' },
+      el('div', { class: 'kind' }, kind[0], Date.now() - t < 7 * 864e5 ? agoEl(t) : el('time', { datetime: new Date(t).toISOString() }, priceDate(t))),
+      el('b', null, p.h), p.x ? el('p', null, p.x) : null, el('small', null, p.k === 'video' ? 'Watch on YouTube ↗' : 'Read on Steam ↗')));
+}
+function viewNews() {
+  refresh = null;
+  let shown = NEWS_STEP, drawn = '';
+  const note = el('div'), bar = el('div', { class: 'toolbar' }), grid = el('div', { class: 'news-grid' });
+  const more = el('button', { class: 'btn news-more', onclick: () => { shown += NEWS_STEP; draw(); } }, 'Show older news');
+  const drawNote = () => {
+    const n = serverNote();
+    note.replaceChildren(n ? el('a', { class: 'news-now', style: '--rc:' + n[0], href: n[3].u, target: '_blank', rel: 'noopener noreferrer' }, el('b', null, n[1]), el('span', null, n[2])) : '');
+  };
+  const draw = () => {
+    drawNote();
+    const all = news ? news.posts : [];
+    const kinds = Object.keys(NEWS_KINDS).filter(k => all.some(p => p.k === k));
+    if (newsKind && !kinds.includes(newsKind)) newsKind = '';
+    const pill = (k, label) => el('button', { class: 'pill' + (newsKind === k ? ' on' : ''), 'aria-pressed': String(newsKind === k), style: k ? '--rc:' + NEWS_KINDS[k][1] : null,
+      onclick: () => { newsKind = k; shown = NEWS_STEP; draw(); } }, label);
+    bar.hidden = !all.length;
+    bar.replaceChildren(pill('', 'All'), ...kinds.map(k => pill(k, NEWS_KINDS[k][0])), news ? el('span', { class: 'count' }, 'Checked ', agoEl(Date.parse(news.at))) : '');
+    const list = all.filter(p => !newsKind || p.k === newsKind), now = JSON.stringify(list.slice(0, shown));
+    more.hidden = list.length <= shown;
+    if (!all.length) {
+      grid.replaceChildren();
+      grid.className = 'empty';
+      grid.textContent = newsTried || navigator.onLine === false ? 'No news saved yet. They load by themselves when there is internet.' : 'Loading the news…';
+    } else if (now !== drawn) { grid.className = 'news-grid'; grid.replaceChildren(...list.slice(0, shown).map((p, k) => newsCard(p, k === 0))); }
+    drawn = now;
+  };
+  app.replaceChildren(el('div', { class: 'news' }, note, bar, grid, more,
+    el('p', { class: 'news-end' }, 'EXBO’s official posts on Steam and videos on YouTube. Their texts and pictures belong to EXBO.')));
+  onNews = fresh => {
+    if (fresh == null) { drawNote(); return; }
+    const at = [...grid.querySelectorAll('.news-card')].find(c => c.getBoundingClientRect().bottom > 80);      // newer posts must not move what is being read
+    const id = at && window.scrollY > 0 ? at.dataset.id : '', top = at ? at.getBoundingClientRect().top : 0;
+    draw();
+    const same = id && grid.querySelector('[data-id="' + CSS.escape(id) + '"]');
+    if (same) window.scrollBy(0, same.getBoundingClientRect().top - top);
+  };
+  draw();
+}
+setInterval(() => { if (onNews) onNews(); }, 6e4);
+
 /* ---------- the user's price list (#prices) ---------- */
 function viewPrices() {
   refresh = null;
@@ -1446,10 +1575,10 @@ function viewPrices() {
           el('li', null, el('button', { class: 'btn primary', onclick: copy }, 'Copy my list'), ' ', el('span', { role: 'status' }, msg)),
           el('li', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder. It picks up the copied list, so don’t copy anything else in between.'),
           el('li', null, 'When it says your items are saved, refresh this page (F5).'),
-          el('li', null, 'Double-click ', el('b', null, 'publish.cmd'), ', so the new list is also used for the updates every half hour.')));
+          el('li', null, 'Double-click ', el('b', null, 'publish.cmd'), ', so the new list is also used for the hourly updates.')));
     } else if (watch.ids.length) {
       steps.replaceChildren(el('h2', null, othersAt ? ['Prices read ', agoEl(othersAt)] : 'Your items have no prices yet'),
-        isLive() ? el('p', null, 'They update by themselves about every half hour, as long as there is internet.')
+        isLive() ? el('p', null, 'They update by themselves about every hour, as long as there is internet.')
           : el('p', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder to read the newest sales, then refresh this page (F5).'));
     } else {
       steps.replaceChildren(el('h2', null, 'EU auction prices for the items you choose'),
@@ -1490,7 +1619,7 @@ function viewPrices() {
   if (ONLINE) {
     const drawOnline = () => {
       list.replaceChildren(el('h2', null, 'EU auction prices'), el('p', null, watch.ids.length
-        ? ['For the items on the price list of the PC version', othersAt ? [', read ', agoEl(othersAt)] : null, '.', isLive() ? ' They update by themselves about every half hour.' : '']
+        ? ['For the items on the price list of the PC version', othersAt ? [', read ', agoEl(othersAt)] : null, '.', isLive() ? ' They update by themselves, about every hour.' : '']
         : 'No items yet. The list is made in the PC version: Items > Prices. Artefact prices are on the artefacts themselves.'));
       for (const id of watch.ids) {
         const i = byId.get(id), o = others[id];
@@ -2893,12 +3022,12 @@ let looksScroll = 0;
 let casesScroll = 0, casesFrom = '';   // where the Cases page was, to come back to the same spot
 function route() {
   const prev = currentRoute;
-  currentRoute = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'items';
+  currentRoute = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'news';
   const [tab, ...rest] = currentRoute.split('/');
   const arg = rest.join('/');
   const navTab = tab === 'item' || tab === 'cases' || tab === 'prices' ? 'items' : tab;
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === navTab));
-  qInput.placeholder = tab === 'cases' ? 'Search case or item, all seasons…  (press /)' : navTab === 'ach' ? 'Search achievements…  (press /)' : navTab === 'items' || tab === 'build' ? 'Search items…  (press /)'
+  qInput.placeholder = tab === 'cases' ? 'Search case or item, all seasons…  (press /)' : navTab === 'ach' ? 'Search achievements…  (press /)' : navTab === 'items' || tab === 'build' || tab === 'news' ? 'Search items…  (press /)'
     : navTab === 'mod' ? 'Search weapons & armor…  (press /)' : navTab === 'looks' ? 'Search skin, motif, paint, weapon or armor…  (press /)'
     : 'Search by item…  (press /)';
   if (TOUCH) qInput.placeholder = qInput.placeholder.replace(/\s*\(press \/\)$/, '');
@@ -2907,7 +3036,8 @@ function route() {
   if (prev === 'looks') looksScroll = window.scrollY;
   if (/^cases(\/|$)/.test(prev)) casesScroll = window.scrollY;
   fromLooks = prev === 'looks' || (fromLooks && prev.startsWith('mod/'));
-  onPrices = onWatch = null;
+  onPrices = onWatch = onNews = null;
+  if (tab === 'news') { viewNews(); window.scrollTo(0, 0); return; }
   if (tab === 'prices') { viewPrices(); window.scrollTo(0, 0); return; }
   if (tab === 'item' && arg) { hadNav = prev !== ''; return viewItem(rest[0], rest[1]); }
   if (tab === 'mod') {
@@ -2939,7 +3069,7 @@ qInput.addEventListener('input', () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(() => {
     state.q = qInput.value;
-    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'prices') { location.hash = '#items'; return; }
+    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'prices' || currentRoute === 'news') { location.hash = '#items'; return; }
     if (currentRoute.startsWith('mod/')) { location.hash = '#mod'; return; }
     if (refresh) { refresh(); window.scrollTo(0, 0); }
   }, 120);
@@ -3025,14 +3155,13 @@ function showMeta() {
 }
 
 loadWatch();
-try { useLive(JSON.parse(localStorage.getItem('szdb-live') || 'null')); } catch (e) {}
+const lookNews = liveFile(NEWS_URL, 'szdb-news', useNews, fresh => { newsTried = true; if (onNews) onNews(fresh); });
+const lookLive = liveFile(LIVE_URL, 'szdb-live', useLive, fresh => { if (fresh) showPrices(); });
 syncPrices();
 showMeta();
 route();
+lookNews();
 lookLive();
-setInterval(lookLive, 6e4);
-document.addEventListener('visibilitychange', lookLive);
-window.addEventListener('online', lookLive);
 })();
 </script>
 </body>

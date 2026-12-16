@@ -11,8 +11,11 @@ Unofficial: not made by, endorsed by or affiliated with EXBO.
   values, such as artefact grades and upgrade levels, are calculated from them.
 - **EU auction prices:** sales from EXBO's official API, https://eapi.stalzone.com, and the public archive
   https://github.com/mzmrk/stalzone-market-history. They remain subject to EXBO's rights and API terms.
-  `.github/prices.ps1` reads the new sales about every half hour and keeps the result in `prices.json` on the
+  `.github/prices.ps1` reads the new sales about every hour and keeps the result in `prices.json` on the
   branch `prices`.
+- **News:** `.github/news.ps1` reads EXBO's official posts from Steam's public news API and the newest videos from
+  YouTube's public feed. Only the title, date, first lines, a link and a small picture are kept, in `news.json` and `pics/`
+  on the branch `news`; the full posts stay on Steam and YouTube.
 - **Cases and crates:** typed from EXBO's announcements on Steam.
 
 The game, its names and its pictures belong to EXBO.

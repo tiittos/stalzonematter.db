@@ -1249,7 +1249,8 @@ public static class SzBuilder
     {
         var book = ReadPrices(outDir) ?? new Dictionary<string, object>();
         var items = Sub(book, "items") ?? new Dictionary<string, object>();
-        // { id: [[last price, its time, typical price of the last 24 hours, sales in them] for each grade] }
+        // { id: [[last price, its time, typical price of the last 24 hours, sales in them, time of the oldest counted sale]
+        //   for each grade] }. The oldest one matters: of a busy artefact EXBO's newest 1000 sales may cover only a day.
         var recent = new Dictionary<string, object>();
         foreach (var kv in Sub(book, "recent") ?? new Dictionary<string, object>())
         {
@@ -1270,10 +1271,10 @@ public static class SzBuilder
                 var l = kv.Value.List.FindAll(s => s.Grade == g && s.When >= since);
                 all[g] = l.ConvertAll(s => s.Price);
                 if (l.Count == 0) continue;
-                var last = l[0];
-                foreach (var s in l) if (s.When > last.When) last = s;
+                ArtSale last = l[0], first = l[0];
+                foreach (var s in l) { if (s.When > last.When) last = s; if (s.When < first.When) first = s; }
                 var day = l.FindAll(s => s.When >= kv.Value.Read.AddDays(-1)).ConvertAll(s => s.Price);
-                line[g] = new object[] { last.Price, Unix(last.When), day.Count == 0 ? 0 : Median(day), day.Count };
+                line[g] = new object[] { last.Price, Unix(last.When), day.Count == 0 ? 0 : Median(day), day.Count, Unix(first.When) };
                 any = true;
             }
             sales[kv.Key] = all;
