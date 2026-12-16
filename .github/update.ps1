@@ -37,6 +37,7 @@ param(
     [string]$ApiBase = 'https://eapi.stalzone.com',
     [int]$PauseMs = 400,
     [string]$SalesFile = "",      # keeps the artefact sales between runs, so the next run only asks for the new ones
+    [int]$Ahead = 4,              # requests on the way at the same time: EXBO needs seconds for each answer
     [double]$MaxMinutes = 0,      # stop asking EXBO after this long and save what was read (0 = no limit)
     [switch]$Unattended           # for the automatic updates: asks nothing, takes the key from EXBO_CLIENT_ID and EXBO_CLIENT_SECRET
 )
@@ -1598,19 +1599,37 @@ function Request-ApiKey {
 }
 
 # One request. The key goes only to $ApiBase, in the two headers EXBO asks for; redirects are not followed.
+function Start-Api([string]$path, [pscredential]$cred) {
+    $rq = [Net.HttpWebRequest]::Create("$ApiBase/$path")
+    $rq.AllowAutoRedirect = $false
+    $rq.UserAgent = 'StalzoneMatterDB'
+    $rq.Accept = 'application/json'
+    $rq.AutomaticDecompression = 'GZip, Deflate'
+    $rq.Headers.Add('Client-Id', $cred.UserName)
+    $rq.Headers.Add('Client-Secret', $cred.GetNetworkCredential().Password)
+    return @{ rq = $rq; answer = $rq.GetResponseAsync() }
+}
+
+# The next few requests are sent while the current answer is still coming.
+$sent = @{}
+[Net.ServicePointManager]::DefaultConnectionLimit = [Math]::Max(2, $Ahead + 1)
+function Get-FirstPage([string]$id) { return "eu/auction/$id/history?limit=200&offset=0&additional=true" }
+function Send-Ahead([string[]]$ids, [int]$from, [pscredential]$cred) {
+    for ($k = $from; $k -lt $from + $Ahead -and $k -lt $ids.Count; $k++) {
+        $path = Get-FirstPage $ids[$k]
+        if (-not $sent.ContainsKey($path)) { $sent[$path] = Start-Api $path $cred }
+    }
+}
+function Stop-Ahead { foreach ($one in @($sent.Values)) { try { $one.rq.Abort() } catch { } }; $sent.Clear() }
+
 function Get-ApiText([string]$path, [pscredential]$cred) {
     for ($try = 1; ; $try++) {
-        $rq = [Net.HttpWebRequest]::Create("$ApiBase/$path")
-        $rq.AllowAutoRedirect = $false
-        $rq.Timeout = 30000
-        $rq.UserAgent = 'StalzoneMatterDB'
-        $rq.Accept = 'application/json'
-        $rq.AutomaticDecompression = 'GZip, Deflate'
-        $rq.Headers.Add('Client-Id', $cred.UserName)
-        $rq.Headers.Add('Client-Secret', $cred.GetNetworkCredential().Password)
         $rs = $null; $code = 0; $wait = 0
         try {
-            $rs = $rq.GetResponse()
+            $one = $sent[$path]; $sent.Remove($path)
+            if (-not $one) { $one = Start-Api $path $cred }
+            if (-not $one.answer.Wait(40000)) { $one.rq.Abort(); throw [TimeoutException]'no answer' }
+            $rs = $one.answer.Result
             $code = [int]$rs.StatusCode
             if ($code -eq 200) {
                 $rd = New-Object IO.StreamReader($rs.GetResponseStream(), [Text.Encoding]::UTF8)
@@ -1635,7 +1654,7 @@ function Get-ApiText([string]$path, [pscredential]$cred) {
         if ($try -ge 4 -or ($code -ge 300 -and $code -lt 500 -and $code -ne 429)) {
             throw $(if ($code) { "the EXBO API answered $code" } else { "the EXBO API can't be reached" })
         }
-        if ($code -eq 429) { $script:slowed++; $script:PauseMs = [Math]::Min(3000, [Math]::Max(400, $PauseMs * 2)) }   # and slower from here on
+        if ($code -eq 429) { $script:slowed++; $script:PauseMs = [Math]::Min(3000, [Math]::Max(400, $PauseMs * 2)); $script:Ahead = 1 }   # and slower from here on
         if ($wait -le 0) { $wait = $(if ($code -eq 429) { 20 * $try } else { 3 * $try }) }   # too many requests, or a hiccup
         Start-Sleep -Seconds ([Math]::Min($wait, 90))
     }
@@ -1650,14 +1669,16 @@ function Update-OtherPrices([pscredential]$cred) {
     try {
         foreach ($id in $ids) {
             if (-not (Test-Time 0.5)) { break }                 # leaves time for the artefacts
+            Send-Ahead $ids $n $cred
             try {
-                [SzBuilder]::AddOther($id, (Get-ApiText "eu/auction/$id/history?limit=200&offset=0&additional=true" $cred))
+                [SzBuilder]::AddOther($id, (Get-ApiText (Get-FirstPage $id) $cred))
             } catch [ArgumentException] { $refused++; [SzBuilder]::Refuse($id) }        # EXBO does not know this one on the auction
             $n++
             if (-not $Unattended) { Write-Host -NoNewline ("`rReading the EU sales of your items from EXBO: {0} of {1} " -f $n, $ids.Count) }
             Start-Sleep -Milliseconds $PauseMs
         }
     } finally {
+        Stop-Ahead
         if ($n) { Write-Host '' }
         $done = [SzBuilder]::FinishOthers($OutDir, $ListFile, $ids, $days)
         if ($done) { Write-Host $done }
@@ -1686,9 +1707,10 @@ function Update-ApiPrices([pscredential]$cred) {
     try {
         foreach ($id in $ids) {
             if ($n -and -not (Test-Time)) { break }
+            Send-Ahead $ids $n $cred
             try {
                 for ($page = 0; $page -lt $maxPages; $page++) {
-                    $text = Get-ApiText "eu/auction/$id/history?limit=$size&offset=$($page * $size)&additional=true" $cred
+                    $text = Get-ApiText $(if ($page) { "eu/auction/$id/history?limit=$size&offset=$($page * $size)&additional=true" } else { Get-FirstPage $id }) $cred
                     $asked++
                     $more = [SzBuilder]::AddSales($id, $text, $size, $since)
                     Start-Sleep -Milliseconds $PauseMs     # go easy on the API
@@ -1710,7 +1732,7 @@ function Update-ApiPrices([pscredential]$cred) {
         if ($n) { Write-Host '' }
         if ($n -eq 0) { throw }
         Write-Warning "Stopped after $n of $($ids.Count) artefacts ($($_.Exception.Message)). The others keep their archive price."
-    }
+    } finally { Stop-Ahead }
     Write-Host ([SzBuilder]::FinishSales($OutDir, $days))
     if ($SalesFile) { [SzBuilder]::SaveSales($SalesFile, $days) }
 }
