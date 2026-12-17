@@ -16,7 +16,8 @@ param(
     [string]$ApiBase = "",          # the rest is only for tests
     [string]$PricesFile = "",
     [int]$PauseMs = 400,
-    [int]$MarketCount = 600,
+    [int]$MarketCount = 900,
+    [int]$Ahead = 8,                # requests on the way at once: about 80 a minute, EXBO allows 400
     [double]$MaxMinutes = 20,       # GitHub ends the run after 28: before that, what was read has to be saved
     [DateTime]$Now = [DateTime]::UtcNow
 )
@@ -90,7 +91,7 @@ $more = @{}; if ($ApiBase) { $more.ApiBase = $ApiBase }; if ($PricesFile) { $mor
 $failed = $null
 $market = Join-Path $branch 'market.json'; $marketWas = if (Test-Path $market) { (Get-FileHash $market).Hash } else { '' }
 try {
-    & (Join-Path $PSScriptRoot 'update.ps1') -PricesOnly -Unattended -OutDir $Work -ListFile $list -SalesFile $SalesFile -MarketFile $market -HistoryDir (Join-Path $branch 'history') -MarketCount $MarketCount -PauseMs $PauseMs -MaxMinutes $MaxMinutes @more
+    & (Join-Path $PSScriptRoot 'update.ps1') -PricesOnly -Unattended -OutDir $Work -ListFile $list -SalesFile $SalesFile -MarketFile $market -HistoryDir (Join-Path $branch 'history') -MarketCount $MarketCount -Ahead $Ahead -PauseMs $PauseMs -MaxMinutes $MaxMinutes @more
 } catch { $failed = $_.Exception }
 
 # ---- online with it, also when only a part could be read

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="a16d1069915e">
+<meta name="szdb-version" content="be87014f1bd5">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -297,12 +297,6 @@ a.badge:hover { color: var(--text); }
 .pl-box { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px 16px; margin: 0 0 14px; }
 .pl-box h2 { font-size: 15px; margin: 0 0 8px; }
 .pl-box p { margin: 0; color: var(--muted); }
-.pl-box ol { margin: 0; padding-left: 20px; }
-.pl-box li { margin: 6px 0; }
-.pl-find { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); padding: 8px 12px; border-radius: 8px; font: inherit; outline: none; }
-.pl-find:focus { border-color: var(--accent); }
-.pl-found { max-height: 340px; overflow: auto; }
-.pl-found:not(:empty) { margin-top: 10px; }
 .pl-row { display: flex; align-items: center; gap: 12px; padding: 7px 4px; border-top: 1px solid var(--line); }
 .pl-row:first-child { border-top: 0; }
 .pl-box p + .pl-row { margin-top: 10px; }
@@ -310,17 +304,35 @@ a.badge:hover { color: var(--text); }
 .pl-row .nm { flex: 1; min-width: 0; }
 .pl-row .nm a, .pl-row .nm b { color: var(--rc); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .pl-row .nm a:hover { text-decoration: underline; }
-.pl-full { padding: 4px 4px 10px; color: #e0524d; font-weight: 600; }
 .pl-row small { display: block; color: var(--muted); font-size: 12px; }
 .pl-row .cost { white-space: nowrap; }
 .pl-row .btn { flex: none; }
-.hero .btn.watch { margin-top: 8px; width: 100%; justify-content: center; }
+.pl-row .num { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.pl-row .num small { white-space: nowrap; }
+.pl-row .gr { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--rc); margin-right: 6px; }
+.hist { position: relative; touch-action: pan-y; }
+.hist svg { display: block; width: 100%; overflow: visible; }
+.hist text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.hist text.end { font-size: 12.5px; font-weight: 700; fill: var(--text); }
+.hist svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.hist-tip { position: absolute; top: 0; pointer-events: none; padding: 5px 9px; background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.hist-tip b { display: block; font-size: 14px; color: var(--text); }
+.hist-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
+.sec .hist-h h2 { margin: 0 8px 0 0; }
+.hist-table { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.hist-table summary { cursor: pointer; }
+.hist-table div { max-height: 300px; overflow: auto; margin-top: 6px; }
+.hist-table table { border-collapse: collapse; width: 100%; max-width: 420px; font-variant-numeric: tabular-nums; }
+.hist-table th, .hist-table td { padding: 4px 10px 4px 0; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; }
+.hist-table th:first-child, .hist-table td:first-child { text-align: left; }
+.hist-table td:nth-child(2) { color: var(--text); }
 .hero .own-price { font-size: 18px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .subtabs { display: flex; gap: 4px; margin: 0 0 12px; padding: 3px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .subtabs a { flex: 1; padding: 6px 8px; border-radius: 6px; text-align: center; text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap; color: var(--muted); }
 .subtabs a:hover { color: var(--text); }
 .subtabs a.on { background: var(--accent); color: #111; }
 .news { max-width: 1240px; margin: 0 auto; }
+.side + .news, .side-open + .news { margin-inline: 0; }
 .news [hidden] { display: none; }
 .news-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 14px; padding: 11px 14px; background: var(--panel);
   border: 1px solid var(--rc); border-left-width: 5px; border-radius: 8px; text-decoration: none; }
@@ -555,10 +567,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=a16d1069915e" charset="utf-8"></script>
-<script src="data/mods.js?v=a16d1069915e" charset="utf-8"></script>
-<script src="data/prices.js?v=a16d1069915e" charset="utf-8"></script>
-<script src="data/cases.js?v=a16d1069915e" charset="utf-8"></script>
+<script src="data/core.js?v=be87014f1bd5" charset="utf-8"></script>
+<script src="data/mods.js?v=be87014f1bd5" charset="utf-8"></script>
+<script src="data/prices.js?v=be87014f1bd5" charset="utf-8"></script>
+<script src="data/cases.js?v=be87014f1bd5" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -742,12 +754,12 @@ const agoEl = t => el('time', { datetime: new Date(t).toISOString(), title: pric
 setInterval(() => { for (const e of document.querySelectorAll('time[data-t]')) e.textContent = ago(Number(e.dataset.t)); }, 6e4);
 /* The last sale and the typical price of the last 24 hours. typical: the price over all days, to compare with (or null).
    The 24 hours are only shown while the prices are new, because they end at the moment EXBO was asked. */
-function recentRows(last, lastAt, day, dayN, readAt, typical) {
+function recentRows(last, lastAt, day, dayN, readAt, typical, more) {
   if (!last) return null;
   const rows = [el('span', null, 'Last sale'), el('b', null, rub(last), el('small', null, agoEl(lastAt)))];
-  if (Date.now() - readAt < 3 * 3600e3) {
+  if (Date.now() - readAt < 6 * 3600e3) {
     const by = typical && dayN >= 3 ? Math.round((day / typical - 1) * 100) : null;
-    rows.push(el('span', null, 'Last 24 hours'), el('b', null, dayN ? rub(day) : 'no sales', dayN ? el('small', null, dayN + (dayN === 1 ? ' sale' : ' sales') +
+    rows.push(el('span', null, 'Last 24 hours'), el('b', null, dayN ? rub(day) : 'no sales', dayN ? el('small', null, dayN + (more ? '+' : '') + (dayN === 1 ? ' sale' : ' sales') +
       (by == null ? '' : by === 0 ? ', as usual' : ', ' + Math.abs(by) + '% ' + (by > 0 ? 'above' : 'below') + ' typical')) : null));
   }
   return el('div', { class: 'px' }, rows);
@@ -771,11 +783,10 @@ function priceNote(id, g) {
   return what + ' Prices from ' + priceDate(prices.at) + '.';
 }
 
-/* Other items: prices.cmd also reads the EU sales of the items on the user's own list (Items > Prices). A page opened from
-   a file can't write to the folder, so "Copy my list" puts the list on the clipboard and prices.cmd picks it up there.
-   SZ_PRICES.others: { id: { p: price of one, n: sales, a / z: first and last of them, t: when it was read,
-   few: not enough recent sales, used: only upgraded or worn ones sold, l / lt: the last sale and its time in seconds,
-   d / dn: typical price of the last 24 hours and its sales } }; watch / watchAt: the list it used. */
+/* Other items: GitHub reads all that can be sold, in turns (see MARKET_URL below).
+   { id: { p: price of one, n: sales, a / z: first and last of them, t: when it was read, few: not enough recent sales,
+   wide: prices far apart, used: only upgraded or worn ones sold, l / lt: the last sale and its time in seconds, d / dn: typical price of the last
+   24 hours and its sales, more: there were more than EXBO shows, no: EXBO has no auction for it } } */
 const others = {};
 let othersAt = 0;
 function addOthers(book) {
@@ -783,31 +794,7 @@ function addOthers(book) {
   othersAt = Math.max(othersAt, Date.parse(book.othersAt) || 0);
 }
 addOthers(window.SZ_PRICES || {});
-const MAX_WATCH = 300;                                                       // the same limit as in update.ps1
 const canPrice = i => !!i && !isArt(i) && !/_ON_GET$/.test(i.state || '');   // personal as soon as you get it: never on the auction
-const readWatch = { ids: (window.SZ_PRICES && window.SZ_PRICES.watch) || [], at: Date.parse((window.SZ_PRICES || {}).watchAt) || 0 };
-const watch = { ids: [], at: 0 };
-function loadWatch() {
-  let j = {};
-  try { j = JSON.parse(localStorage.getItem('szdb-watch') || '{}') || {}; } catch (e) {}
-  const mine = !ONLINE && Number(j.at) > readWatch.at && Array.isArray(j.ids);          // otherwise price-items.txt is newer
-  watch.ids = [...new Set(mine ? j.ids : readWatch.ids)].filter(id => canPrice(byId.get(id))).slice(0, MAX_WATCH);
-  watch.at = mine ? Number(j.at) : readWatch.at;
-}
-function saveWatch() {
-  watch.at = Math.max(Date.now(), watch.at + 1);
-  try { localStorage.setItem('szdb-watch', JSON.stringify({ ids: watch.ids, at: watch.at })); } catch (e) {}
-}
-function toggleWatch(id) {                                                   // false: the list is full
-  const k = watch.ids.indexOf(id);
-  if (k < 0 && watch.ids.length >= MAX_WATCH) return false;
-  if (k < 0) watch.ids.push(id); else watch.ids.splice(k, 1);
-  saveWatch();
-  return true;
-}
-const watchChanged = () => watch.ids.some(id => !readWatch.ids.includes(id)) || readWatch.ids.some(id => !watch.ids.includes(id));
-const watchText = () => 'STALZONE MATTER DB PRICE LIST ' + new Date(watch.at).toISOString() + '\r\n' +
-  watch.ids.map(id => id + ' = ' + byId.get(id).name).join('\r\n') + '\r\n';
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
   const box = el('textarea', { style: 'position:fixed;top:0;opacity:0' });
@@ -825,7 +812,7 @@ function otherNote(o) {
   if (!o.p) return 'No EU auction sales found on ' + priceDate(o.t) + '.';
   const a = priceDate(o.a), z = priceDate(o.z), days = a === z ? z : a + ' to ' + z;
   return (o.few ? 'A rough guide: only ' + (o.n === 1 ? '1 sale' : 'the last ' + o.n + ' sales') : 'Typical price of one, from ' + group3(o.n) + ' EU sales') +
-    ', ' + days + '.' + (o.used ? ' Only upgraded or worn ones were sold.' : '');
+    ', ' + days + '.' + (o.wide && !o.few ? ' Its prices differ a lot, so this is only a rough guide.' : '') + (o.used ? ' Only upgraded or worn ones were sold.' : '');
 }
 const otherLast = o => o && o.l ? [' Last sale ' + rub(o.l) + ', ', agoEl(o.lt * 1000), '.'] : null;
 
@@ -841,8 +828,30 @@ function useLive(b) {                        // true: there was something new in
   live = b;
   if ((Date.parse(b.fresh) || 0) > (Date.parse((own || {}).fresh) || 0)) own = b;
   addOthers(b);
-  if (ONLINE && (Date.parse(b.watchAt) || 0) > readWatch.at) { readWatch.ids = b.watch || []; readWatch.at = Date.parse(b.watchAt); loadWatch(); }
   return true;
+}
+// All other items: the same job reads them in turns, the ones that sell a lot every few hours. { at, items: see "others" }
+const MARKET_URL = LIVE_URL.replace('prices.json', 'market.json');
+let marketAt = 0;
+function useMarket(b) {
+  const at = b && b.items && typeof b.items === 'object' ? Date.parse(b.at) : 0;
+  if (!(at > marketAt)) return false;
+  marketAt = at;
+  addOthers({ others: b.items, othersAt: b.at });
+  return true;
+}
+// One file per item with its typical price of each day: { grade: [[day since 1970, price, sales], ...] }, others only have "0".
+const historyKept = new Map();
+async function loadHistory(id) {
+  const k = historyKept.get(id);
+  if (k && Date.now() - k.at < 3600e3) return k.b;
+  let b = null;
+  try {
+    const r = await fetch(LIVE_URL.replace('prices.json', 'history/' + encodeURIComponent(id) + '.json'), { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache' });
+    b = r.ok ? await r.json() : r.status === 404 ? {} : null;
+  } catch (e) {}
+  if (b) historyKept.set(id, { at: Date.now(), b });
+  return b || (k ? k.b : null);              // null: it could not be read now
 }
 const isLive = () => !!live && Date.now() - bookTime(live) < 3 * 3600e3;
 function showPrices() {
@@ -1022,7 +1031,7 @@ function card(i, href) {
 // In the item list: with the EU price, if it was read.
 function itemCard(i) {
   const c = card(i, '#item/' + i.id), o = others[i.id];
-  if (o && o.p) c.append(el('div', { class: 'pr', title: otherNote(o) }, (o.few ? '≈ ' : '') + otherPrice(o)));
+  if (o && o.p) c.append(el('div', { class: 'pr', title: otherNote(o) }, (o.few || o.wide ? '≈ ' : '') + otherPrice(o)));
   return c;
 }
 // An artefact in one grade, or (no grade picked) the artefact with a link to each grade under it.
@@ -1340,22 +1349,141 @@ function craftSection(id) {
 
 function priceBox(id) {
   const box = el('div');
-  const draw = full => {
-    const on = watch.ids.includes(id), o = others[id];
-    box.hidden = ONLINE && !o;
-    box.replaceChildren(
-      ...(o ? [el('div', { class: 'lbl' }, 'EU auction price'), o.p ? el('div', { class: 'own-price' }, (o.few ? '≈ ' : '') + otherPrice(o)) : '',
-        el('div', { class: 'gnote', style: 'margin-top:2px' }, otherNote(o)),
-        (o.l && recentRows(o.l, o.lt * 1000, o.d, o.dn || 0, Date.parse(o.t), o.few ? null : o.p)) || ''] : []),
-      ONLINE ? '' : el('button', { class: 'btn watch', 'aria-pressed': String(on), onclick: () => { const ok = toggleWatch(id); draw(!ok); box.querySelector('.watch').focus({ preventScroll: true }); } },
-        on ? '✓ On my price list' : '＋ Get its EU price'),
-      full ? el('div', { class: 'gnote' }, 'Your price list is full (' + MAX_WATCH + ' items). Remove one first. ', el('a', { href: '#prices' }, 'Open my price list'))
-        : on ? el('div', { class: 'gnote' }, o ? '' : 'It gets a price the next time you copy your list and run prices.cmd. ', el('a', { href: '#prices' }, 'Open my price list')) : '');
+  const draw = () => {
+    const o = others[id], at = o && Date.parse(o.t);
+    box.replaceChildren(el('div', { class: 'lbl' }, 'EU auction price'));
+    if (!o) box.append(el('div', { class: 'gnote', style: 'margin-top:2px' }, marketAt ? 'Not read yet. All items are read in turns, so it comes by itself.' : 'No price saved yet. It loads by itself when there is internet.'));
+    else if (!o.p) box.append(el('div', { class: 'gnote', style: 'margin-top:2px' }, o.no ? 'Not sold on the auction.' : otherNote(o)));
+    else append(box, [el('div', { class: 'own-price' }, (o.few || o.wide ? '≈ ' : '') + otherPrice(o)),
+      el('div', { class: 'gnote', style: 'margin-top:2px' }, otherNote(o), ' Sales read ', agoEl(at), '.'),
+      recentRows(o.l, o.lt * 1000, o.d, o.dn || 0, at, o.few || o.wide ? null : o.p, o.more)]);
   };
   draw();
-  return { box, draw: () => draw() };
+  return { box, draw };
 }
 
+/* ---------- price history ---------- */
+const DAY = 864e5;
+const dayText = (d, year) => new Date(d * DAY).toLocaleDateString('en-GB', Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, year ? { year: 'numeric' } : null));
+const RANGES = [[30, '30 days'], [90, '90 days'], [366, '1 year']];
+let historyRange = 30;
+// points: [[day, price, sales], ...], oldest first, at least two
+function historyChart(points, color, what) {
+  const H = 210, host = el('div', { class: 'hist', style: 'height:' + H + 'px' }), tip = el('div', { class: 'hist-tip', hidden: true });
+  const top = 22, foot = 24, right = 12, prices = points.map(p => p[1]);
+  const first = points[0][0], last = points[points.length - 1][0];
+  let lo = Math.min(...prices), hi = Math.max(...prices);
+  const lowest = points[prices.lastIndexOf(lo)], highest = points[prices.lastIndexOf(hi)];
+  if (hi - lo < hi * 0.04) { lo -= hi * 0.04; hi += hi * 0.04; }                  // hardly any change must not look like a jump
+  const rough = (hi - lo) / 3, ten = 10 ** Math.floor(Math.log10(rough)), step = [1, 2, 2.5, 5, 10].find(m => m * ten >= rough) * ten;
+  const from = Math.max(0, Math.floor(lo / step) * step), to = Math.ceil(hi / step) * step;
+  const ticks = [];
+  for (let v = from; v <= to + step / 2; v += step) ticks.push(+v.toPrecision(12));
+  let label = v => to >= 1e4 ? priceShort(v) : group3(+v.toFixed(step < 1 ? 2 : step % 1 ? 1 : 0));
+  if (new Set(ticks.map(label)).size < ticks.length) label = v => group3(Math.round(v));
+  const left = 12 + 6.4 * Math.max(...ticks.map(v => label(v).length));
+  let W = 0, at = -1, x = null, y = null;
+  const draw = () => {
+    W = host.clientWidth;
+    if (!W) return;
+    x = day => left + (W - left - right) * (day - first) / (last - first);
+    y = v => top + (H - top - foot) * (1 - (v - from) / (to - from));
+    const most = Math.max(2, Math.floor((W - left) / 75)), every = [1, 2, 3, 7, 14, 30, 60, 90, 180].find(s => (last - first) / s <= most) || 365;
+    let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" tabindex="0" role="img">`;
+    for (const v of ticks) s += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="#2a302b"/><text x="${left - 7}" y="${y(v) + 4}" text-anchor="end">${label(v)}</text>`;
+    for (let day = last; day >= first; day -= every) {
+      const px = x(day), side = px > W - 30 ? 'end' : px < left + 16 ? 'start' : 'middle';
+      s += `<text x="${side === 'end' ? W - right : px}" y="${H - 6}" text-anchor="${side}">${dayText(day)}</text>`;
+    }
+    s += `<polyline points="${points.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const dots = points.length <= 8 ? points : points.slice(-1), end = points[points.length - 1];
+    // the last price stands above the line where there is room, else below it, never on it
+    const wide = W - right - 8 * rub(end[1]).length, k = points.findIndex(p => x(p[0]) >= wide), under = points.slice(Math.max(0, k - 1)).map(p => y(p[1]));
+    const up = Math.min(...under) - 9, textY = up >= 11 ? up : Math.max(...under) + 20;
+    for (const p of dots) s += `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="${color}" stroke="#161a17" stroke-width="2"/>`;
+    s += `<text class="end" x="${W - right}" y="${textY}" text-anchor="end">${rub(end[1])}</text>`;
+    s += '<g class="at" visibility="hidden"><line y1="' + top + '" y2="' + (H - foot) + '" stroke="#8e958f"/><circle r="5" fill="' + color + '" stroke="#161a17" stroke-width="2"/></g></svg>';
+    host.innerHTML = s;                      // only numbers and fixed colours in it
+    host.append(tip);
+    const svg = host.firstChild;
+    svg.setAttribute('aria-label', what + ', ' + dayText(first, true) + ' to ' + dayText(last, true) + ': from ' + rub(points[0][1]) + ' to ' + rub(end[1]) + '. Arrow keys show each day.');
+    svg.addEventListener('keydown', e => {
+      const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (k) { e.preventDefault(); point(Math.max(0, Math.min(points.length - 1, at < 0 ? points.length - 1 : at + k))); } else if (e.key === 'Escape') point(-1);
+    });
+    svg.addEventListener('blur', () => point(-1));
+    point(-1);
+  };
+  const point = k => {
+    at = k;
+    const g = host.querySelector('.at');
+    tip.hidden = k < 0;
+    g.setAttribute('visibility', k < 0 ? 'hidden' : 'visible');
+    if (k < 0) return;
+    const p = points[k], px = x(p[0]);
+    g.firstChild.setAttribute('x1', px); g.firstChild.setAttribute('x2', px);
+    g.lastChild.setAttribute('cx', px); g.lastChild.setAttribute('cy', y(p[1]));
+    tip.replaceChildren(el('b', null, rub(p[1])), dayText(p[0], true) + ' · ' + group3(p[2]) + (p[2] === 1 ? ' sale' : ' sales'));
+    const w = tip.offsetWidth, l = px + 12 + w > W ? px - 12 - w : px + 12;
+    tip.style.left = Math.max(0, l) + 'px';
+  };
+  const near = e => {
+    if (!x) return;
+    const px = e.clientX - host.getBoundingClientRect().left;
+    let k = 0;
+    points.forEach((p, i) => { if (Math.abs(x(p[0]) - px) < Math.abs(x(points[k][0]) - px)) k = i; });
+    if (k !== at) point(k);
+  };
+  host.addEventListener('pointermove', near);
+  host.addEventListener('pointerdown', near);
+  host.addEventListener('pointerleave', () => { if (at >= 0) point(-1); });
+  new ResizeObserver(() => requestAnimationFrame(() => { if (host.clientWidth !== W) draw(); })).observe(host);
+  return { host, lowest, highest };
+}
+// A single odd sale can set the price of a quiet day. So a day with less than 10 sales is counted together with as many
+// of the days before it (14 at most) as it takes to have 10. Returns [[day, typical price, sales of that day, price of that day]].
+function calmHistory(days) {
+  return days.map((p, k) => {
+    const part = [];
+    let n = 0;
+    for (let j = k; j >= 0 && n < 10 && p[0] - days[j][0] < 14; j--) { const w = Math.min(10 - n, days[j][2] || 1); part.push([days[j][1], j === k ? Math.max(w, days[j][2]) : w]); n += w; }
+    part.sort((a, b) => a[0] - b[0]);
+    const half = part.reduce((a, x) => a + x[1], 0) / 2;
+    let sum = 0;
+    for (let j = 0; j < part.length; j++) {
+      sum += part[j][1];
+      if (sum > half) return [p[0], part[j][0], p[2], p[1]];
+      if (sum === half) return [p[0], (part[j][0] + part[j + 1][0]) / 2, p[2], p[1]];
+    }
+  });
+}
+function historySection(id, gradeOf) {
+  const sec = el('section', { class: 'sec', hidden: true });
+  let book = null;
+  const draw = () => {
+    if (!book) return;
+    const ok = l => (Array.isArray(l) ? l : []).filter(p => Array.isArray(p) && p[0] > 0 && p[1] > 0).map(p => [Math.floor(p[0]), Number(p[1]), Number(p[2]) || 0]).sort((a, b) => a[0] - b[0]);
+    const g = gradeOf ? gradeOf() : 0, all = ok(book[g]), today = Math.floor(Date.now() / DAY);
+    const any = gradeOf ? GRADES.some((_, k) => ok(book[k]).length > 1) : all.length > 1;
+    sec.hidden = !any;
+    if (!any) return;
+    const calm = calmHistory(all), inRange = n => calm.filter(p => p[0] > today - n);
+    const useful = RANGES.filter(([n], k) => inRange(n).length > 1 && (!k || inRange(n).length > inRange(RANGES[k - 1][0]).length));
+    const range = (useful.find(r => r[0] === historyRange) || useful[useful.length - 1] || [0])[0];
+    const head = el('div', { class: 'hist-h' }, el('h2', null, 'Price history'),
+      useful.length > 1 ? useful.map(([n, label]) => el('button', { class: 'pill' + (n === range ? ' on' : ''), 'aria-pressed': String(n === range), onclick: () => { historyRange = n; draw(); sec.querySelector('.pill.on').focus({ preventScroll: true }); } }, label)) : null);
+    const pts = inRange(range);
+    if (pts.length < 2) { sec.replaceChildren(head, el('div', { class: 'gnote' }, 'Not enough sales of this grade for a chart yet.')); return; }
+    const c = historyChart(pts, gradeOf ? GRADES[g].c : '#d4b14a', 'Typical EU price per day');
+    sec.replaceChildren(head, c.host,
+      el('div', { class: 'gnote' }, 'Typical EU auction price of each day' + (gradeOf ? ' at +0' : '') + '. Days with less than 10 sales are counted together with the days before. Lowest ' + rub(c.lowest[1]) + ' on ' + dayText(c.lowest[0]) + ', highest ' + rub(c.highest[1]) + ' on ' + dayText(c.highest[0]) + '.'),
+      el('details', { class: 'hist-table' }, el('summary', null, 'Show as a table'), el('div', null, el('table', null,
+        el('tr', null, el('th', null, 'Day'), el('th', null, 'Typical price'), el('th', null, 'Only that day'), el('th', null, 'Sales')),
+        pts.slice().reverse().map(p => el('tr', null, el('td', null, dayText(p[0], true)), el('td', null, rub(p[1])), el('td', null, rub(p[3])), el('td', null, group3(p[2]))))))));
+  };
+  loadHistory(id).then(b => { book = b; draw(); });
+  return { sec, draw };
+}
 async function viewItem(id, gradeArg) {
   refresh = null;
   app.replaceChildren(el('div', { class: 'loading' }, 'Loading…'));
@@ -1394,7 +1522,7 @@ async function viewItem(id, gradeArg) {
     grade = g;
     history.replaceState(null, '', '#item/' + id + (g ? '/' + g : ''));   // the address opens the same grade again
     currentRoute = 'item/' + id + (g ? '/' + g : '');
-    drawGrades(); draw();
+    drawGrades(); draw(); past.draw();
     gradeBox.children[g].focus({ preventScroll: true });
   };
   const draw = () => {
@@ -1415,6 +1543,7 @@ async function viewItem(id, gradeArg) {
   }
   const m = byId.get(id) || it;
   const other = canPrice(byId.get(id)) ? priceBox(id) : null;
+  const past = art || other ? historySection(id, art ? () => grade : null) : null;
   const back = el('button', { class: 'back', onclick: () => { if (hadNav) history.back(); else location.hash = '#items'; } }, '← Back');
   const hero = el('div', { class: 'hero' + (art ? ' art' : ''), style: '--rc:' + r.c },
     el('div', { class: 'ic' }, iconEl(m)),
@@ -1434,7 +1563,7 @@ async function viewItem(id, gradeArg) {
   if (art) { drawGrades(); onPrices = drawGrades; } else if (other) onPrices = other.draw;
   draw();
   app.replaceChildren(back, el('div', { class: 'detail' }, hero,
-    el('div', null, statsHost, barterSection(id), craftSection(id), casesSection(id))));
+    el('div', null, statsHost, past && past.sec, barterSection(id), craftSection(id), casesSection(id))));
 }
 
 /* ---------- cases and crates ----------
@@ -1552,95 +1681,65 @@ function viewNews() {
 }
 setInterval(() => { if (onNews) onNews(); }, 6e4);
 
-/* ---------- the user's price list (#prices) ---------- */
-function viewPrices() {
-  refresh = null;
-  const steps = el('div', { class: 'pl-box' }), found = el('div', { class: 'pl-found' }), list = el('div', { class: 'pl-box' });
-  let msg = '', full = false;
-  const row = (i, note, ...right) => el('div', { class: 'pl-row', style: '--rc:' + rank(i.color).c }, iconEl(i),
-    el('div', { class: 'nm' }, el('a', { href: '#item/' + i.id }, i.name), el('small', null, note)), right);
-  const copy = async () => {
-    saveWatch();
-    const ok = await copyText(watchText());
-    msg = ok ? 'Copied ✓' : 'The browser did not allow copying. Try again, or open the app in Chrome or Edge.';
-    drawSteps();
-    const b = steps.querySelector('.btn');
-    if (b) b.focus({ preventScroll: true });
-  };
-  function drawSteps() {
-    const wait = watch.ids.filter(id => !others[id]).length;
-    if (watchChanged()) {
-      steps.replaceChildren(el('h2', null, wait ? wait + (wait === 1 ? ' item is' : ' items are') + ' waiting for a price' : 'Your list has changed'),
-        el('ol', null,
-          el('li', null, el('button', { class: 'btn primary', onclick: copy }, 'Copy my list'), ' ', el('span', { role: 'status' }, msg)),
-          el('li', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder. It picks up the copied list, so don’t copy anything else in between.'),
-          el('li', null, 'When it says your items are saved, refresh this page (F5).'),
-          el('li', null, 'Double-click ', el('b', null, 'publish.cmd'), ', so the new list is also used for the hourly updates.')));
-    } else if (watch.ids.length) {
-      steps.replaceChildren(el('h2', null, othersAt ? ['Prices read ', agoEl(othersAt)] : 'Your items have no prices yet'),
-        isLive() ? el('p', null, 'They update by themselves about every hour, as long as there is internet.')
-          : el('p', null, 'Double-click ', el('b', null, 'prices.cmd'), ' in the StalzoneDB folder to read the newest sales, then refresh this page (F5).'));
-    } else {
-      steps.replaceChildren(el('h2', null, 'EU auction prices for the items you choose'),
-        el('p', null, 'Artefacts already have prices. For anything else, such as weapons, attachments, ammo or materials, add it here and prices.cmd reads its EU sales from EXBO.'));
+/* ---------- prices of everything (#prices) ---------- */
+const PRICE_SORTS = [['sold', 'Most sold today'], ['up', 'Biggest rise'], ['down', 'Biggest fall'], ['high', 'Most expensive'], ['low', 'Cheapest'], ['name', 'Name A–Z']];
+const priceView = { sort: 'sold', cat: '' };
+// One row per item, and per grade of an artefact: p typical price, d / n price and sales of the last 24 hours, by: change in %
+function priceRows() {
+  const rows = [], ownNew = own && Date.now() - Date.parse(own.fresh) < DAY;
+  const row = (i, g, p, few, d, n, more) => rows.push({ i, g, p, few, n, more, by: n >= 3 && !few && d ? (d / p - 1) * 100 : null });
+  for (const i of items) {
+    if (isArt(i)) GRADES.forEach((_, g) => {
+      const p = priceOf(i.id, g), r = ownNew && recentOf(i.id, g);
+      if (p) row(i, g, p[0], p[2] !== 'n', r ? r[2] : 0, r ? r[3] : 0);
+    });
+    else {
+      const o = others[i.id], now = o && Date.now() - Date.parse(o.t) < DAY;
+      if (o && o.p && canPrice(i)) row(i, null, o.p, !!(o.few || o.wide), now ? o.d || 0 : 0, now ? o.dn || 0 : 0, o.more);
     }
   }
-  function drawFound() {
-    const words = norm(find.value).split(/\s+/).filter(Boolean);
-    if (!words.length) { found.replaceChildren(); return; }
-    const hits = items.filter(i => !isArt(i) && words.every(w => i.key.includes(w)))
-      .sort((a, b) => canPrice(b) - canPrice(a) || a.name.localeCompare(b.name) || rank(a.color).o - rank(b.color).o);
-    found.replaceChildren(...hits.slice(0, 60).map(i => {
-      const on = watch.ids.includes(i.id);
-      return row(i, catLabel(i.cat), !canPrice(i) ? el('span', { class: 'cnt' }, 'can’t be traded')
-        : el('button', { class: 'btn', 'data-add': i.id, 'aria-pressed': String(on), 'aria-label': (on ? 'Remove ' : 'Add ') + i.name, onclick: () => change(i.id, '[data-add="' + i.id + '"]') }, on ? '✓ Added' : '＋ Add'));
-    }));
-    if (full) found.prepend(el('div', { class: 'pl-full', role: 'alert' }, 'Your list is full (' + MAX_WATCH + ' items). Remove one first.'));
-    full = false;
-    if (!hits.length) found.append(el('div', { class: 'cnt' }, 'No item with that name. Artefacts are not listed here: they always have prices.'));
-    else if (hits.length > 60) found.append(el('div', { class: 'cnt', style: 'padding:8px 4px' }, 'And ' + (hits.length - 60) + ' more: type a longer name.'));
-  }
-  function drawList() {
-    list.replaceChildren(el('h2', null, 'My price list' + (watch.ids.length ? ' (' + watch.ids.length + ')' : '')));
-    if (!watch.ids.length) list.append(el('p', null, 'Nothing here yet. Search above, or use “Get its EU price” on an item’s page.'));
-    for (const id of watch.ids) {
-      const i = byId.get(id), o = others[id];
-      list.append(row(i, [catLabel(i.cat) + ' · ' + otherNote(o), otherLast(o)], o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null,
-        el('button', { class: 'btn', 'aria-label': 'Remove ' + i.name, onclick: () => change(id) }, 'Remove')));
-    }
-  }
-  function change(id, focus) {
-    msg = '';
-    full = !toggleWatch(id);
-    draw();
-    const b = focus && found.querySelector(focus);
-    if (b) b.focus({ preventScroll: true });
-  }
-  if (ONLINE) {
-    const drawOnline = () => {
-      list.replaceChildren(el('h2', null, 'EU auction prices'), el('p', null, watch.ids.length
-        ? ['For the items on the price list of the PC version', othersAt ? [', read ', agoEl(othersAt)] : null, '.', isLive() ? ' They update by themselves, about every hour.' : '']
-        : 'No items yet. The list is made in the PC version: Items > Prices. Artefact prices are on the artefacts themselves.'));
-      for (const id of watch.ids) {
-        const i = byId.get(id), o = others[id];
-        list.append(row(i, [catLabel(i.cat) + ' · ' + otherNote(o), otherLast(o)], o && o.p ? el('span', { class: 'cost' }, (o.few ? '≈ ' : '') + otherPrice(o)) : null));
-      }
-    };
-    drawOnline();
-    onPrices = drawOnline;
-    app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('prices')), el('section', null, list)));
-    return;
-  }
-  const draw = () => { const y = full ? 0 : found.scrollTop; drawSteps(); drawFound(); drawList(); found.scrollTop = y; };
-  const find = el('input', { class: 'pl-find', type: 'search', placeholder: 'Add an item: type its name…', 'aria-label': 'Add an item by name', autocomplete: 'off', oninput: drawFound });
-  app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('prices')),
-    el('section', null, steps, el('div', { class: 'pl-box' }, find, found), list)));
-  draw();
-  onWatch = onPrices = draw;
+  return rows;
 }
-let onWatch = null;       // another tab changed the list
-window.addEventListener('storage', e => { if (e.key === 'szdb-watch') { loadWatch(); if (onWatch) onWatch(); } });
-function caseItem(x) {
+function viewPrices() {
+  const STEP = 60;
+  let shown = STEP;
+  const bar = el('div', { class: 'toolbar' }), count = el('span', { class: 'count' }), note = el('p', { class: 'look-note' }), box = el('div', { class: 'pl-box' });
+  const more = el('button', { class: 'btn news-more', onclick: () => { shown += STEP; draw(); } }, 'Show more');
+  const cats = tops.filter(t => items.some(i => (i.cat === t.id || i.cat.startsWith(t.id + '/')) && (isArt(i) || canPrice(i))));
+  const side = el('aside', { class: 'side' });
+  const drawSide = () => side.replaceChildren(itemTabs('prices'), el('h4', null, 'Categories'), ...[['', 'All items'], ...cats.map(t => [t.id, catLabel(t.id)])].map(([id, label]) =>
+    el('button', { class: 'top' + (priceView.cat === id ? ' on' : ''), onclick: () => { priceView.cat = id; shown = STEP; drawSide(); draw(); window.scrollTo(0, 0); } }, el('span', null, label))));
+  const sort = el('select', { 'aria-label': 'Sort by', onchange: e => { priceView.sort = e.target.value; shown = STEP; draw(); } }, PRICE_SORTS.map(([v, n]) => el('option', { value: v }, n)));
+  sort.value = priceView.sort;
+  bar.append(sort, count);
+  const line = r => {
+    const c = r.g == null ? rank(r.i.color).c : GRADES[r.g].c, by = r.by == null ? 0 : Math.round(r.by);
+    return el('div', { class: 'pl-row', style: '--rc:' + c }, iconEl(r.i),
+      el('div', { class: 'nm' }, el('a', { href: '#item/' + r.i.id + (r.g ? '/' + r.g : '') }, r.i.name),
+        el('small', null, r.g == null ? catLabel(r.i.cat) : [el('span', { class: 'gr' }), GRADES[r.g].n], r.n ? ' · ' + group3(r.n) + (r.more ? '+' : '') + ' sold in 24 h' : '')),
+      el('div', { class: 'num' }, el('span', { class: 'cost' }, (r.few ? '≈ ' : '') + rub(r.p)),
+        by ? el('small', { title: 'The last 24 hours compared with the typical price' }, (by > 0 ? '▲ ' : '▼ ') + Math.abs(by) + '%') : null));
+  };
+  const draw = () => {
+    const words = norm(state.q).split(/\s+/).filter(Boolean), cat = priceView.cat, by = priceView.sort;
+    const list = priceRows().filter(r => (!cat || r.i.cat === cat || r.i.cat.startsWith(cat + '/')) && words.every(w => r.i.key.includes(w)) &&
+      (by === 'sold' ? r.n > 0 : by === 'up' ? r.n >= 5 && r.by >= 1 : by === 'down' ? r.n >= 5 && r.by <= -1 : true));
+    const name = (a, b) => a.i.name.localeCompare(b.i.name) || a.g - b.g;
+    list.sort(by === 'sold' ? (a, b) => b.n - a.n || name(a, b) : by === 'up' ? (a, b) => b.by - a.by : by === 'down' ? (a, b) => a.by - b.by
+      : by === 'high' ? (a, b) => b.p - a.p || name(a, b) : by === 'low' ? (a, b) => a.p - b.p || name(a, b) : name);
+    count.textContent = group3(list.length) + (list.length === 1 ? ' price' : ' prices');
+    note.replaceChildren('Typical EU auction prices, read from EXBO by themselves: artefacts about every hour, what sells a lot every few hours, the rest once or twice a day. ',
+      /^(up|down)$/.test(by) ? 'Rise and fall compare the last 24 hours with the typical price, for at least 5 sales. ' : '≈ is a rough guide: few sales, or prices that differ a lot. ', ...(marketAt ? ['Newest prices: ', agoEl(Math.max(marketAt, Date.parse((own || {}).fresh) || 0)), '.'] : []));
+    box.replaceChildren(...list.slice(0, shown).map(line));
+    if (!list.length) box.append(el('div', { class: 'empty' }, words.length ? 'No price for that name' + (cat || /^(up|down|sold)$/.test(by) ? ' in this list.' : '.') : marketAt || prices ? 'Nothing in this list right now.' : 'No prices saved yet. They load by themselves when there is internet.'));
+    more.hidden = list.length <= shown;
+  };
+  drawSide();
+  draw();
+  refresh = () => { shown = STEP; draw(); };
+  onPrices = draw;
+  app.replaceChildren(el('div', { class: 'layout' }, side, el('section', { class: 'news' }, bar, note, box, more)));
+}function caseItem(x) {
   const m = byId.get(x.id);
   const look = m && COSM[x.id];
   const under = [x.x ? '×' + x.x.replace('-', '–') : '', x.odds || ''].filter(Boolean).join(' · ');
@@ -3036,7 +3135,7 @@ function route() {
   if (prev === 'looks') looksScroll = window.scrollY;
   if (/^cases(\/|$)/.test(prev)) casesScroll = window.scrollY;
   fromLooks = prev === 'looks' || (fromLooks && prev.startsWith('mod/'));
-  onPrices = onWatch = onNews = null;
+  onPrices = onNews = null;
   if (tab === 'news') { viewNews(); window.scrollTo(0, 0); return; }
   if (tab === 'prices') { viewPrices(); window.scrollTo(0, 0); return; }
   if (tab === 'item' && arg) { hadNav = prev !== ''; return viewItem(rest[0], rest[1]); }
@@ -3069,7 +3168,7 @@ qInput.addEventListener('input', () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(() => {
     state.q = qInput.value;
-    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'prices' || currentRoute === 'news') { location.hash = '#items'; return; }
+    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'news') { location.hash = '#items'; return; }
     if (currentRoute.startsWith('mod/')) { location.hash = '#mod'; return; }
     if (refresh) { refresh(); window.scrollTo(0, 0); }
   }, 120);
@@ -3154,14 +3253,15 @@ function showMeta() {
     (ONLINE ? 'Unofficial fan-made database, not affiliated with EXBO.' : 'After a game update, run update.cmd in this folder to refresh the data.');
 }
 
-loadWatch();
 const lookNews = liveFile(NEWS_URL, 'szdb-news', useNews, fresh => { newsTried = true; if (onNews) onNews(fresh); });
 const lookLive = liveFile(LIVE_URL, 'szdb-live', useLive, fresh => { if (fresh) showPrices(); });
+const lookMarket = liveFile(MARKET_URL, 'szdb-market', useMarket, fresh => { if (fresh) showPrices(); });
 syncPrices();
 showMeta();
 route();
 lookNews();
 lookLive();
+lookMarket();
 })();
 </script>
 </body>

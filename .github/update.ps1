@@ -1488,7 +1488,8 @@ public static class SzBuilder
 
     // { p: typical price of one, n: sales behind it, a / z: the first and last of them, t: when it was read,
     //   few: fewer than 5 sales in the last days, used: only upgraded or worn ones were sold,
-    //   l / lt: price and time of the last sale, d / dn: typical price of the last 24 hours and the sales in them }
+    //   wide: the prices are far apart, so the typical one says little, l / lt: price and time of the last sale,
+    //   d / dn: typical price of the last 24 hours and the sales in them, more: there were more than EXBO shows }
     static Dictionary<string, object> Summary(List<Sale> all, bool perPiece, DateTime since, string now)
     {
         var d = new Dictionary<string, object>();
@@ -1505,12 +1506,13 @@ public static class SzBuilder
         if (pick.Count == 0) return d;
         Converter<Sale, double> each = s => perPiece ? s.Price : s.Price / s.Amount;
         d["p"] = Tidy(MedianOf(pick.ConvertAll(each)));
+        if (pick.Count >= 5 && Spread(pick, !perPiece) > 0.5) d["wide"] = 1;        // half of them more than 1.65 times dearer or cheaper
         d["a"] = Iso(pick[pick.Count - 1].When);
         d["z"] = Iso(pick[0].When);
         d["l"] = Tidy(each(l[0]));
         d["lt"] = Unix(l[0].When);
         var day = l.FindAll(s => s.When >= DateTime.UtcNow.AddDays(-1));
-        if (day.Count > 0) { d["d"] = Tidy(MedianOf(day.ConvertAll(each))); d["dn"] = day.Count; }
+        if (day.Count > 0) { d["d"] = Tidy(MedianOf(day.ConvertAll(each))); d["dn"] = day.Count; if (all.Count >= 195 && all[all.Count - 1].When >= DateTime.UtcNow.AddDays(-1)) d["more"] = 1; }
         return d;
     }
     static double Tidy(double p) { return p < 100 ? Math.Round(p, 2) : Math.Round(p); }
