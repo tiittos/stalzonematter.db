@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="be87014f1bd5">
+<meta name="szdb-version" content="b0b9ce9401c9">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -310,6 +310,57 @@ a.badge:hover { color: var(--text); }
 .pl-row .num { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .pl-row .num small { white-space: nowrap; }
 .pl-row .gr { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--rc); margin-right: 6px; }
+.star { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 19px; line-height: 1; cursor: pointer; }
+.star:hover { background: var(--panel2); color: var(--text); }
+.star[aria-pressed="true"] { color: var(--accent); }
+.acts { display: grid; gap: 8px; margin-top: 10px; }
+.hero .acts .btn { width: 100%; justify-content: center; margin: 0; }
+.fav-strip { display: flex; gap: 10px; margin: 0 0 14px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: thin; }
+.fav-card { flex: none; display: grid; grid-template-columns: 40px auto; align-items: center; gap: 2px 10px; width: 206px; padding: 8px 12px 8px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; text-decoration: none; font-size: 13px; }
+.fav-card:hover { border-color: var(--rc); }
+.fav-card img, .fav-card .noimg { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+.fav-card b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rc); font-weight: 600; }
+.fav-card span { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.goal { margin-bottom: 14px; }
+.goal.at { border-color: var(--accent); }
+.goal-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.goal-h img, .goal-h .noimg { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.goal-h .nm { flex: 1 1 160px; min-width: 0; }
+.goal-h .nm a, .goal-h .nm b { font-size: 16px; font-weight: 700; color: var(--rc); text-decoration: none; overflow-wrap: anywhere; }
+.goal-h small { display: block; color: var(--muted); font-size: 12px; }
+.goal-h select { max-width: 100%; min-width: 0; }
+.goal-bar { height: 8px; border-radius: 4px; background: #3a331c; overflow: hidden; margin: 2px 0 4px; }
+.goal-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.goal-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 110px; align-items: center; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.goal-row img, .goal-row .noimg { width: 40px; height: 40px; object-fit: contain; }
+.goal-row.ok { opacity: .6; }
+.goal-row .nm a { color: var(--rc); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.goal-row small { display: block; color: var(--muted); font-size: 12px; }
+.goal-row small button { padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 12px; }
+.goal-row .left { text-align: right; font-variant-numeric: tabular-nums; }
+.have { display: flex; align-items: center; gap: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.have input { width: 62px; padding: 5px 6px; text-align: right; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.have button { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); color: var(--text); cursor: pointer; }
+.goal-sum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.goal-sum b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.goal-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; font-size: 12.5px; color: var(--muted); }
+.cmp-row { display: grid; grid-template-columns: minmax(120px, 1.1fr) repeat(var(--n), minmax(0, 1fr)); gap: 2px 14px; padding: 4px 0; align-items: baseline; }
+.cmp-row .k { color: var(--muted); }
+.cmp-row .v { text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cmp-row .best { color: #53c353; font-weight: 700; }
+.cmp-head { align-items: stretch; padding-bottom: 12px; }
+.cmp-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
+.cmp-item img, .cmp-item .noimg { width: 100%; max-width: 130px; height: 74px; object-fit: contain; }
+.cmp-item a { color: var(--rc); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; line-height: 1.25; }
+.cmp-item .key { width: 26px; height: 3px; border-radius: 2px; background: var(--key); }
+.cmp-item .go { display: flex; gap: 6px; margin-top: auto; }
+.cmp-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-weight: 700; color: var(--accent); text-transform: uppercase; font-size: 12px; letter-spacing: .06em; }
+.cmp-found { max-height: 320px; overflow: auto; }
+.cmp-find { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); padding: 8px 12px; border-radius: 8px; font: inherit; outline: none; }
+.cmp-find:focus { border-color: var(--accent); }
+.cmp-tip div { display: flex; align-items: center; gap: 7px; }
+.cmp-tip i { width: 12px; height: 3px; border-radius: 2px; }
+.cmp-tip div b { display: inline; }
 .hist { position: relative; touch-action: pan-y; }
 .hist svg { display: block; width: 100%; overflow: visible; }
 .hist text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
@@ -353,6 +404,7 @@ a.badge:hover { color: var(--text); }
 .news-more { display: flex; margin: 16px auto 0; }
 .news-end { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
 @media (min-width: 701px) {
+  .fav-strip { flex-wrap: wrap; overflow: visible; }
   .news-card.first { grid-column: 1 / -1; }
   .news-card.first b { font-size: 21px; }
   .news-card.first p { font-size: 14px; -webkit-line-clamp: 8; }
@@ -364,6 +416,7 @@ a.badge:hover { color: var(--text); }
   .news-card.first b { font-size: 25px; }
   .news-card.first p { font-size: 15px; }
 }
+@media (min-width: 701px) { .side > .subtabs { display: grid; grid-template-columns: 1fr 1fr; } }
 .side .when { font-size: 11px; color: var(--muted); font-weight: 400; display: block; }
 .case-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 8px 0 22px; }
 .case-tile { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--rc);
@@ -527,6 +580,16 @@ a.badge:hover { color: var(--text); }
   .side.open > h4 { margin-top: 12px; }
   .layout > section { order: 4; margin-top: 14px; }
 }
+@media (max-width: 700px) {
+  .subtabs a { padding: 6px 4px; }
+  .goal-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .goal-row .have { grid-column: 2; }
+  .goal-row .left { grid-column: 3; grid-row: 1 / span 2; }
+  .cmp-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .cmp-row .k { grid-column: 1 / -1; font-size: 12px; text-align: center; }
+  .cmp-row:not(.cmp-head) + .cmp-row { border-top: 1px solid var(--line); }
+  .cmp-head .k { display: none; }
+}
 @media (max-width: 400px) { .grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; } }
 @media (max-height: 480px) { header { position: static; } }
 /* fingers need bigger targets, and Safari zooms into fields with smaller text */
@@ -542,6 +605,8 @@ a.badge:hover { color: var(--text); }
   .lvls button, .bd-info .lvls button { min-width: 0; min-height: 40px; }
   .gdots a { height: 30px; }
   .chip { min-height: 38px; }
+  .star, .have button { width: 40px; height: 40px; }
+  .goal-row small button { padding: 8px 0; }
   a.badge { padding: 8px 10px; }
   .badges { align-items: center; }
   .look-f a { padding: 9px 0; }
@@ -567,10 +632,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=be87014f1bd5" charset="utf-8"></script>
-<script src="data/mods.js?v=be87014f1bd5" charset="utf-8"></script>
-<script src="data/prices.js?v=be87014f1bd5" charset="utf-8"></script>
-<script src="data/cases.js?v=be87014f1bd5" charset="utf-8"></script>
+<script src="data/core.js?v=b0b9ce9401c9" charset="utf-8"></script>
+<script src="data/mods.js?v=b0b9ce9401c9" charset="utf-8"></script>
+<script src="data/prices.js?v=b0b9ce9401c9" charset="utf-8"></script>
+<script src="data/cases.js?v=b0b9ce9401c9" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -1008,6 +1073,7 @@ function save() {
 }
 let refresh = null;       // re-renders the current list when the search text changes
 let currentRoute = '';
+const hashRoute = () => { const h = location.hash.replace(/^#\/?/, ''); try { return decodeURIComponent(h); } catch (e) { return h; } };
 let gridScroll = 0;
 
 /* ---------- shared components ---------- */
@@ -1522,7 +1588,7 @@ async function viewItem(id, gradeArg) {
     grade = g;
     history.replaceState(null, '', '#item/' + id + (g ? '/' + g : ''));   // the address opens the same grade again
     currentRoute = 'item/' + id + (g ? '/' + g : '');
-    drawGrades(); draw(); past.draw();
+    drawGrades(); draw(); past.draw(); drawStar();
     gradeBox.children[g].focus({ preventScroll: true });
   };
   const draw = () => {
@@ -1545,6 +1611,17 @@ async function viewItem(id, gradeArg) {
   const other = canPrice(byId.get(id)) ? priceBox(id) : null;
   const past = art || other ? historySection(id, art ? () => grade : null) : null;
   const back = el('button', { class: 'back', onclick: () => { if (hadNav) history.back(); else location.hash = '#items'; } }, '← Back');
+  const starHost = el('button', { class: 'btn', onclick: () => { toggleFav(favKey(id, grade)); drawStar(); } });
+  const drawStar = () => { const on = fav.f.includes(favKey(id, grade)); starHost.textContent = on ? '★ Favourite' : '☆ Add to favourites'; starHost.setAttribute('aria-pressed', String(on)); };
+  const acts = el('div', { class: 'acts' }, starHost,
+    canGoal(byId.get(id)) ? el('button', { class: 'btn', onclick: () => {
+      const G = fav.goals.find(x => x.i === id);
+      if (G) location.hash = '#fav/goal/' + G.k;
+      else if (art) addGoal({ b: it.name + ', ' + GRADES[grade].n, list: [[favKey(id, grade), 1]] });
+      else addGoal({ i: id, n: 1, o: waysTo(id).length ? 0 : -1 });
+    } }, '◎ Set as goal') : null,
+    cmpKind(byId.get(id)) ? el('a', { class: 'btn', href: '#compare/' + id }, '⇄ Compare') : null);
+  drawStar();
   const hero = el('div', { class: 'hero' + (art ? ' art' : ''), style: '--rc:' + r.c },
     el('div', { class: 'ic' }, iconEl(m)),
     el('h1', null, it.name),
@@ -1556,6 +1633,7 @@ async function viewItem(id, gradeArg) {
     variants.length ? [el('div', { class: 'lbl' }, 'Upgrade level'), lvlBox] : null,
     inWorkshop(id) && kindOfItem(byId.get(id)) ? el('a', { class: 'btn primary', href: '#mod/' + id }, '⚙ Customize in Workshop') : null,
     art || isBag(m) || isSuit(m) ? el('button', { class: 'btn build', onclick: () => addToBuild(id, grade, lvl) }, art ? '＋ Add to build' : '＋ Use in build') : null,
+    acts,
     other && other.box,
     el('div', { class: 'idtxt' }, 'ID: ' + it.id),
     el('a', { class: 'ext', href: 'https://stalcraftdb.net/eu/' + encodeURIComponent(it.id), target: '_blank', rel: 'noopener' },
@@ -1608,7 +1686,7 @@ function tierOdds(c, t) {
 }
 function itemTabs(on) {
   const tab = (id, label) => el('a', { href: '#' + id, class: on === id ? 'on' : null, 'aria-current': on === id ? 'page' : null }, label);
-  return el('div', { class: 'subtabs' }, tab('items', 'Items'), allCases.length ? tab('cases', 'Cases') : null, tab('prices', 'Prices'));
+  return el('div', { class: 'subtabs' }, tab('items', 'Items'), allCases.length ? tab('cases', 'Cases') : null, tab('prices', 'Prices'), tab('fav', 'Favourites'));
 }
 
 /* ---------- news: the front page ---------- */
@@ -1643,7 +1721,8 @@ function newsCard(p, first) {
 function viewNews() {
   refresh = null;
   let shown = NEWS_STEP, drawn = '';
-  const note = el('div'), bar = el('div', { class: 'toolbar' }), grid = el('div', { class: 'news-grid' });
+  const note = el('div'), mine = el('div'), bar = el('div', { class: 'toolbar' }), grid = el('div', { class: 'news-grid' });
+  const drawMine = () => { const s = favStrip(), was = mine.firstChild ? mine.firstChild.scrollLeft : 0; mine.replaceChildren(s || ''); if (s) s.scrollLeft = was; };
   const more = el('button', { class: 'btn news-more', onclick: () => { shown += NEWS_STEP; draw(); } }, 'Show older news');
   const drawNote = () => {
     const n = serverNote();
@@ -1667,7 +1746,9 @@ function viewNews() {
     } else if (now !== drawn) { grid.className = 'news-grid'; grid.replaceChildren(...list.slice(0, shown).map((p, k) => newsCard(p, k === 0))); }
     drawn = now;
   };
-  app.replaceChildren(el('div', { class: 'news' }, note, bar, grid, more,
+  drawMine();
+  onPrices = drawMine;
+  app.replaceChildren(el('div', { class: 'news' }, note, mine, bar, grid, more,
     el('p', { class: 'news-end' }, 'EXBO’s official posts on Steam and videos on YouTube. Their texts and pictures belong to EXBO.')));
   onNews = fresh => {
     if (fresh == null) { drawNote(); return; }
@@ -1685,20 +1766,348 @@ setInterval(() => { if (onNews) onNews(); }, 6e4);
 const PRICE_SORTS = [['sold', 'Most sold today'], ['up', 'Biggest rise'], ['down', 'Biggest fall'], ['high', 'Most expensive'], ['low', 'Cheapest'], ['name', 'Name A–Z']];
 const priceView = { sort: 'sold', cat: '' };
 // One row per item, and per grade of an artefact: p typical price, d / n price and sales of the last 24 hours, by: change in %
-function priceRows() {
-  const rows = [], ownNew = own && Date.now() - Date.parse(own.fresh) < DAY;
-  const row = (i, g, p, few, d, n, more) => rows.push({ i, g, p, few, n, more, by: n >= 3 && !few && d ? (d / p - 1) * 100 : null });
-  for (const i of items) {
-    if (isArt(i)) GRADES.forEach((_, g) => {
-      const p = priceOf(i.id, g), r = ownNew && recentOf(i.id, g);
-      if (p) row(i, g, p[0], p[2] !== 'n', r ? r[2] : 0, r ? r[3] : 0);
-    });
-    else {
-      const o = others[i.id], now = o && Date.now() - Date.parse(o.t) < DAY;
-      if (o && o.p && canPrice(i)) row(i, null, o.p, !!(o.few || o.wide), now ? o.d || 0 : 0, now ? o.dn || 0 : 0, o.more);
+function priceRow(i, g) {
+  let p = 0, few = false, d = 0, n = 0, more = false;
+  if (isArt(i)) {
+    const a = priceOf(i.id, g), r = own && Date.now() - Date.parse(own.fresh) < DAY && recentOf(i.id, g);
+    if (a) { p = a[0]; few = a[2] !== 'n'; }
+    if (r) { d = r[2]; n = r[3]; }
+  } else {
+    const o = canPrice(i) ? others[i.id] : null;
+    if (o && o.p) { p = o.p; few = !!(o.few || o.wide); if (Date.now() - Date.parse(o.t) < DAY) { d = o.d || 0; n = o.dn || 0; more = !!o.more; } }
+  }
+  return { i, g: isArt(i) ? g : null, p, few, n, more, by: n >= 3 && !few && d ? (d / p - 1) * 100 : null };
+}
+const priceRows = () => items.flatMap(i => isArt(i) ? GRADES.map((_, g) => priceRow(i, g)) : [priceRow(i)]).filter(r => r.p);
+const byText = r => { const by = r.by == null ? 0 : Math.round(r.by); return by ? (by > 0 ? '▲ ' : '▼ ') + Math.abs(by) + '%' : ''; };
+function priceLine(r) {
+  const c = r.g == null ? rank(r.i.color).c : GRADES[r.g].c, by = byText(r);
+  return el('div', { class: 'pl-row', style: '--rc:' + c }, iconEl(r.i),
+    el('div', { class: 'nm' }, el('a', { href: '#item/' + r.i.id + (r.g ? '/' + r.g : '') }, r.i.name),
+      el('small', null, r.g == null ? catLabel(r.i.cat) : [el('span', { class: 'gr' }), GRADES[r.g].n], r.n ? ' · ' + group3(r.n) + (r.more ? '+' : '') + ' sold in 24 h' : '')),
+    el('div', { class: 'num' }, r.p ? el('span', { class: 'cost' }, (r.few ? '≈ ' : '') + rub(r.p)) : el('small', null, 'no price'),
+      by ? el('small', { title: 'The last 24 hours compared with the typical price' }, by) : null),
+    starBtn(favKey(r.i.id, r.g), r.i.name));
+}
+
+/* ---------- favourites and goals: saved in the browser ----------
+   f: ["item" or "artefact/grade"]. goals: { k: its number, i: item, n: how many, o: which way to get it (-1: buy it) } or
+   { k, b: name of a build, list: [[key, count]] }, both with have: { key: count } and parts: { key: way }, the needed items
+   that are themselves split into what they are made from. */
+const LIVE_PAGE = 'https://tiittos.github.io/stalzonematter.db/';
+const MAX_FAV = 200, MAX_GOALS = 30;
+const favKey = (id, g) => isArt(byId.get(id)) ? id + '/' + (GRADES[g] ? Number(g) : 0) : id;
+const cleanKey = k => { const [id, g] = String(k).split('/'); return byId.has(id) ? (g == null ? id : favKey(id, g)) : null; };
+const count0 = v => Math.min(1e6, Math.max(0, Math.round(Number(v)) || 0));
+const cleanMap = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).slice(0, 300).map(([k, v]) => [cleanKey(k), count0(v)]).filter(x => x[0]));
+function cleanFav(j) {
+  j = j && typeof j === 'object' ? j : {};
+  const f = [...new Set((Array.isArray(j.f) ? j.f : []).map(k => { const c = cleanKey(k); return c && favKey(...c.split('/')); }).filter(Boolean))].slice(0, MAX_FAV);
+  const goals = (Array.isArray(j.goals) ? j.goals : []).map(G => {
+    if (!G || typeof G !== 'object') return null;
+    const base = { k: Number(G.k) || 0, have: cleanMap(G.have), parts: cleanMap(G.parts) };
+    if (Array.isArray(G.list)) {
+      const list = G.list.slice(0, 40).map(x => Array.isArray(x) ? [cleanKey(x[0]), Math.max(1, count0(x[1]))] : [null]).filter(x => x[0]);
+      return list.length ? Object.assign(base, { b: String(G.b || 'Build').slice(0, 60), list }) : null;
+    }
+    return byId.has(G.i) ? Object.assign(base, { i: G.i, n: Math.max(1, count0(G.n)), o: Number(G.o) === -1 ? -1 : count0(G.o) }) : null;
+  }).filter(Boolean).slice(0, MAX_GOALS);
+  return { f, goals };
+}
+let fav = { f: [], goals: [] };
+function loadFav() { try { fav = cleanFav(JSON.parse(localStorage.getItem('szdb-fav') || 'null')); } catch (e) {} }
+function saveFav() { try { localStorage.setItem('szdb-fav', JSON.stringify(fav)); } catch (e) {} }
+loadFav();
+window.addEventListener('storage', e => { if (e.key === 'szdb-fav') { loadFav(); if (onPrices) onPrices(); } });       // changed in another tab
+function toggleFav(key) {
+  const k = fav.f.indexOf(key);
+  if (k >= 0) fav.f.splice(k, 1); else { fav.f.unshift(key); fav.f.length = Math.min(fav.f.length, MAX_FAV); }
+  saveFav();
+  return k < 0;
+}
+function starBtn(key, name) {
+  const b = el('button', { class: 'star', onclick: () => { toggleFav(key); show(); } });
+  const show = () => { const on = fav.f.includes(key); b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', name + (on ? ': remove from favourites' : ': add to favourites')); b.title = on ? 'Remove from favourites' : 'Add to favourites'; };
+  show();
+  return b;
+}
+// Every way to get an item other than buying it: { type, where, cost, cur, items: [{ item, amount }], out: how many come out }
+const waysKept = new Map();
+function waysTo(id) {
+  let list = waysKept.get(id);
+  if (list) return list;
+  const seen = new Map();
+  list = [];
+  for (const e of barterBy.get(id) || []) for (const o of e.offers) {
+    const k = JSON.stringify(o), same = seen.get(k), at = e.s + ' (level ' + e.lvl + ')';
+    if (same) { same.where.push(at); continue; }
+    const w = { type: 'Barter', where: [at], cost: o.cost || 0, cur: o.currency || 'money', items: o.requiredItems || [], out: 1 };
+    seen.set(k, w); list.push(w);
+  }
+  for (const o of handOffers.get(id) || []) list.push({ type: 'Barter', where: [], cost: o.cost || 0, cur: o.currency || 'money', items: o.requiredItems || [], out: 1 });
+  for (const r of craftBy.get(id) || []) list.push({ type: 'Craft', where: [BENCH[r.bench] || hum(r.bench)], cost: 0, cur: 'money', items: r.ingredients || [],
+    out: Math.max(1, Number(((r.result || []).find(x => x.item === id) || {}).amount) || 1) });
+  list = list.filter(w => w.items.length || w.cost);
+  waysKept.set(id, list);
+  return list;
+}
+// What sets one way apart from the others: the things not all of them ask for.
+function wayLabel(w, all) {
+  const same = all.filter(x => x.type === w.type), has = (x, q) => x.items.some(y => y.item === q.item && y.amount === q.amount);
+  const own = w.items.filter(q => same.length < 2 || !same.every(x => has(x, q))), show = (own.length ? own : w.items).slice(0, 2), rest = w.items.length - show.length;
+  return w.type + ': ' + show.map(q => ((byId.get(q.item) || {}).name || q.item) + ' ×' + group3(q.amount)).join(', ') + (rest ? ' + ' + rest + ' more' : '') +
+    (w.cost && same.some(x => x.cost !== w.cost) ? ', ' + group3(w.cost) + ' ' + (CURRENCY[w.cur] || w.cur) : '') + (w.out > 1 ? ' (makes ' + w.out + ')' : '');
+}
+const wayText = w => w.type + (w.where.length ? (w.type === 'Craft' ? ': ' : ' at ') + w.where[0] + (w.where.length > 1 ? ' and ' + (w.where.length - 1) + ' more' : '') : '') + (w.out > 1 ? ', makes ' + w.out : '');
+// What a goal still asks for: need { key: count }, fee { currency: amount }, split: the keys taken apart
+function goalNeeds(G) {
+  const need = new Map(), fee = {}, split = new Set();
+  const take = (w, times, from) => { if (w.cost) fee[w.cur] = (fee[w.cur] || 0) + w.cost * times; for (const q of w.items) want(q.item, q.amount * times, from); };
+  const want = (key, n, from) => {
+    const w = waysTo(key.split('/')[0])[G.parts[key]];
+    if (w && !from.includes(key) && from.length < 8) { split.add(key); take(w, Math.ceil(n / w.out), from.concat(key)); }       // from: recipes can go in circles
+    else need.set(key, (need.get(key) || 0) + n);
+  };
+  const w = G.list ? null : waysTo(G.i)[G.o];
+  if (G.list) G.list.forEach(([k, n]) => want(k, n, []));
+  else if (w) take(w, Math.ceil(G.n / w.out), [G.i]);
+  else need.set(G.i, G.n);
+  return { need, fee, split };
+}
+function goalState(G) {
+  const N = goalNeeds(G), rows = [];
+  let cost = N.fee.money || 0, ready = 0, part = 0, noPrice = 0, about = false;
+  for (const [key, n] of N.need) {
+    const [id, g] = key.split('/'), i = byId.get(id), have = Math.min(n, G.have[key] || 0), left = n - have;
+    const r = i ? priceRow(i, g == null ? 0 : Number(g)) : null, p = r ? r.p : 0;
+    if (left <= 0) ready++;
+    part += have / n;
+    if (left > 0) { if (p) { cost += p * left; if (r.few || (g == null && isArt(i))) about = true; } else noPrice++; }
+    rows.push({ key, id, g, i, n, have, left, p });
+  }
+  return { rows, split: [...N.split], fee: N.fee, cost, ready, noPrice, about, done: rows.length > 0 && ready === rows.length, part: rows.length ? part / rows.length : 1 };
+}
+const goalName = G => G.list ? G.b : byId.get(G.i).name;
+function addGoal(G) {
+  G = cleanFav({ goals: [Object.assign({ k: Date.now(), have: {}, parts: {} }, G)] }).goals[0];
+  if (!G) return;
+  fav.goals.unshift(G);
+  fav.goals.length = Math.min(fav.goals.length, MAX_GOALS);
+  saveFav();
+  location.hash = '#fav/goal/' + G.k;
+}
+const canGoal = i => !!i && (waysTo(i.id).length > 0 || isArt(i) || canPrice(i));
+
+// On the front page: the favourites' prices and how far the goals are.
+function favStrip() {
+  if (!fav.f.length && !fav.goals.length) return null;
+  const many = fav.goals.length + fav.f.length;
+  return el('div', { class: 'fav-strip', role: 'group', 'aria-label': 'My favourites and goals' },
+    fav.goals.map(G => { const s = goalState(G), i = G.list ? byId.get(G.list[0][0].split('/')[0]) : byId.get(G.i);
+      return el('a', { class: 'fav-card', href: '#fav/goal/' + G.k, style: '--rc:' + rank(i.color).c, title: 'Goal: ' + goalName(G) }, iconEl(i), el('b', null, '◎ ' + goalName(G)),
+        el('span', null, s.done ? 'Everything is ready' : Math.floor(s.part * 100) + '%' + (s.cost ? ' · ' + priceShort(s.cost) + ' ₽ to go' : ''))); }).slice(0, 12),
+    fav.f.slice(0, Math.max(0, 12 - fav.goals.length)).map(key => { const [id, g] = key.split('/'), i = byId.get(id), r = priceRow(i, Number(g)), by = byText(r);
+      return el('a', { class: 'fav-card', href: '#item/' + id + (Number(g) ? '/' + g : ''), style: '--rc:' + (r.g == null ? rank(i.color).c : GRADES[r.g].c), title: i.name + (r.g == null ? '' : ', ' + GRADES[r.g].n) }, iconEl(i), el('b', null, i.name),
+        el('span', null, r.p ? (r.few ? '≈ ' : '') + (r.p >= 1e7 ? priceShort(r.p) + ' ₽' : rub(r.p)) + (by ? ' ' + by : '') : 'no price')); }),
+    many > 12 ? el('a', { class: 'btn', href: '#fav' }, 'All ' + many + ' →') : null);
+}
+
+const packFav = () => btoa(unescape(encodeURIComponent(JSON.stringify(fav)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unpackFav = s => { try { return cleanFav(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))))); } catch (e) { return null; } };
+function viewFav(what, arg) {
+  refresh = null;
+  const inbox = el('div'), goalsHost = el('div'), list = el('div', { class: 'pl-box' }), share = el('div');
+  const plural = (n, one, more) => n + ' ' + (n === 1 ? one : more);
+  function goalCard(G) {
+    const box = el('div', { class: 'pl-box goal' + (what === 'goal' && String(G.k) === arg ? ' at' : ''), 'data-goal': G.k });
+    const set = (fn, focus) => { fn(); saveFav(); draw(); const f = focus && box.querySelector(focus); if (f) f.focus({ preventScroll: true }); };
+    function draw() {
+      const s = goalState(G), i = G.list ? byId.get(G.list[0][0].split('/')[0]) : byId.get(G.i), ways = G.list ? [] : waysTo(G.i), buy = !G.list && (isArt(i) || canPrice(i));
+      const num = (key, value, max, label, fn) => el('input', { type: 'number', min: '0', inputmode: 'numeric', value: String(value), 'data-f': key, 'aria-label': label, onfocus: e => e.target.select(),
+        onchange: e => fn(Math.min(max, count0(e.target.value))) });
+      const way = ways.length + buy > 1 ? el('select', { 'data-f': 'way', 'aria-label': 'How to get it', onchange: e => set(() => { G.o = Number(e.target.value); }, '[data-f=way]') },
+        ways.map((w, k) => el('option', { value: k }, wayLabel(w, ways))), buy ? el('option', { value: -1 }, 'Buy it on the auction') : null) : null;
+      if (way) way.value = ways[G.o] ? G.o : -1;
+      box.replaceChildren(
+        el('div', { class: 'goal-h', style: '--rc:' + rank(i.color).c }, iconEl(i),
+          el('div', { class: 'nm' }, G.list ? el('b', null, G.b) : el('a', { href: '#item/' + G.i }, i.name), el('small', null, G.list ? 'Build: ' + plural(G.list.length, 'item', 'items') + ', without upgrades' : ways[G.o] ? wayText(ways[G.o]) : '')),
+          way, G.list ? null : el('label', { class: 'have' }, 'How many', num('n', G.n, 9999, 'How many ' + i.name, v => set(() => { G.n = Math.max(1, v); }, '[data-f=n]'))),
+          el('button', { class: 'btn', 'aria-label': 'Delete the goal ' + goalName(G), onclick: () => { const k = fav.goals.indexOf(G); fav.goals.splice(k, 1); saveFav(); drawGoals({ G, k }); } }, 'Delete')),
+        el('div', { class: 'goal-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.floor(s.part * 100)), 'aria-label': 'Progress' }, el('i', { style: 'width:' + s.part * 100 + '%' })),
+        s.split.length ? el('div', { class: 'goal-parts' }, 'Split into parts:', s.split.map(key => el('button', { class: 'pill', title: 'Ask for the whole item again', onclick: () => set(() => { delete G.parts[key]; }) }, byId.get(key.split('/')[0]).name + ' ×'))) : '',
+        ...s.rows.map(r => {
+          const name = r.i ? r.i.name : r.id, more = r.i && r.key !== G.i ? waysTo(r.id) : [], sel = CSS.escape(r.key);
+          const give = v => set(() => { if (v > 0) G.have[r.key] = v; else delete G.have[r.key]; }, '[data-f="' + sel + '"]');
+          return el('div', { class: 'goal-row' + (r.left ? '' : ' ok'), style: '--rc:' + (r.g != null ? GRADES[r.g].c : rank(r.i && r.i.color).c) }, iconEl(r.i),
+            el('div', { class: 'nm' }, el('a', { href: '#item/' + r.key }, name), el('small', null, r.p ? rub(r.p) + ' each' : r.i && (isArt(r.i) || canPrice(r.i)) ? 'no price' : 'can’t be bought',
+              more.length && r.left ? [' · ', el('button', { onclick: () => set(() => { G.parts[r.key] = 0; }) }, 'split into parts')] : null)),
+            el('div', { class: 'have' }, el('button', { 'aria-label': name + ': one less', 'data-m': r.key, onclick: () => set(() => { if (r.have > 1) G.have[r.key] = r.have - 1; else delete G.have[r.key]; }, '[data-m="' + sel + '"]') }, '−'),
+              num(r.key, r.have, r.n, 'How many ' + name + ' you have', give), '/ ' + group3(r.n),
+              el('button', { 'aria-label': name + ': one more', 'data-p': r.key, onclick: () => set(() => { G.have[r.key] = Math.min(r.n, r.have + 1); }, '[data-p="' + sel + '"]') }, '+')),
+            el('div', { class: 'left' }, r.left ? (r.p ? rub(r.p * r.left) : '') : '✓ ready'));
+        }),
+        ...Object.entries(s.fee).map(([cur, n]) => el('div', { class: 'goal-sum' }, el('span', null, 'Barter fee'), money(n, cur))),
+        el('div', { class: 'goal-sum' }, el('span', null, s.done ? '✓ You have everything' : s.ready + ' of ' + s.rows.length + ' ready' + (s.noPrice ? ', ' + plural(s.noPrice, 'item has', 'items have') + ' no price' : '')),
+          s.cost ? el('span', null, 'Still to pay ', el('b', null, (s.about ? '≈ ' : '') + rub(s.cost))) : ''));
+    }
+    draw();
+    box.redraw = draw;
+    return box;
+  }
+  function drawGoals(gone) {
+    goalsHost.replaceChildren(...(gone ? [el('div', { class: 'bd-undo', role: 'status' }, el('span', null, 'Deleted the goal “' + goalName(gone.G) + '”.'),
+      el('button', { class: 'btn', onclick: () => { fav.goals.splice(gone.k, 0, gone.G); saveFav(); drawGoals(); } }, 'Undo'))] : []), ...fav.goals.map(goalCard));
+    if (!fav.goals.length && !gone) goalsHost.append(el('div', { class: 'pl-box' }, el('h2', null, 'Goals'), el('p', null, 'Open an item and choose “Set as goal”, or do it with a whole build on the Builds page. Here you see what you still need and what it costs.')));
+    drawShare();
+  }
+  function drawList() {
+    list.replaceChildren(el('h2', null, 'Favourites' + (fav.f.length ? ' (' + fav.f.length + ')' : '')),
+      ...(fav.f.length ? fav.f.map(key => { const [id, g] = key.split('/'); return priceLine(priceRow(byId.get(id), Number(g))); })
+        : [el('p', null, 'Nothing here yet. Tap the ☆ of an item, here or on the Prices page, and its price also shows on the front page.')]));
+  }
+  function drawShare() {
+    share.replaceChildren();
+    if (!fav.f.length && !fav.goals.length) return;
+    const said = el('span', { role: 'status', class: 'gnote' });
+    share.append(el('div', { class: 'pl-box' }, el('h2', null, 'On another device'), el('p', null, 'Favourites and goals are saved on this device only. Copy a link, send it to yourself and open it there to add them.'),
+      el('p', { style: 'margin-top:10px' }, el('button', { class: 'btn', onclick: async () => {
+        const ok = await copyText((ONLINE ? location.href.split('#')[0] : LIVE_PAGE) + '#fav/add/' + packFav());
+        said.textContent = ok ? 'Copied ✓' : 'The browser did not allow copying.';
+      } }, 'Copy the link'), ' ', said)));
+  }
+  if (what === 'add') {
+    const got = unpackFav(arg || '');
+    const close = () => { history.replaceState(null, '', '#fav'); currentRoute = 'fav'; inbox.replaceChildren(); };
+    inbox.append(el('div', { class: 'pl-box goal at' }, el('h2', null, got ? 'This link has ' + plural(got.f.length, 'favourite', 'favourites') + ' and ' + plural(got.goals.length, 'goal', 'goals') : 'This link is not complete'),
+      el('p', null, got ? 'Add them to this device? What you already have here stays; a goal that is on both gets the counts from the link.' : 'Copy it again on the other device.'),
+      el('p', { style: 'margin-top:10px' }, got ? el('button', { class: 'btn primary', onclick: () => {
+        const at = new Map(got.goals.map(G => [G.k, G]));
+        fav = cleanFav({ f: [...fav.f, ...got.f], goals: [...fav.goals.map(G => at.get(G.k) || G), ...got.goals.filter(G => !fav.goals.some(x => x.k === G.k))] });
+        saveFav(); close(); drawGoals(); drawList();
+      } }, 'Add them') : null, ' ', el('button', { class: 'btn', onclick: close }, got ? 'Not now' : 'Close'))));
+  }
+  drawGoals(); drawList();
+  onPrices = () => {
+    if (list.contains(document.activeElement) || goalsHost.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;       // not while a number is being typed
+    drawList(); goalsHost.querySelectorAll('.goal').forEach(b => b.redraw && b.redraw());
+  };
+  app.replaceChildren(el('div', { class: 'layout' }, el('aside', { class: 'side' }, itemTabs('fav')), el('section', { class: 'news' }, inbox, goalsHost, list, share)));
+  const at = what === 'goal' && goalsHost.querySelector('.goal.at');
+  if (at) at.scrollIntoView({ block: 'start' }); else if (what === 'goal') window.scrollTo(0, 0);
+}
+
+/* ---------- compare: #compare/item@level/item@level ---------- */
+const CMP_COLORS = ['#338ced', '#e76624', '#00a888'];      // tested for colour blindness on this dark background
+const cmpKind = i => !i ? '' : i.cat === 'weapon/melee' ? 'melee' : /^weapon\//.test(i.cat) ? 'weapon' : isSuit(i) ? 'armor' : '';
+const CMP_NONE = /durability$|burst_shots$/;
+const CMP_LOWER = /info\.weight$|spread(_factor)?$|recoil(_factor|_gain|_bonus)?$|recoil_multiplier$|wiggle|reload_time|draw_time$|holster_time$|aim_switch$|switch_cooldown$|burst_delay$|stamina_modifier$|_accumulation$/;
+const statDir = k => CMP_NONE.test(k) ? 0 : CMP_LOWER.test(k) ? -1 : 1;
+let cmpDiff = false;
+function statRows(it, lvl) {
+  const out = [], seen = new Set();
+  for (const b of blocksAt(it, lvl) || []) {
+    if (!b || !Array.isArray(b.elements) || b.tk === K.attBlock || b.tk === K.upgBlock) continue;
+    for (const e of b.elements) {
+      if (!e || !e.k || seen.has(e.k)) continue;
+      seen.add(e.k);
+      const f = e.formatted || {}, v = e.type === 'range' ? (Math.abs(e.min + e.max) < 1e-6 ? Math.abs(e.max) : (e.min + e.max) / 2) : e.type === 'numeric' ? e.value : null;
+      if (e.type === 'key-value') out.push({ g: txt(b.title) || 'General', k: e.k, n: txt(e.key), t: txt(e.value), v: null });
+      else if (typeof v === 'number') out.push({ g: txt(b.title) || 'General', k: e.k, n: txt(e.name), t: txt(f.value != null ? f.value : fmtNum(v)), v });
     }
   }
-  return rows;
+  return out;
+}
+function damageChart(list) {                 // [{ name, color, b: the damage block }]
+  const host = el('div', { class: 'hist', style: 'height:220px' }), tip = el('div', { class: 'hist-tip cmp-tip', hidden: true });
+  const n = v => Number(v) || 0, H = 220, top = 12, foot = 26, left = 40, right = 12;
+  const L = list.map(({ name, color, b }) => ({ name, color, s: n(b.startDamage), e: n(b.endDamage), a: n(b.damageDecreaseStart), z: n(b.damageDecreaseEnd), max: n(b.maxDistance) || n(b.damageDecreaseEnd) || 1 }));
+  const at = (w, d) => d > w.max ? null : d <= w.a ? w.s : d >= w.z ? w.e : w.s + (w.e - w.s) * (d - w.a) / ((w.z - w.a) || 1);
+  const far = Math.max(...L.map(w => w.max)), high = Math.max(...L.map(w => Math.max(w.s, w.e))) * 1.08, nice = m => { const t = 10 ** Math.floor(Math.log10(m)); return [1, 2, 2.5, 5, 10].find(k => k * t >= m) * t; };
+  let W = 0, x, y;
+  const draw = () => {
+    W = host.clientWidth;
+    if (!W) return;
+    x = d => left + d / far * (W - left - right); y = v => top + (1 - v / high) * (H - top - foot);
+    const sy = nice(high / 4), sx = nice(far / Math.max(2, Math.floor(W / 110)));
+    let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">`;
+    for (let v = 0; v <= high; v += sy) s += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="#2a302b"/><text x="${left - 7}" y="${y(v) + 4}" text-anchor="end">${fmtNum(v)}</text>`;
+    for (let d = 0; d <= far; d += sx) s += `<text x="${x(d)}" y="${H - 6}" text-anchor="${x(d) > W - 24 ? 'end' : 'middle'}">${fmtNum(d)} m</text>`;
+    for (const w of L) s += `<polyline points="${[[0, w.s], [Math.min(w.a, w.max), w.s], [Math.min(w.z, w.max), at(w, Math.min(w.z, w.max))], [w.max, at(w, w.max)]].map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${w.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(w.max)}" cy="${y(at(w, w.max))}" r="4" fill="${w.color}" stroke="#161a17" stroke-width="2"/>`;
+    host.innerHTML = s + `<line class="at" y1="${top}" y2="${H - foot}" stroke="#8e958f" visibility="hidden"/></svg>`;       // only numbers and fixed colours in it
+    host.firstChild.setAttribute('aria-label', 'Damage over distance: ' + L.map(w => w.name + ' ' + fmtNum(w.s) + ' to ' + fmtNum(w.e)).join(', '));
+    tip.hidden = true;
+    host.append(tip);
+  };
+  const off = () => { tip.hidden = true; const a = host.querySelector('.at'); if (a) a.setAttribute('visibility', 'hidden'); };
+  const on = e => {
+    if (!x) return;
+    const px = Math.max(left, Math.min(W - right, e.clientX - host.getBoundingClientRect().left)), d = Math.round((px - left) / (W - left - right) * far), a = host.querySelector('.at');
+    a.setAttribute('x1', x(d)); a.setAttribute('x2', x(d)); a.setAttribute('visibility', 'visible');
+    tip.hidden = false;
+    tip.replaceChildren(d + ' m', ...L.map(w => { const v = at(w, d); return el('div', null, el('i', { style: 'background:' + w.color }), el('b', null, v == null ? 'out of range' : fmtNum(v)), w.name); }));
+    const tw = tip.offsetWidth, l = x(d) + 12 + tw > W ? x(d) - 12 - tw : x(d) + 12;
+    tip.style.left = Math.max(0, l) + 'px';
+  };
+  host.addEventListener('pointermove', on); host.addEventListener('pointerdown', on); host.addEventListener('pointerleave', off);
+  new ResizeObserver(() => requestAnimationFrame(() => { if (host.clientWidth !== W) draw(); })).observe(host);
+  return host;
+}
+async function viewCompare(parts) {
+  refresh = null;
+  let list = [];
+  for (const p of parts) {
+    const [id, l] = p.split('@'), i = byId.get(id);
+    if (cmpKind(i) && list.length < 3 && (!list.length || cmpKind(list[0].i) === cmpKind(i))) list.push({ i, l: level(l) });
+  }
+  const route0 = currentRoute;
+  if (!app.querySelector('.cmp')) { app.replaceChildren(el('div', { class: 'loading' }, 'Loading…')); window.scrollTo(0, 0); }
+  await Promise.all(list.map(x => loadItem(x.i.id).then(it => { x.it = it; }, () => {})));
+  if (currentRoute !== route0) return;
+  list = list.filter(x => x.it);
+  for (const x of list) { const v = x.it.variants || []; x.max = v.length ? v[v.length - 1].n : 0; x.l = Math.min(x.l, x.max); }
+  const go = next => { location.replace('#compare/' + next.map(x => x.i.id + (x.l ? '@' + x.l : '')).join('/')); };
+  const kind = list.length ? cmpKind(list[0].i) : '';
+  const head = el('div', { class: 'cmp-row cmp-head', style: '--n:' + Math.max(1, list.length) }, el('span', { class: 'k' }),
+    list.map((x, k) => el('div', { class: 'cmp-item', style: '--rc:' + rank(x.i.color).c + ';--key:' + CMP_COLORS[k] }, iconEl(x.i), el('a', { href: '#item/' + x.i.id }, x.i.name), kind === 'weapon' && list.length > 1 ? el('span', { class: 'key' }) : null,
+      el('div', { class: 'go' }, x.max ? el('select', { 'aria-label': 'Upgrade level of ' + x.i.name, onchange: e => { x.l = Number(e.target.value); go(list); } }, Array.from({ length: x.max + 1 }, (_, n) => el('option', { value: n, selected: n === x.l }, '+' + n))) : null,
+        el('button', { class: 'btn', 'aria-label': 'Remove ' + x.i.name, onclick: () => go(list.filter(y => y !== x)) }, '×')))));
+  const table = el('div');
+  const drawTable = () => {
+    const all = list.map(x => new Map(statRows(x.it, x.l).map(r => [r.k, r]))), groups = new Map();
+    for (const m of all) for (const r of m.values()) { if (!groups.has(r.g)) groups.set(r.g, new Map()); if (![...groups.values()].some(g => g.has(r.k))) groups.get(r.g).set(r.k, r.n); }
+    const line = (name, cells, best) => el('div', { class: 'cmp-row', style: '--n:' + list.length }, el('span', { class: 'k' }, name), cells.map((c, k) => el('span', { class: 'v' + (best && best[k] ? ' best' : '') }, c)));
+    const out = [line('EU price', list.map(x => { const r = priceRow(x.i); return r.p ? (r.few ? '≈ ' : '') + rub(r.p) : '–'; }))];
+    for (const [g, keys] of groups) {
+      const rows = [];
+      for (const [k, name] of keys) {
+        const cells = all.map(m => m.get(k)), dir = statDir(k);
+        // an artefact-like bonus that an armor doesn't list is simply 0; anything else that is missing can't be compared
+        const vals = cells.map(c => c ? c.v : k.startsWith(FACTOR) ? 0 : null), known = vals.filter(v => v != null), hi = Math.max(...known), lo = Math.min(...known), differ = known.length > 1 && hi - lo > 1e-9;
+        if (cmpDiff && new Set(cells.map(c => c ? c.t : '')).size < 2) continue;
+        rows.push(line(name, cells.map(c => c ? c.t : '–'), dir && differ ? vals.map(v => v != null && Math.abs(v - (dir > 0 ? hi : lo)) < 1e-9) : null));
+      }
+      if (rows.length) out.push(el('div', { class: 'cmp-group' }, g), ...rows);
+    }
+    const dmg = list.map((x, k) => ({ name: x.i.name, color: CMP_COLORS[k], b: (blocksAt(x.it, x.l) || []).find(b => b && b.type === 'damage') })).filter(x => x.b);
+    if (dmg.length > 1) out.push(el('div', { class: 'cmp-group' }, 'Damage over distance'), damageChart(dmg));
+    table.replaceChildren(...out);
+  };
+  const find = el('input', { class: 'cmp-find', type: 'search', placeholder: list.length ? 'Add another ' + (kind === 'armor' ? 'armor' : kind === 'melee' ? 'melee weapon' : 'weapon') + ' to compare…' : 'Type the name of a weapon or armor…', 'aria-label': 'Find an item to compare', autocomplete: 'off', oninput: () => drawFound() });
+  const found = el('div', { class: 'cmp-found' });
+  const drawFound = () => {
+    const words = norm(find.value).split(/\s+/).filter(Boolean);
+    const hits = !words.length ? [] : items.filter(i => cmpKind(i) && (!kind || cmpKind(i) === kind) && !list.some(x => x.i === i) && words.every(w => i.key.includes(w)))
+      .sort((a, b) => a.name.localeCompare(b.name) || rank(a.color).o - rank(b.color).o);
+    found.replaceChildren(...hits.slice(0, 40).map(i => el('div', { class: 'pl-row', style: '--rc:' + rank(i.color).c }, iconEl(i), el('div', { class: 'nm' }, el('b', null, i.name), el('small', null, catLabel(i.cat) + ' · ' + rank(i.color).n)),
+      el('button', { class: 'btn', 'aria-label': 'Compare with ' + i.name, onclick: () => go([...list, { i, l: list.length ? list[0].l : 0 }]) }, '＋ Compare'))));
+    if (words.length && !hits.length) found.append(el('div', { class: 'cnt', style: 'padding:8px 4px' }, 'No item with that name.'));
+  };
+  if (list.length) drawTable();
+  onPrices = list.length ? drawTable : null;
+  app.replaceChildren(el('button', { class: 'back', onclick: () => { if (hadNav || list.length) location.hash = list.length ? '#item/' + list[0].i.id : '#items'; else location.hash = '#items'; } }, '← Back'),
+    el('section', { class: 'news cmp' }, list.length < 3 ? el('div', { class: 'pl-box' }, el('h2', null, 'Compare side by side'), find, found) : '',
+      list.length ? el('div', { class: 'pl-box' }, head, list.length > 1 ? el('label', { class: 'toggle' }, el('input', { type: 'checkbox', checked: cmpDiff, onchange: e => { cmpDiff = e.target.checked; drawTable(); } }), 'Only show differences') : '', table) : '',
+      list.length > 1 ? el('div', { class: 'gnote' }, 'Green is the better value. Without attachments.') : ''));
 }
 function viewPrices() {
   const STEP = 60;
@@ -1712,14 +2121,6 @@ function viewPrices() {
   const sort = el('select', { 'aria-label': 'Sort by', onchange: e => { priceView.sort = e.target.value; shown = STEP; draw(); } }, PRICE_SORTS.map(([v, n]) => el('option', { value: v }, n)));
   sort.value = priceView.sort;
   bar.append(sort, count);
-  const line = r => {
-    const c = r.g == null ? rank(r.i.color).c : GRADES[r.g].c, by = r.by == null ? 0 : Math.round(r.by);
-    return el('div', { class: 'pl-row', style: '--rc:' + c }, iconEl(r.i),
-      el('div', { class: 'nm' }, el('a', { href: '#item/' + r.i.id + (r.g ? '/' + r.g : '') }, r.i.name),
-        el('small', null, r.g == null ? catLabel(r.i.cat) : [el('span', { class: 'gr' }), GRADES[r.g].n], r.n ? ' · ' + group3(r.n) + (r.more ? '+' : '') + ' sold in 24 h' : '')),
-      el('div', { class: 'num' }, el('span', { class: 'cost' }, (r.few ? '≈ ' : '') + rub(r.p)),
-        by ? el('small', { title: 'The last 24 hours compared with the typical price' }, (by > 0 ? '▲ ' : '▼ ') + Math.abs(by) + '%') : null));
-  };
   const draw = () => {
     const words = norm(state.q).split(/\s+/).filter(Boolean), cat = priceView.cat, by = priceView.sort;
     const list = priceRows().filter(r => (!cat || r.i.cat === cat || r.i.cat.startsWith(cat + '/')) && words.every(w => r.i.key.includes(w)) &&
@@ -1730,7 +2131,7 @@ function viewPrices() {
     count.textContent = group3(list.length) + (list.length === 1 ? ' price' : ' prices');
     note.replaceChildren('Typical EU auction prices, read from EXBO by themselves: artefacts about every hour, what sells a lot every few hours, the rest once or twice a day. ',
       /^(up|down)$/.test(by) ? 'Rise and fall compare the last 24 hours with the typical price, for at least 5 sales. ' : '≈ is a rough guide: few sales, or prices that differ a lot. ', ...(marketAt ? ['Newest prices: ', agoEl(Math.max(marketAt, Date.parse((own || {}).fresh) || 0)), '.'] : []));
-    box.replaceChildren(...list.slice(0, shown).map(line));
+    box.replaceChildren(...list.slice(0, shown).map(priceLine));
     if (!list.length) box.append(el('div', { class: 'empty' }, words.length ? 'No price for that name' + (cat || /^(up|down|sold)$/.test(by) ? ' in this list.' : '.') : marketAt || prices ? 'Nothing in this list right now.' : 'No prices saved yet. They load by themselves when there is internet.'));
     more.hidden = list.length <= shown;
   };
@@ -2482,7 +2883,7 @@ async function viewWorkshop(id, lvlArg, idsArg) {
   function syncUrl() {
     const ids = selIds(ws.sel);
     history.replaceState(null, '', '#mod/' + id + '/' + ws.lvl + (ids.length ? '/' + ids.join(',') : ''));
-    currentRoute = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    currentRoute = hashRoute();
   }
   function drawStats() {
     const blocks = computeBuild(blocksAt(it, ws.lvl), selIds(withPreview()));
@@ -2834,6 +3235,11 @@ async function viewBuild() {
     nameIn.value = n;
     drawUndo();
   } }, 'Save');
+  const goalBtn = el('button', { class: 'btn', title: 'See what you still need for this build and what it costs', onclick: () => {
+    const b = bd.cur, n = new Map();
+    for (const key of [b.a, b.c, ...b.s.filter(Boolean).map(s => favKey(s.i, s.g))]) if (key) n.set(key, (n.get(key) || 0) + 1);
+    if (n.size) addGoal({ b: nameIn.value.trim() || 'My build', list: [...n] });
+  } }, '◎ Set as goal');
 
   function draw() { pv = null; drawUndo(); drawGear(); drawSlots(); drawPanel(); drawTotals(); }
   // an ordinary change: nothing to take back
@@ -3101,7 +3507,7 @@ async function viewBuild() {
   const srcBox = el('input', { type: 'checkbox', onchange: () => { bd.src = srcBox.checked; saveBuilds(); drawTotals(); } });
   srcBox.checked = bd.src;
   app.replaceChildren(
-    el('div', { class: 'ws-head bd-head' }, el('h1', null, 'Build planner'), nameIn, saveBtn,
+    el('div', { class: 'ws-head bd-head' }, el('h1', null, 'Build planner'), nameIn, saveBtn, goalBtn,
       el('button', { class: 'btn', onclick: () => { buildStep('Started a new build.', () => { bd.cur = cleanBuild(null); }); bdUi.open = null; nameIn.value = ''; draw(); } }, 'New'),
       el('span', { class: 'spacer' }), el('label', { class: 'toggle' }, srcBox, 'Show where each bonus comes from')),
     savedHost, undoHost,
@@ -3121,10 +3527,10 @@ let looksScroll = 0;
 let casesScroll = 0, casesFrom = '';   // where the Cases page was, to come back to the same spot
 function route() {
   const prev = currentRoute;
-  currentRoute = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || 'news';
+  currentRoute = hashRoute() || 'news';
   const [tab, ...rest] = currentRoute.split('/');
   const arg = rest.join('/');
-  const navTab = tab === 'item' || tab === 'cases' || tab === 'prices' ? 'items' : tab;
+  const navTab = tab === 'item' || tab === 'cases' || tab === 'prices' || tab === 'fav' || tab === 'compare' ? 'items' : tab;
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === navTab));
   qInput.placeholder = tab === 'cases' ? 'Search case or item, all seasons…  (press /)' : navTab === 'ach' ? 'Search achievements…  (press /)' : navTab === 'items' || tab === 'build' || tab === 'news' ? 'Search items…  (press /)'
     : navTab === 'mod' ? 'Search weapons & armor…  (press /)' : navTab === 'looks' ? 'Search skin, motif, paint, weapon or armor…  (press /)'
@@ -3138,6 +3544,8 @@ function route() {
   onPrices = onNews = null;
   if (tab === 'news') { viewNews(); window.scrollTo(0, 0); return; }
   if (tab === 'prices') { viewPrices(); window.scrollTo(0, 0); return; }
+  if (tab === 'fav') { viewFav(rest[0], rest[1]); if (rest[0] !== 'goal') window.scrollTo(0, 0); return; }
+  if (tab === 'compare') { viewCompare(rest); return; }
   if (tab === 'item' && arg) { hadNav = prev !== ''; return viewItem(rest[0], rest[1]); }
   if (tab === 'mod') {
     if (rest[0]) return viewWorkshop(rest[0], rest[1], rest[2]);
@@ -3168,7 +3576,7 @@ qInput.addEventListener('input', () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(() => {
     state.q = qInput.value;
-    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'news') { location.hash = '#items'; return; }
+    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'news' || /^(fav|compare)/.test(currentRoute)) { location.hash = '#items'; return; }
     if (currentRoute.startsWith('mod/')) { location.hash = '#mod'; return; }
     if (refresh) { refresh(); window.scrollTo(0, 0); }
   }, 120);
