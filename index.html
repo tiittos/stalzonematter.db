@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="b0b9ce9401c9">
+<meta name="szdb-version" content="f965787a9702">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -361,6 +361,19 @@ a.badge:hover { color: var(--text); }
 .cmp-tip div { display: flex; align-items: center; gap: 7px; }
 .cmp-tip i { width: 12px; height: 3px; border-radius: 2px; }
 .cmp-tip div b { display: inline; }
+.em.news { max-width: 760px; margin: 0 auto; }
+.em-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 14px; }
+.em-top > div { padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--rc); border-radius: 10px; }
+.em-top small { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; }
+.em-top b { display: block; margin: 4px 0 6px; font-size: 25px; line-height: 1.2; }
+.em-top p { margin: 0; color: var(--muted); }
+.em-top p + p { margin-top: 8px; font-size: 12.5px; }
+.em-list { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.em-list th, .em-list td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: right; font-weight: 400; }
+.em-list th { border-top: 0; color: var(--muted); font-size: 12px; }
+.em-list th:first-child, .em-list td:first-child { text-align: left; }
+.em-list .day td { padding-top: 12px; color: var(--accent); font-weight: 700; font-size: 12.5px; }
+.em-list td:last-child { color: var(--muted); }
 .hist { position: relative; touch-action: pan-y; }
 .hist svg { display: block; width: 100%; overflow: visible; }
 .hist text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
@@ -526,15 +539,19 @@ a.badge:hover { color: var(--text); }
 
 .hero .btn.build { margin-top: 8px; width: 100%; justify-content: center; }
 
-@media (min-width: 861px) and (max-width: 1180px) {   /* keep room for the search box next to the tabs */
+@media (min-width: 1121px) and (max-width: 1380px) {   /* keep room for the search box next to the tabs */
   header { gap: 12px; }
   .brand small { display: none; }
   nav a { padding: 6px 7px; }
 }
-@media (min-width: 861px) and (max-width: 1000px) {
-  header { gap: 10px; padding: 10px 12px; }
-  .brand { font-size: 15px; letter-spacing: .04em; }
-  nav a { padding: 6px 5px; font-size: 13px; }
+/* name and search on one line, the tabs under them on a strip that slides sideways */
+@media (max-width: 1120px) {
+  header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 8px 18px 0; }
+  .brand small { display: none; }
+  .search { grid-column: 2; grid-row: 1; margin: 0; }
+  nav { grid-column: 1 / -1; grid-row: 2; margin: 0 -18px; padding: 0 12px 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: none; white-space: nowrap; }
 }
 @media (max-width: 860px) {
   .ws-grid { grid-template-columns: minmax(0, 1fr); }
@@ -549,13 +566,6 @@ a.badge:hover { color: var(--text); }
   .ws-badges img, .ws-badges .noimg { width: 28px; height: 28px; }
   .ws-att-card.r.row0 { top: 20%; } .ws-att-card.r.row1 { top: 40%; } .ws-att-card.r.row2 { top: 60%; } .ws-att-card.r.row3 { top: 80%; }
   .ws-shadow { width: 160px; margin-left: -80px; bottom: 22px; }
-  /* name and search on one line, the tabs under them on a strip that slides sideways */
-  header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 8px 18px 0; }
-  .brand small { display: none; }
-  .search { grid-column: 2; grid-row: 1; margin: 0; }
-  nav { grid-column: 1 / -1; grid-row: 2; margin: 0 -18px; padding: 0 12px 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  nav::-webkit-scrollbar { display: none; }
-  nav a { flex: none; white-space: nowrap; }
   .layout { grid-template-columns: 190px minmax(0, 1fr); }
   .detail { grid-template-columns: 250px minmax(0, 1fr); }
   .list-row { grid-template-columns: 1fr; }
@@ -619,6 +629,7 @@ a.badge:hover { color: var(--text); }
   <a class="brand" href="#news">STALZONE <span>MATTER</span> DB<small>offline · EU</small></a>
   <nav id="tabs">
     <a href="#news" data-tab="news">News</a>
+    <a href="#emission" data-tab="emission">Emission</a>
     <a href="#items" data-tab="items">Items</a>
     <a href="#mod" data-tab="mod">Workshop</a>
     <a href="#build" data-tab="build">Builds</a>
@@ -632,10 +643,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=b0b9ce9401c9" charset="utf-8"></script>
-<script src="data/mods.js?v=b0b9ce9401c9" charset="utf-8"></script>
-<script src="data/prices.js?v=b0b9ce9401c9" charset="utf-8"></script>
-<script src="data/cases.js?v=b0b9ce9401c9" charset="utf-8"></script>
+<script src="data/core.js?v=f965787a9702" charset="utf-8"></script>
+<script src="data/mods.js?v=f965787a9702" charset="utf-8"></script>
+<script src="data/prices.js?v=f965787a9702" charset="utf-8"></script>
+<script src="data/cases.js?v=f965787a9702" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -1688,6 +1699,79 @@ function itemTabs(on) {
   const tab = (id, label) => el('a', { href: '#' + id, class: on === id ? 'on' : null, 'aria-current': on === id ? 'page' : null }, label);
   return el('div', { class: 'subtabs' }, tab('items', 'Items'), allCases.length ? tab('cases', 'Cases') : null, tab('prices', 'Prices'), tab('fav', 'Favourites'));
 }
+
+/* ---------- emissions on the EU server (#emission) ----------
+   The job on GitHub asks EXBO at each run and keeps { at, now: start of the running one or 0, list: [[start, end, gap], ...] }
+   in seconds, newest first; gap: one before it may be missing. A run comes about every 45 minutes, so this is no live alarm. */
+const EMISSION_URL = LIVE_URL.replace('prices.json', 'emission.json');
+const EM_GUIDE = [150, 240], EM_ENOUGH = 8;       // minutes between two, as players report it, until enough are recorded
+let emission = null, emissionTried = false, onEmission = null;
+function useEmission(b) {
+  if (!b || !Array.isArray(b.list) || !(Number(b.at) > (emission ? emission.at / 1000 : 0))) return false;
+  const list = b.list.filter(x => Array.isArray(x) && x[0] > 0 && x[1] > x[0]).map(x => ({ a: x[0] * 1000, z: x[1] * 1000, gap: !!x[2] })).sort((x, y) => y.a - x.a);
+  const now = Number(b.now) > 0 ? b.now * 1000 : 0;
+  if (!list.length && !now) return false;
+  emission = { at: b.at * 1000, now: now && (!list.length || now > list[0].a + 6e5) ? now : 0, list };
+  return true;
+}
+const clockText = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const spanOf = min => { const m = Math.max(1, Math.round(min)), h = Math.floor(m / 60); return (h ? h + ' h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + ' min' : ''); };
+const daysAgo = t => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+const dayName = t => { const n = daysAgo(t); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n === -1 ? 'Tomorrow' : priceDate(t); };
+// When the next one can be expected: from the recorded times between two, or the rough guide while there are few
+function emissionGuess() {
+  const all = emission.now ? [{ a: emission.now }, ...emission.list] : emission.list, between = [];
+  for (let k = 0; k + 1 < all.length && between.length < 60; k++) if (!all[k].gap) between.push((all[k].a - all[k + 1].a) / 6e4);
+  between.sort((a, b) => a - b);
+  const n = between.length, cut = Math.floor(n * 0.05), own = n >= EM_ENOUGH;
+  const [lo, hi] = own ? [between[cut], between[n - 1 - cut]] : EM_GUIDE;
+  return { own, n, lo, hi, mid: own ? between[Math.floor(n / 2)] : 0, from: all[0].a + lo * 6e4, to: all[0].a + hi * 6e4 };
+}
+function viewEmission() {
+  refresh = null;
+  let shown = 20;
+  const top = el('div', { class: 'em-top' }), box = el('div', { class: 'pl-box' }), note = el('p', { class: 'look-note' });
+  const more = el('button', { class: 'btn news-more', onclick: () => { shown += 40; draw(); } }, 'Show older ones');
+  const card = (color, small, big, ...lines) => el('div', { style: '--rc:' + color }, el('small', null, small), el('b', null, big), lines.filter(Boolean).map(l => el('p', null, l)));
+  const draw = () => {
+    if (!emission) {
+      top.replaceChildren(card('#8e958f', 'Emissions on the EU server', emissionTried || navigator.onLine === false ? 'No times saved yet' : 'Loading…', 'They load by themselves when there is internet.'));
+      box.hidden = more.hidden = true;
+      note.textContent = '';
+      return;
+    }
+    const E = emission, now = Date.now(), G = emissionGuess(), last = E.list[0];
+    const lasts = E.list.slice(0, 20).map(x => (x.z - x.a) / 6e4).sort((a, b) => a - b), usual = lasts.length ? lasts[Math.floor(lasts.length / 2)] : 0, longest = lasts.length ? lasts[lasts.length - 1] : 10;
+    const day = t => daysAgo(t) ? dayName(t) + ', ' : '';
+    const since = t => now - t < 6e4 ? 'just now' : spanOf((now - t) / 6e4) + ' ago';
+    const running = E.now && now < E.now + (longest + 1) * 6e4;
+    top.replaceChildren(
+      running ? card('#e0625d', 'Emissions on the EU server', 'One is running', 'Started ' + ago(E.now) + ', at ' + clockText(E.now) + '.' + (usual ? ' They usually last ' + spanOf(usual) + '.' : ''))
+        : E.now ? card('#e08a4d', 'The last one started', since(E.now), (daysAgo(E.now) ? dayName(E.now) + ' at ' : 'At ') + clockText(E.now) + '. It was still running when EXBO was asked.')
+        : card('#e08a4d', 'The last one ended', since(last.z), day(last.a) + clockText(last.a) + ' to ' + clockText(last.z) + ', it lasted ' + spanOf((last.z - last.a) / 6e4) + '.'),
+      card(now >= G.from && now <= G.to ? '#d4b14a' : '#6fbf73', 'The next one',
+        now < G.from ? clockText(G.from) + ' to ' + clockText(G.to) : now <= G.to ? 'Any time now' : 'Probably came already',
+        now < G.from ? 'In ' + spanOf((G.from - now) / 6e4) + ' at the earliest' + (daysAgo(G.from) < 0 ? ', tomorrow' : '') + '.' : now <= G.to ? 'It should come before about ' + clockText(G.to) + '.' : 'It shows up here after the next check.',
+        G.own ? 'An estimate: the last ' + G.n + ' came ' + spanOf(G.lo) + ' to ' + spanOf(G.hi) + ' after the one before, usually ' + spanOf(G.mid) + '. There is no fixed schedule.'
+          : 'A rough guide: players report about 2.5 to 4 hours between two. The recorded times are used once there are enough (' + G.n + ' of ' + EM_ENOUGH + ' so far).'));
+    note.replaceChildren('EXBO was asked ', agoEl(E.at), '. ', now - E.at > 2 * 3600e3 ? 'That is longer ago than usual, so newer ones may be missing here. ' : 'That happens about every 45 minutes, so a new emission can show up here up to an hour late. ', 'All times are in your own time.');
+    const rows = [];
+    if (E.now) rows.push(el('tr', { class: 'day' }, el('td', { colspan: '4' }, dayName(E.now))), el('tr', null, el('td', null, clockText(E.now)), el('td', null, running ? 'running' : '?'), el('td', null, '–'), el('td', null, last ? spanOf((E.now - last.a) / 6e4) : '–')));
+    E.list.slice(0, shown).forEach((x, k) => {
+      if (dayName(x.a) !== (k ? dayName(E.list[k - 1].a) : E.now ? dayName(E.now) : '')) rows.push(el('tr', { class: 'day' }, el('td', { colspan: '4' }, dayName(x.a))));
+      const before = E.list[k + 1];
+      rows.push(el('tr', null, el('td', null, clockText(x.a)), el('td', null, clockText(x.z)), el('td', null, spanOf((x.z - x.a) / 6e4)),
+        el('td', x.gap ? { title: 'Nobody asked EXBO for a while, so one in between may be missing' } : null, !before ? '–' : x.gap ? '?' : spanOf((x.a - before.a) / 6e4))));
+    });
+    box.hidden = !rows.length;
+    box.replaceChildren(el('table', { class: 'em-list' }, el('tr', null, ['Start', 'End', 'Lasted', 'After the one before'].map(h => el('th', { scope: 'col' }, h))), rows));
+    more.hidden = E.list.length <= shown;
+  };
+  draw();
+  onEmission = draw;
+  app.replaceChildren(el('div', { class: 'em news' }, top, note, box, more));
+}
+setInterval(() => { if (onEmission && !document.hidden) onEmission(); }, 3e4);
 
 /* ---------- news: the front page ---------- */
 const NEWS_KINDS = { news: ['Events & news', '#6fbf73'], patch: ['Patch notes', '#d4b14a'], maint: ['Maintenance', '#e08a4d'], video: ['Videos', '#e0625d'] };
@@ -3532,7 +3616,7 @@ function route() {
   const arg = rest.join('/');
   const navTab = tab === 'item' || tab === 'cases' || tab === 'prices' || tab === 'fav' || tab === 'compare' ? 'items' : tab;
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === navTab));
-  qInput.placeholder = tab === 'cases' ? 'Search case or item, all seasons…  (press /)' : navTab === 'ach' ? 'Search achievements…  (press /)' : navTab === 'items' || tab === 'build' || tab === 'news' ? 'Search items…  (press /)'
+  qInput.placeholder = tab === 'cases' ? 'Search case or item, all seasons…  (press /)' : navTab === 'ach' ? 'Search achievements…  (press /)' : navTab === 'items' || tab === 'build' || tab === 'news' || tab === 'emission' ? 'Search items…  (press /)'
     : navTab === 'mod' ? 'Search weapons & armor…  (press /)' : navTab === 'looks' ? 'Search skin, motif, paint, weapon or armor…  (press /)'
     : 'Search by item…  (press /)';
   if (TOUCH) qInput.placeholder = qInput.placeholder.replace(/\s*\(press \/\)$/, '');
@@ -3541,8 +3625,9 @@ function route() {
   if (prev === 'looks') looksScroll = window.scrollY;
   if (/^cases(\/|$)/.test(prev)) casesScroll = window.scrollY;
   fromLooks = prev === 'looks' || (fromLooks && prev.startsWith('mod/'));
-  onPrices = onNews = null;
+  onPrices = onNews = onEmission = null;
   if (tab === 'news') { viewNews(); window.scrollTo(0, 0); return; }
+  if (tab === 'emission') { viewEmission(); window.scrollTo(0, 0); return; }
   if (tab === 'prices') { viewPrices(); window.scrollTo(0, 0); return; }
   if (tab === 'fav') { viewFav(rest[0], rest[1]); if (rest[0] !== 'goal') window.scrollTo(0, 0); return; }
   if (tab === 'compare') { viewCompare(rest); return; }
@@ -3576,7 +3661,7 @@ qInput.addEventListener('input', () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(() => {
     state.q = qInput.value;
-    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'news' || /^(fav|compare)/.test(currentRoute)) { location.hash = '#items'; return; }
+    if (currentRoute.startsWith('item/') || currentRoute === 'build' || currentRoute === 'news' || /^(emission|fav|compare)/.test(currentRoute)) { location.hash = '#items'; return; }
     if (currentRoute.startsWith('mod/')) { location.hash = '#mod'; return; }
     if (refresh) { refresh(); window.scrollTo(0, 0); }
   }, 120);
@@ -3663,6 +3748,7 @@ function showMeta() {
 
 const lookNews = liveFile(NEWS_URL, 'szdb-news', useNews, fresh => { newsTried = true; if (onNews) onNews(fresh); });
 const lookLive = liveFile(LIVE_URL, 'szdb-live', useLive, fresh => { if (fresh) showPrices(); });
+const lookEmission = liveFile(EMISSION_URL, 'szdb-emission', useEmission, () => { emissionTried = true; if (onEmission) onEmission(); });
 const lookMarket = liveFile(MARKET_URL, 'szdb-market', useMarket, fresh => { if (fresh) showPrices(); });
 syncPrices();
 showMeta();
@@ -3670,6 +3756,7 @@ route();
 lookNews();
 lookLive();
 lookMarket();
+lookEmission();
 })();
 </script>
 </body>

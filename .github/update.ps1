@@ -40,6 +40,7 @@ param(
     [int]$Ahead = 4,              # requests on the way at the same time: EXBO needs seconds for each answer
     [string]$MarketFile = "",     # GitHub only: the prices of all other items that can be sold, read in turns
     [string]$HistoryDir = "",     # GitHub only: one small file per item with its typical price of each day
+    [string]$EmissionFile = "",   # GitHub only: the emissions on the EU server, with their times
     [int]$MarketCount = 600,      # at most this many of those items in one run
     [double]$MaxMinutes = 0,      # stop asking EXBO after this long and save what was read (0 = no limit)
     [switch]$Unattended           # for the automatic updates: asks nothing, takes the key from EXBO_CLIENT_ID and EXBO_CLIENT_SECRET
@@ -1885,6 +1886,41 @@ function Update-Market([pscredential]$cred) {
     if ($broke) { throw $broke }
 }
 
+# The emissions on the EU server. EXBO tells the running one and the one before it; EmissionFile collects them:
+# { at: when EXBO was asked, now: start of the running one or 0, list: [[start, end, gap], ...] }, newest first, in seconds
+# since 1970. gap is 1 when nobody asked for so long before it that another one may be missing in between.
+function Update-Emission([pscredential]$cred) {
+    try {
+        $answer = ConvertFrom-Json (Get-ApiText 'eu/emission' $cred)
+        $at = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $read = {
+            param($text)
+            $when = [DateTimeOffset]::MinValue
+            if ($text -and [DateTimeOffset]::TryParse([string]$text, [Globalization.CultureInfo]::InvariantCulture, 'AssumeUniversal', [ref]$when)) { return $when.ToUnixTimeSeconds() }
+            return [long]0
+        }
+        $start = & $read $answer.previousStart; $end = & $read $answer.previousEnd; $now = & $read $answer.currentStart
+        if ($now -gt $at + 120 -or $now -lt $at - 10800) { $now = 0 }
+        $old = $null
+        if (Test-Path $EmissionFile) { try { $old = ConvertFrom-Json ([IO.File]::ReadAllText($EmissionFile)) } catch { Write-Warning 'The saved emissions could not be read, so the list starts again' } }
+        $list = New-Object Collections.ArrayList
+        if ($old) { foreach ($x in $old.list) { if (@($x).Count -ge 2 -and [long]$x[0] -gt 0) { $null = $list.Add(@([long]$x[0], [long]$x[1], $(if (@($x).Count -gt 2 -and $x[2]) { 1 } else { 0 }))) } } }
+        $new = $false
+        if ($start -gt 0 -and $end -gt $start -and $end -le $at + 120) {
+            $known = @($list | Where-Object { [Math]::Abs($_[0] - $start) -lt 900 })
+            if ($known.Count) { $known[0][0] = $start; $known[0][1] = $end }
+            elseif (-not $list.Count -or $start -gt $list[0][0]) {
+                $null = $list.Insert(0, @($start, $end, $(if ($old -and $start - [long]$old.at -gt 7200) { 1 } else { 0 })))
+                $new = $true
+            }
+        }
+        if (-not $list.Count -and -not $now) { throw 'the answer had no times in it' }
+        while ($list.Count -gt 500) { $list.RemoveAt($list.Count - 1) }
+        [IO.File]::WriteAllText($EmissionFile, "{`"at`":$at,`"now`":$now,`"list`":[$((@($list | ForEach-Object { "[$($_[0]),$($_[1]),$($_[2])]" })) -join ',')]}")
+        Write-Host "Emission: $(if ($now) { 'one is running' } else { 'none running' }), $($list.Count) recorded$(if ($new) { ', 1 new' })"
+    } catch { Write-Warning "The emission was not read: $($_.Exception.Message)" }
+}
+
 # The artefacts' older sales, once, for their price history: in the time that is left of a run.
 function Update-Back([pscredential]$cred) {
     $size = 200; $n = 0; $asked = 0
@@ -1981,11 +2017,13 @@ function Update-Prices([bool]$ask) {
             if ($typed) { & $saveKey; $typed = $false }
             if (-not $Unattended) { Write-Host "Your items are saved. Next: all artefacts, up to 15 minutes. If you only wanted your items, you can close this window now." }
         }
+        if ($EmissionFile) { Update-Emission $cred }            # now, in case the rest breaks off, and again at the end
         Update-ApiPrices $cred
         if ($typed) { & $saveKey }
         if ($HistoryDir) { [SzBuilder]::SaveArtefactHistory($HistoryDir) }
         if ($MarketFile) { Update-Market $cred }
         if ($HistoryDir) { Update-Back $cred }
+        if ($EmissionFile) { Update-Emission $cred }
     } catch [UnauthorizedAccessException] {
         if ($Unattended) { throw }
         Write-Warning "$($_.Exception.Message) The saved prices are kept."

@@ -4,7 +4,7 @@
   It reads the new auction sales from EXBO's official API with update.ps1, and puts the result in prices.json on the
   branch "prices", where the app looks for it. That branch always holds a single version, so the project doesn't grow.
   The other items are read in turns, a few hundred per run, into market.json; history/ has the typical price of each item
-  for each day. A price list in data/prices.js, if publish.cmd uploaded one, is read every time.
+  for each day. emission.json has the emissions on the EU server. A price list in data/prices.js, if publish.cmd uploaded one, is read every time.
 
   The EXBO access comes from two GitHub secrets, EXBO_CLIENT_ID and EXBO_CLIENT_SECRET. It is never written to a file.
 #>
@@ -89,17 +89,18 @@ $before = Get-Newest $book
 # ---- the new sales
 $more = @{}; if ($ApiBase) { $more.ApiBase = $ApiBase }; if ($PricesFile) { $more.PricesFile = $PricesFile }
 $failed = $null
-$market = Join-Path $branch 'market.json'; $marketWas = if (Test-Path $market) { (Get-FileHash $market).Hash } else { '' }
+$market = Join-Path $branch 'market.json'; $emission = Join-Path $branch 'emission.json'
+function Get-Stamp { return (@($market, $emission) | ForEach-Object { if (Test-Path $_) { (Get-FileHash $_).Hash } else { '-' } }) -join ' ' }
+$was = Get-Stamp
 try {
-    & (Join-Path $PSScriptRoot 'update.ps1') -PricesOnly -Unattended -OutDir $Work -ListFile $list -SalesFile $SalesFile -MarketFile $market -HistoryDir (Join-Path $branch 'history') -MarketCount $MarketCount -Ahead $Ahead -PauseMs $PauseMs -MaxMinutes $MaxMinutes @more
+    & (Join-Path $PSScriptRoot 'update.ps1') -PricesOnly -Unattended -OutDir $Work -ListFile $list -SalesFile $SalesFile -MarketFile $market -HistoryDir (Join-Path $branch 'history') -EmissionFile $emission -MarketCount $MarketCount -Ahead $Ahead -PauseMs $PauseMs -MaxMinutes $MaxMinutes @more
 } catch { $failed = $_.Exception }
 
 # ---- online with it, also when only a part could be read
 $json = [IO.File]::ReadAllText($prices) -replace '^var SZ_PRICES = ', '' -replace ';$', ''
 $book = ConvertFrom-Json $json
-$marketNow = if (Test-Path $market) { (Get-FileHash $market).Hash } else { '' }
-if ($marketNow -and [IO.File]::ReadAllText($market).Contains($env:EXBO_CLIENT_SECRET.Trim())) { throw 'the market file has the key in it, so nothing was uploaded' }
-if ((Get-Newest $book) -gt $before -or $marketNow -ne $marketWas) {
+if ((Test-Path $market) -and [IO.File]::ReadAllText($market).Contains($env:EXBO_CLIENT_SECRET.Trim())) { throw 'the market file has the key in it, so nothing was uploaded' }
+if ((Get-Newest $book) -gt $before -or (Get-Stamp) -ne $was) {
     if (@($book.items.PSObject.Properties).Count -lt 50) { throw 'the new price file has too few artefacts, so it was not used' }
     if ($json.Contains($env:EXBO_CLIENT_SECRET.Trim())) { throw 'the new price file has the key in it, so it was not used' }
     [IO.File]::WriteAllText((Join-Path $branch 'prices.json'), $json, $utf8)
@@ -108,7 +109,7 @@ if ((Get-Newest $book) -gt $before -or $marketNow -ne $marketWas) {
     Invoke-Git -C $branch add -A
     Invoke-Git -C $branch commit -q -m "EU prices $($Now.ToString('yyyy-MM-dd HH:mm')) UTC"
     Invoke-Git -C $branch push -q --force $Remote HEAD:refs/heads/prices
-    Write-Host "Online: prices.json, $([Math]::Round($json.Length / 1KB)) KB$(if ($marketNow) { ", market.json, $([Math]::Round((Get-Item $market).Length / 1KB)) KB" }), $(@(Get-ChildItem (Join-Path $branch 'history') -File -ErrorAction SilentlyContinue).Count) price histories"
+    Write-Host "Online: prices.json, $([Math]::Round($json.Length / 1KB)) KB$(if (Test-Path $market) { ", market.json, $([Math]::Round((Get-Item $market).Length / 1KB)) KB" }), $(@(Get-ChildItem (Join-Path $branch 'history') -File -ErrorAction SilentlyContinue).Count) price histories"
 } else { Write-Host 'Nothing new, so nothing was uploaded.' }
 
 if ($failed -is [UnauthorizedAccessException]) { Stop-Run "$($failed.Message) Put the right Client ID and key in the two secrets." }
