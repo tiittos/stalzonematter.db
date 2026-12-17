@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="f965787a9702">
+<meta name="szdb-version" content="080e923e61aa">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -643,10 +643,10 @@ a.badge:hover { color: var(--text); }
 <main id="app"><div class="loading">Loading database…</div></main>
 <footer id="meta"></footer>
 
-<script src="data/core.js?v=f965787a9702" charset="utf-8"></script>
-<script src="data/mods.js?v=f965787a9702" charset="utf-8"></script>
-<script src="data/prices.js?v=f965787a9702" charset="utf-8"></script>
-<script src="data/cases.js?v=f965787a9702" charset="utf-8"></script>
+<script src="data/core.js?v=080e923e61aa" charset="utf-8"></script>
+<script src="data/mods.js?v=080e923e61aa" charset="utf-8"></script>
+<script src="data/prices.js?v=080e923e61aa" charset="utf-8"></script>
+<script src="data/cases.js?v=080e923e61aa" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -1702,18 +1702,52 @@ function itemTabs(on) {
 
 /* ---------- emissions on the EU server (#emission) ----------
    The job on GitHub asks EXBO at each run and keeps { at, now: start of the running one or 0, list: [[start, end, gap], ...] }
-   in seconds, newest first; gap: one before it may be missing. A run comes about every 45 minutes, so this is no live alarm. */
+   in seconds, newest first; gap: one before it may be missing. A run comes about every 45 minutes, so while the page is open
+   a small Cloudflare service (online/cloudflare/emission.js) is asked once a minute for the same, with only the last one in
+   the list. Without it, the page shows what GitHub knows. */
 const EMISSION_URL = LIVE_URL.replace('prices.json', 'emission.json');
+const EMISSION_NOW = 'https://emission.stalzonematter.workers.dev/';
 const EM_GUIDE = [150, 240], EM_ENOUGH = 8;       // minutes between two, as players report it, until enough are recorded
 let emission = null, emissionTried = false, onEmission = null;
-function useEmission(b) {
-  if (!b || !Array.isArray(b.list) || !(Number(b.at) > (emission ? emission.at / 1000 : 0))) return false;
+let emFile = null, emNow = null, emAsked = 0, emFails = 0;       // what GitHub recorded, and the newest direct answer
+function readEmission(b, than) {
+  if (!b || !Array.isArray(b.list) || !(Number(b.at) > (than ? than.at / 1000 : 0))) return null;
   const list = b.list.filter(x => Array.isArray(x) && x[0] > 0 && x[1] > x[0]).map(x => ({ a: x[0] * 1000, z: x[1] * 1000, gap: !!x[2] })).sort((x, y) => y.a - x.a);
   const now = Number(b.now) > 0 ? b.now * 1000 : 0;
-  if (!list.length && !now) return false;
-  emission = { at: b.at * 1000, now: now && (!list.length || now > list[0].a + 6e5) ? now : 0, list };
+  return list.length || now ? { at: b.at * 1000, now, list } : null;
+}
+function joinEmission() {
+  const list = emFile ? emFile.list.slice() : [], newest = emNow && (!emFile || emNow.at > emFile.at) ? emNow : emFile;
+  for (const x of (emNow ? emNow.list : [])) if (!list.some(y => Math.abs(y.a - x.a) < 9e5) && (!list.length || x.a > list[0].a))
+    list.unshift({ a: x.a, z: x.z, gap: !!emFile && x.a - emFile.at > 72e5 });       // nobody asked for two hours before it
+  emission = { at: newest.at, now: newest.now && (!list.length || newest.now > list[0].a + 6e5) ? newest.now : 0, list };
+}
+function useEmission(b) {
+  const r = readEmission(b, emFile);
+  if (!r) return false;
+  emFile = r;
+  joinEmission();
   return true;
 }
+// Only while the Emission page is open and on screen, once a minute
+async function askEmission() {
+  if (!EMISSION_NOW || !onEmission || document.hidden || navigator.onLine === false || Date.now() - emAsked < 55e3) return;
+  emAsked = Date.now();
+  let r = null;
+  try {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12e3);
+    const a = await fetch(EMISSION_NOW, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: stop.signal });
+    const b = a.ok ? await a.json() : null;
+    clearTimeout(timer);
+    r = b && Math.abs(b.at * 1000 - Date.now()) < 6e5 ? readEmission(b, null) : null;
+  } catch (e) {}
+  emFails = r ? 0 : emFails + 1;
+  if (r) { emNow = r; joinEmission(); }
+  if (onEmission) onEmission();
+}
+setInterval(askEmission, 1e4);
+document.addEventListener('visibilitychange', askEmission);
+window.addEventListener('online', askEmission);
 const clockText = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const spanOf = min => { const m = Math.max(1, Math.round(min)), h = Math.floor(m / 60); return (h ? h + ' h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + ' min' : ''); };
 const daysAgo = t => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
@@ -1744,17 +1778,19 @@ function viewEmission() {
     const lasts = E.list.slice(0, 20).map(x => (x.z - x.a) / 6e4).sort((a, b) => a - b), usual = lasts.length ? lasts[Math.floor(lasts.length / 2)] : 0, longest = lasts.length ? lasts[lasts.length - 1] : 10;
     const day = t => daysAgo(t) ? dayName(t) + ', ' : '';
     const since = t => now - t < 6e4 ? 'just now' : spanOf((now - t) / 6e4) + ' ago';
-    const running = E.now && now < E.now + (longest + 1) * 6e4;
+    const live = !!emNow && emNow.at === E.at && now - E.at < 15e4;
+    const running = E.now && (live || now < E.now + (longest + 1) * 6e4);
     top.replaceChildren(
       running ? card('#e0625d', 'Emissions on the EU server', 'One is running', 'Started ' + ago(E.now) + ', at ' + clockText(E.now) + '.' + (usual ? ' They usually last ' + spanOf(usual) + '.' : ''))
         : E.now ? card('#e08a4d', 'The last one started', since(E.now), (daysAgo(E.now) ? dayName(E.now) + ' at ' : 'At ') + clockText(E.now) + '. It was still running when EXBO was asked.')
         : card('#e08a4d', 'The last one ended', since(last.z), day(last.a) + clockText(last.a) + ' to ' + clockText(last.z) + ', it lasted ' + spanOf((last.z - last.a) / 6e4) + '.'),
       card(now >= G.from && now <= G.to ? '#d4b14a' : '#6fbf73', 'The next one',
-        now < G.from ? clockText(G.from) + ' to ' + clockText(G.to) : now <= G.to ? 'Any time now' : 'Probably came already',
-        now < G.from ? 'In ' + spanOf((G.from - now) / 6e4) + ' at the earliest' + (daysAgo(G.from) < 0 ? ', tomorrow' : '') + '.' : now <= G.to ? 'It should come before about ' + clockText(G.to) + '.' : 'It shows up here after the next check.',
+        now < G.from ? clockText(G.from) + ' to ' + clockText(G.to) : now <= G.to ? 'Any time now' : live ? 'Later than usual' : 'Probably came already',
+        now < G.from ? 'In ' + spanOf((G.from - now) / 6e4) + ' at the earliest' + (daysAgo(G.from) < 0 ? ', tomorrow' : '') + '.' : now <= G.to ? 'It should come before about ' + clockText(G.to) + '.' : live ? 'None so far, so it can come at any moment.' : 'It shows up here after the next check.',
         G.own ? 'An estimate: the last ' + G.n + ' came ' + spanOf(G.lo) + ' to ' + spanOf(G.hi) + ' after the one before, usually ' + spanOf(G.mid) + '. There is no fixed schedule.'
           : 'A rough guide: players report about 2.5 to 4 hours between two. The recorded times are used once there are enough (' + G.n + ' of ' + EM_ENOUGH + ' so far).'));
-    note.replaceChildren('EXBO was asked ', agoEl(E.at), '. ', now - E.at > 2 * 3600e3 ? 'That is longer ago than usual, so newer ones may be missing here. ' : 'That happens about every 45 minutes, so a new emission can show up here up to an hour late. ', 'All times are in your own time.');
+    if (live) note.replaceChildren('Live: EXBO is asked once a minute while this page is open, last ', agoEl(E.at), '. All times are in your own time.');
+    else note.replaceChildren(EMISSION_NOW && emFails > 1 ? 'The live check does not answer right now. ' : '', 'EXBO was asked ', agoEl(E.at), '. ', now - E.at > 2 * 3600e3 ? 'That is longer ago than usual, so newer ones may be missing here. ' : 'That happens about every 45 minutes, so a new emission can show up here up to an hour late. ', 'All times are in your own time.');
     const rows = [];
     if (E.now) rows.push(el('tr', { class: 'day' }, el('td', { colspan: '4' }, dayName(E.now))), el('tr', null, el('td', null, clockText(E.now)), el('td', null, running ? 'running' : '?'), el('td', null, '–'), el('td', null, last ? spanOf((E.now - last.a) / 6e4) : '–')));
     E.list.slice(0, shown).forEach((x, k) => {
@@ -1769,6 +1805,7 @@ function viewEmission() {
   };
   draw();
   onEmission = draw;
+  askEmission();
   app.replaceChildren(el('div', { class: 'em news' }, top, note, box, more));
 }
 setInterval(() => { if (onEmission && !document.hidden) onEmission(); }, 3e4);
