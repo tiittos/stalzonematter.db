@@ -2,8 +2,7 @@
   Stalzone Matter DB - builds / updates the local database (EU region)
 
   Data source: EXBO's official public database on GitHub
-  https://github.com/EXBO-Studio/stalcraft-database  (the "global" folder,
-  the same one https://stalcraftdb.net/eu uses)
+  https://github.com/EXBO-Studio/stalzone-database  (the "global" folder)
 
   Run: double-click update.cmd (or: powershell -File update.ps1)
   Optional: -SourceDir <an already downloaded "global" folder>  (skips the download)
@@ -54,7 +53,26 @@ $slowed = 0                       # how often EXBO answered "too many requests"
 $limits = ''                      # what EXBO says about its limits, if it does
 function Test-Time([double]$part = 1) { return $MaxMinutes -le 0 -or ((Get-Date) - $started).TotalMinutes -lt $MaxMinutes * $part }
 
-$repo = 'EXBO-Studio/stalcraft-database'
+$repo = 'EXBO-Studio/stalzone-database'
+
+# The game's old international name is not used anywhere in the app: texts from the game data say STALZONE instead.
+function Set-GameName([string]$text) {
+    return [regex]::Replace($text, '(?i)stal[\s-]*craft', {
+        param($m)
+        if ($m.Value -cmatch '^[A-Z\s-]+$') { 'STALZONE' } elseif ($m.Value -cmatch '^[A-Z]') { 'Stalzone' } else { 'stalzone' }
+    })
+}
+function Set-GameNameInData([string]$dir) {
+    $plain = New-Object Text.UTF8Encoding $false
+    $n = 0
+    foreach ($f in [IO.Directory]::GetFiles($dir, '*.js', 'AllDirectories')) {
+        $was = [IO.File]::ReadAllText($f, $plain)
+        $now = Set-GameName $was
+        if ($now -cne $was) { [IO.File]::WriteAllText($f, $now, $plain); $n++ }
+    }
+    if ($n) { Write-Host "The game's old name was replaced in $n file(s)." }
+}
+
 $priceUrl = 'https://raw.githubusercontent.com/mzmrk/stalzone-market-history/main/data/pricing-index.json'
 
 Add-Type -AssemblyName System.Web.Extensions
@@ -2072,6 +2090,7 @@ try {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $summary = [SzBuilder]::Build((Resolve-Path $SourceDir).Path, $OutDir, $sourceInfo,
         (Join-Path $PSScriptRoot 'appearance-fixes.txt'), (Join-Path $PSScriptRoot 'barter-offers.txt'), (Join-Path $PSScriptRoot 'cases.txt'))
+    Set-GameNameInData (Join-Path $OutDir 'data')
     Write-Host "Done in $([int]$sw.Elapsed.TotalSeconds)s: $summary"
     foreach ($w in [SzBuilder]::Warnings) { Write-Warning $w }
 

@@ -59,10 +59,17 @@ function Get-Unix([DateTime]$t) { return [long][Math]::Floor(($t - $epoch).Total
 $alike = @{}
 $i = 0; foreach ($code in 0x430, 0x435, 0x43E, 0x440, 0x441, 0x443, 0x445, 0x410, 0x412, 0x415, 0x41A, 0x41C, 0x41D, 0x41E, 0x420, 0x421, 0x422, 0x425) { $alike["$([int]$code)"] = 'aeopcyxABEKMHOPCTX'[$i]; $i++ }
 function Repair-Words([string]$text) {
-    return [regex]::Replace($text, '[A-Za-z\u0400-\u04FF]+', {
+    return Set-GameName ([regex]::Replace($text, '[A-Za-z\u0400-\u04FF]+', {
         param($m)
         if ($m.Value -cnotmatch '[A-Za-z]' -or $m.Value -cnotmatch '[\u0400-\u04FF]') { return $m.Value }
         return -join ($m.Value.ToCharArray() | ForEach-Object { $c = $alike["$([int]$_)"]; if ($c) { $c } else { $_ } })
+    }))
+}
+# The game's old international name is not used anywhere in the app: it is written as STALZONE.
+function Set-GameName([string]$text) {
+    return [regex]::Replace($text, '(?i)stal[\s-]*craft', {
+        param($m)
+        if ($m.Value -cmatch '^[A-Z\s-]+$') { 'STALZONE' } elseif ($m.Value -cmatch '^[A-Z]') { 'Stalzone' } else { 'stalzone' }
     })
 }
 # Steam's markup -> one plain line
@@ -74,7 +81,7 @@ function Get-Plain([string]$text) {
     $text = [Net.WebUtility]::HtmlDecode(($text -replace '\\([\[\]])', '$1'))
     $text = [regex]::Replace($text, 'https?://\S+', ' ')
     $text = [regex]::Replace($text, '[\s\u200B\uFEFF]+', ' ').Trim()
-    return [regex]::Replace($text, '(?i)\s*(Respectfully|Best regards|Sincerely|Kind regards),?\s*(the\s+)?EXBO( Team)?\.?\s*$', '')
+    return Set-GameName ([regex]::Replace($text, '(?i)\s*(Respectfully|Best regards|Sincerely|Kind regards),?\s*(the\s+)?EXBO( Team)?\.?\s*$', ''))
 }
 function Get-Start([string]$text, [int]$max = 260) {
     if ($text.Length -le $max) { return $text }

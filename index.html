@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="e76dd4993745">
+<meta name="szdb-version" content="194bade4ddf4">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -722,10 +722,10 @@ footer a { color: inherit; }
 </nav>
 <div id="more-sheet" class="more-sheet" role="menu" aria-label="More pages"></div>
 
-<script src="data/core.js?v=e76dd4993745" charset="utf-8"></script>
-<script src="data/mods.js?v=e76dd4993745" charset="utf-8"></script>
-<script src="data/prices.js?v=e76dd4993745" charset="utf-8"></script>
-<script src="data/cases.js?v=e76dd4993745" charset="utf-8"></script>
+<script src="data/core.js?v=194bade4ddf4" charset="utf-8"></script>
+<script src="data/mods.js?v=194bade4ddf4" charset="utf-8"></script>
+<script src="data/prices.js?v=194bade4ddf4" charset="utf-8"></script>
+<script src="data/cases.js?v=194bade4ddf4" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -1725,9 +1725,7 @@ async function viewItem(id, gradeArg) {
     art || isBag(m) || isSuit(m) ? el('button', { class: 'btn build', onclick: () => addToBuild(id, grade, lvl) }, art ? '＋ Add to build' : '＋ Use in build') : null,
     acts,
     other && other.box,
-    el('div', { class: 'idtxt' }, 'ID: ' + it.id),
-    el('a', { class: 'ext', href: 'https://stalcraftdb.net/eu/' + encodeURIComponent(it.id), target: '_blank', rel: 'noopener' },
-      'View on stalcraftdb.net (auction prices) ↗'));
+    el('div', { class: 'idtxt' }, 'ID: ' + it.id));
   if (art) { drawGrades(); onPrices = drawGrades; } else if (other) onPrices = other.draw;
   sawItem(favKey(id, grade));
   draw();
@@ -2795,7 +2793,7 @@ const looksByItem = indexBySlot(COSM, new Map());     // weapon/armor id -> { st
 const inWorkshop = id => modsByWeapon.has(id) || looksByItem.has(id);
 
 /* ---------- workshop: stat engine ----------
-   Rules (from the game data and STALCRAFT Meta's notes):
+   Rules (from the game data and a players' guide):
    - Attachment modifiers are percentages; all modifiers on one stat (the weapon's own built-in
      "Attachment properties" plus every attachment) are added up and applied once to the raw stat.
      The shown base stats already include the built-in part, so it is taken out first.

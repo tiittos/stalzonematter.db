@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emission Announcer - Terms of Service and Privacy Policy</title>
+<meta name="description" content="Terms of Service and Privacy Policy of Emission Announcer, the unofficial Discord bot of Stalzone Matter DB.">
+<link rel="icon" href="icon-180.png">
+<style>
+:root { --bg: #0e110f; --panel: #161a17; --line: #2a302b; --text: #e4e6e1; --muted: #8e958f; --accent: #d4b14a; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+header { border-bottom: 1px solid var(--line); padding: 12px 18px; }
+.brand { font-weight: 800; letter-spacing: .08em; font-size: 17px; text-decoration: none; color: var(--text); }
+.brand span { color: var(--accent); }
+main { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 36px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+h3 { font-size: 15px; margin: 20px 0 4px; }
+p, ul { margin: 0 0 10px; }
+ul { padding-left: 22px; }
+li { margin-bottom: 4px; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.jump a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  color: var(--text); text-decoration: none; font-weight: 600; }
+.jump a:hover { border-color: var(--accent); }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 16px 0; }
+footer { color: var(--muted); font-size: 13px; text-align: center; padding: 0 18px 28px; }
+:target { scroll-margin-top: 12px; }
+</style>
+</head>
+<body>
+<header><a class="brand" href="./">STALZONE <span>MATTER</span> DB</a></header>
+<main>
+<h1>Emission Announcer: Terms of Service and Privacy Policy</h1>
+<p class="muted">Last updated: 18 December 2026</p>
+<p>Emission Announcer is a free Discord bot made for Stalzone Matter DB, a fan-made database for the game STALZONE.
+It posts in a Discord channel when an emission starts in the game regions a server chose, and it answers the
+<code>/emission</code> and <code>/emission-setup</code> commands.</p>
+<p class="box">Emission Announcer is unofficial. It is not made by, endorsed by or affiliated with EXBO, the makers of the game, or with Discord.</p>
+<ul class="jump">
+<li><a href="#terms">Terms of Service</a></li>
+<li><a href="#privacy">Privacy Policy</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+
+<h2 id="terms">Terms of Service</h2>
+<h3>Using the bot</h3>
+<p>By adding the bot to a Discord server or using its commands, you accept these terms. You also have to follow
+<a href="https://discord.com/terms">Discord's Terms of Service</a> and <a href="https://discord.com/guidelines">Community Guidelines</a>.</p>
+<h3>What it does, and its limits</h3>
+<ul>
+<li>The emission times come from EXBO's official API. The bot checks them about once a minute, so an announcement usually comes within a minute or two of the start.</li>
+<li>Announcements can be late, missing or wrong, for example when EXBO, Discord or Cloudflare (where the bot runs) have problems. Don't rely on the bot for anything important.</li>
+<li>The bot does not predict when the next emission will happen.</li>
+</ul>
+<h3>Free, and provided as is</h3>
+<p>The bot is free. It is provided "as is", without any warranty. As far as the law allows, the developer is not responsible for any loss or harm that comes from using it or from it not working.</p>
+<h3>Fair use</h3>
+<p>Don't use the bot to spam or harass anyone, and don't try to overload it, break it or get around its limits. The developer may stop the bot from working in a server that does.</p>
+<h3>Changes and stopping</h3>
+<p>The bot may change, pause or stop at any time, without notice. These terms may change too: the date at the top shows the latest version, and using the bot after a change means you accept it.</p>
+<h3>Names and trademarks</h3>
+<p>STALZONE and the names from the game belong to EXBO. Discord is a trademark of Discord Inc.</p>
+
+<h2 id="privacy">Privacy Policy</h2>
+<h3>What the bot stores</h3>
+<ul>
+<li>For each server where someone set it up with <code>/emission-setup</code>: the server's ID, the ID of the chosen channel, the ID of the role to ping (if one was chosen) and the chosen game regions.</li>
+<li>While an emission is running: the IDs of the announcement messages it posted, so it can change them to "over" when the emission ends. They are removed once that is done.</li>
+</ul>
+<p>This is kept in Cloudflare's storage, where the bot runs. It is used only to make the announcements work.</p>
+<h3>What it does not store</h3>
+<ul>
+<li>It stores no usernames, user IDs or anything people write. It does not read the messages in your server.</li>
+<li>When someone uses a command, Discord sends the bot who used it and where, as Discord always does for commands. The bot uses this only to answer and does not keep it.</li>
+</ul>
+<h3>Logs</h3>
+<p>Cloudflare keeps short technical logs of the bot's work (for example when it ran and whether it worked) for a few days, so errors can be found. They do not contain what was typed or who typed it.</p>
+<h3>Sharing</h3>
+<p>Nothing is sold or shared. Only the developer can see the stored data. The bot runs on Cloudflare and works through Discord, under their own privacy policies.
+When it asks EXBO for emission times, it sends nothing about you or your server.</p>
+<h3>Deleting your server's data</h3>
+<ul>
+<li>In your server, type <code>/emission-setup</code> and click <strong>Turn announcements off</strong>. Your server's settings are deleted right away.</li>
+<li>If the bot was removed from the server before that, its settings stay stored. Ask for them to be deleted (see <a href="#contact">Contact</a>), giving the server's ID.</li>
+</ul>
+<h3>Age</h3>
+<p>The bot is for people who are old enough to use Discord under Discord's own rules.</p>
+<h3>Changes</h3>
+<p>This policy may change. The date at the top shows the latest version.</p>
+
+<h2 id="contact">Contact</h2>
+<p>For questions about these terms or this policy, or to have a server's data deleted, open an issue on the project's GitHub page:
+<a href="https://github.com/tiittos/stalzonematter.db/issues">github.com/tiittos/stalzonematter.db/issues</a>.
+Issues are public, so don't write anything private there: the server's ID is enough.</p>
+</main>
+<footer>Stalzone Matter DB · an unofficial fan-made database, not affiliated with EXBO · <a href="./">Open the database</a></footer>
+</body>
+</html>
