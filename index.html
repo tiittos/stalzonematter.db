@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e110f">
-<meta name="szdb-version" content="194bade4ddf4">
+<meta name="szdb-version" content="b22a43d3df6c">
 <meta name="robots" content="noindex">
 <meta name="description" content="Fan-made STALZONE (EU) item database, Workshop and build planner.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -722,10 +722,10 @@ footer a { color: inherit; }
 </nav>
 <div id="more-sheet" class="more-sheet" role="menu" aria-label="More pages"></div>
 
-<script src="data/core.js?v=194bade4ddf4" charset="utf-8"></script>
-<script src="data/mods.js?v=194bade4ddf4" charset="utf-8"></script>
-<script src="data/prices.js?v=194bade4ddf4" charset="utf-8"></script>
-<script src="data/cases.js?v=194bade4ddf4" charset="utf-8"></script>
+<script src="data/core.js?v=b22a43d3df6c" charset="utf-8"></script>
+<script src="data/mods.js?v=b22a43d3df6c" charset="utf-8"></script>
+<script src="data/prices.js?v=b22a43d3df6c" charset="utf-8"></script>
+<script src="data/cases.js?v=b22a43d3df6c" charset="utf-8"></script>
 <script>
 (function () {
 'use strict';
@@ -1813,7 +1813,7 @@ async function askEmission() {
   emAsked = Date.now();
   let r = null;
   try {
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12e3);
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 28e3);      // EXBO can need 14 seconds
     const a = await fetch(EMISSION_NOW, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: stop.signal });
     const b = a.ok ? await a.json() : null;
     clearTimeout(timer);
